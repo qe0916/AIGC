@@ -1,24 +1,81 @@
-# Logs
-logs
+# ========== 构建系统文件 ==========
+# Maven
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Gradle
+.gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# 日志文件
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+logs/
 
-node_modules
-dist
-dist-ssr
-*.local
+# 依赖包
+**/node_modules/
 
-# Editor directories and files
-.vscode/*
+# ========== IDE配置文件 ==========
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+.idea_modules/
+
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
 !.vscode/extensions.json
-.idea
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# ========== 操作系统文件 ==========
+# macOS
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Linux
+*~
+
+# ========== 项目特定文件 ==========
+# Spring Boot
+HELP.md
+
+# 数据库文件
+*.db
+*.sqlite
+*.h2.db
+
+# 配置文件（不提交敏感信息）
+application-dev.properties
+application-dev.yml
+application-prod.properties
+application-prod.yml
+*.jks
+*.p12
+*.key
+
+# 上传文件/临时文件
+upload/
+temp/
+tmp/
+
+# ========== Maven包装器 ==========
+.mvn/wrapper/maven-wrapper.properties

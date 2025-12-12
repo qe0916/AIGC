@@ -1,0 +1,25 @@
+<template>
+  <div class="flex flex-col min-h-screen">
+    <Navbar />
+    <!-- 为内容添加与导航栏等高的顶部间距，避免被导航栏遮挡 -->
+    <div class="pt-16">
+      <Banner />
+      <QuickEntry />
+      <AcademyAndVisionTabs />
+      <AiAssistant />     
+    </div>
+    <Footer></Footer>
+  </div>
+</template>
+
+<script setup>
+import Navbar from '@/components/layout/Navbar.vue'
+import Banner from '@/components/layout/Banner.vue'
+import QuickEntry from '@/components/home/QuickEntry.vue'
+import AcademyAndVisionTabs from '@/components/home/AcademyAndVisionTabs.vue'
+import AiAssistant from '@/components/layout/AiAssistant.vue'
+import Footer from '@/components/layout/Footer.vue'
+</script>
+
+<style scoped>
+</style>
