@@ -1,0 +1,44 @@
+<template>
+  <div class="container mx-auto px-4 py-8">
+    <div class="grid grid-cols-4 gap-6">
+      <!-- AI工具箱 -->
+      <div class="flex flex-col items-center p-6 rounded-lg border bg-gray-50 hover:shadow-lg transition-all duration-200 cursor-pointer hover:-translate-y-1">
+        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-500 text-2xl mb-3">
+          🛠️
+        </div>
+        <span class="font-medium">AI工具箱</span>
+      </div>
+
+      <!-- WebUI -->
+      <div class="flex flex-col items-center p-6 rounded-lg border bg-gray-50 hover:shadow-lg transition-all duration-200 cursor-pointer hover:-translate-y-1">
+        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center text-green-500 text-2xl mb-3">
+          🌐
+        </div>
+        <span class="font-medium">WebUI</span>
+      </div>
+
+      <!-- ComfyUI -->
+      <div class="flex flex-col items-center p-6 rounded-lg border bg-gray-50 hover:shadow-lg transition-all duration-200 cursor-pointer hover:-translate-y-1">
+        <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center text-purple-500 text-2xl mb-3">
+          🧩
+        </div>
+        <span class="font-medium">ComfyUI</span>
+      </div>
+
+      <!-- 训练LoRA -->
+      <div class="flex flex-col items-center p-6 rounded-lg border bg-gray-50 hover:shadow-lg transition-all duration-200 cursor-pointer hover:-translate-y-1">
+        <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center text-orange-500 text-2xl mb-3">
+          📚
+        </div>
+        <span class="font-medium">训练LoRA</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+// 后续可添加点击跳转逻辑
+</script>
+
+<style scoped>
+</style>
