@@ -4,11 +4,11 @@
     <!-- 1. 个人信息模块 -->
     <el-card class="info-card">
       <div class="info-header">
-        <el-avatar class="info-avatar" :size="100" />
+        <el-avatar class="info-avatar" :size="100" :src="userInfo.avatar" />
         <div class="info-main">
           <div class="info-name-section">
             <h2 class="info-name">{{ userInfo.username }}</h2>
-            <el-tag type="primary" size="small" class="info-role">教师</el-tag>
+            <el-tag type="primary" size="small" class="info-role">{{ userInfo.role }}</el-tag>
             <!-- 仅我的视角显示编辑按钮 -->
             <el-button 
               v-if="viewMode === 'my'"
@@ -16,29 +16,30 @@
               size="small" 
               class="edit-btn" 
               icon="Edit" 
-              @click="handleOpenEdit"
+              @click="openEditDialog"
             >
               编辑资料
             </el-button>
           </div>
           <p class="info-signature">{{ userInfo.signature }}</p>
           <div class="info-org">所属组织：{{ userInfo.organization }}</div>
+          <!-- 联系方式：仅我的视角显示 -->
+          <div v-if="viewMode === 'my'" class="info-contact">
+            <span class="contact-item"><el-icon><Phone /></el-icon> {{ userInfo.phone || '未填写' }}</span>
+            <span class="contact-item"><el-icon><ChatLineRound /></el-icon> {{ userInfo.wechat || '未填写' }}</span>
+          </div>
           <div class="info-stats">
             <div class="stat-item">
-              <span class="stat-number">128</span>
+              <span class="stat-number">{{ dataOverview.followCount ?? (userInfo.isFollowPublic ? 0 : '未公开') }}</span>
               <span class="stat-label">关注</span>
             </div>
             <div class="stat-item">
-              <span class="stat-number">2.5k</span>
+              <span class="stat-number">{{ dataOverview.fansCount ?? (userInfo.isFansPublic ? 0 : '未公开') }}</span>
               <span class="stat-label">粉丝</span>
             </div>
             <div class="stat-item">
-              <span class="stat-number">8.3k</span>
-              <span class="stat-label">获赞</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">1.2k</span>
-              <span class="stat-label">收藏</span>
+              <span class="stat-number">{{ dataOverview.likeCollectCount || 0 }}</span>
+              <span class="stat-label">获赞+收藏</span>
             </div>
           </div>
         </div>
@@ -57,21 +58,21 @@
         <div class="overview-item">
           <el-icon class="overview-icon"><VideoCamera /></el-icon>
           <div class="overview-content">
-            <div class="overview-number">15</div>
+            <div class="overview-number">{{ dataOverview.courseCount || 0 }}</div>
             <div class="overview-label">开设课程</div>
           </div>
         </div>
         <div class="overview-item">
           <el-icon class="overview-icon"><Document /></el-icon>
           <div class="overview-content">
-            <div class="overview-number">89</div>
+            <div class="overview-number">{{ dataOverview.resourceCount || 0 }}</div>
             <div class="overview-label">发布资源</div>
           </div>
         </div>
         <div class="overview-item">
           <el-icon class="overview-icon"><User /></el-icon>
           <div class="overview-content">
-            <div class="overview-number">1256</div>
+            <div class="overview-number">{{ dataOverview.studentCount || 0 }}</div>
             <div class="overview-label">管理学生</div>
           </div>
         </div>
@@ -80,14 +81,14 @@
         <div class="overview-item">
           <el-icon class="overview-icon"><EditPen /></el-icon>
           <div class="overview-content">
-            <div class="overview-number">23</div>
+            <div class="overview-number">{{ dataOverview.pendingHomework || 0 }}</div>
             <div class="overview-label">待批作业</div>
           </div>
         </div>
         <div class="overview-item">
           <el-icon class="overview-icon"><Ticket /></el-icon>
           <div class="overview-content">
-            <div class="overview-number">8</div>
+            <div class="overview-number">{{ dataOverview.pendingExam || 0 }}</div>
             <div class="overview-label">待批考试</div>
           </div>
         </div>
@@ -96,28 +97,28 @@
         <div class="overview-item">
           <el-icon class="overview-icon"><Picture /></el-icon>
           <div class="overview-content">
-            <div class="overview-number">156</div>
+            <div class="overview-number">{{ dataOverview.workCount || 0 }}</div>
             <div class="overview-label">发布作品</div>
           </div>
         </div>
         <div class="overview-item">
           <el-icon class="overview-icon"><Cpu /></el-icon>
           <div class="overview-content">
-            <div class="overview-number">23</div>
+            <div class="overview-number">{{ dataOverview.modelCount || 0 }}</div>
             <div class="overview-label">发布模型</div>
           </div>
         </div>
         <div class="overview-item">
           <el-icon class="overview-icon"><DataAnalysis /></el-icon>
           <div class="overview-content">
-            <div class="overview-number">45</div>
+            <div class="overview-number">{{ dataOverview.workflowCount || 0 }}</div>
             <div class="overview-label">发布工作流</div>
           </div>
         </div>
         <div class="overview-item">
           <el-icon class="overview-icon"><DocumentCopy /></el-icon>
           <div class="overview-content">
-            <div class="overview-number">78</div>
+            <div class="overview-number">{{ dataOverview.noteCount || 0 }}</div>
             <div class="overview-label">发布笔记</div>
           </div>
         </div>
@@ -198,15 +199,79 @@
         </el-card>
       </div>
     </el-card>
+
+    <!-- 编辑资料弹窗 -->
+    <el-dialog 
+      v-model="editDialogVisible" 
+      title="编辑个人资料" 
+      width="600px"
+      @close="resetEditForm"
+    >
+      <el-form 
+        ref="editFormRef" 
+        :model="editForm" 
+        label-width="100px" 
+        :rules="editFormRules"
+      >
+        <el-form-item label="用户名" prop="username">
+          <el-input v-model="editForm.username" placeholder="请输入用户名" />
+        </el-form-item>
+        <el-form-item label="头像链接" prop="avatar">
+          <el-input v-model="editForm.avatar" placeholder="请输入头像图片链接" />
+        </el-form-item>
+        <el-form-item label="个性签名" prop="signature">
+          <el-input 
+            v-model="editForm.signature" 
+            type="textarea" 
+            :rows="3" 
+            placeholder="请输入个性签名" 
+          />
+        </el-form-item>
+        <el-form-item label="所属组织" prop="organization">
+          <el-input v-model="editForm.organization" placeholder="请输入所属组织" />
+        </el-form-item>
+        <el-form-item label="手机号" prop="phone">
+          <el-input v-model="editForm.phone" placeholder="请输入手机号" />
+        </el-form-item>
+        <el-form-item label="微信号" prop="wechat">
+          <el-input v-model="editForm.wechat" placeholder="请输入微信号" />
+        </el-form-item>
+        <el-form-item label="粉丝数公开" prop="isFansPublic">
+          <el-switch 
+            v-model="editForm.isFansPublic" 
+            active-value="1" 
+            inactive-value="0"
+            active-text="公开"
+            inactive-text="不公开"
+          />
+        </el-form-item>
+        <el-form-item label="关注数公开" prop="isFollowPublic">
+          <el-switch 
+            v-model="editForm.isFollowPublic" 
+            active-value="1" 
+            inactive-value="0"
+            active-text="公开"
+            inactive-text="不公开"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="editDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitEditForm">提交</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, defineProps, defineEmits } from 'vue';
+import { ref, defineProps, defineEmits, reactive, toRefs, watch } from 'vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import {
   VideoCamera, Document, User, EditPen, Ticket, Picture, Cpu,
-  DataAnalysis, DocumentCopy, Star, ChatDotRound
+  DataAnalysis, DocumentCopy, Star, ChatDotRound, Phone, ChatLineRound
 } from '@element-plus/icons-vue';
+// 导入请求工具（需确保项目中有此工具类）
+import request from '@/utils/request';
 
 // 接收父组件传递的视角模式
 const props = defineProps({
@@ -216,28 +281,55 @@ const props = defineProps({
   }
 });
 
-// 向父组件发送打开编辑弹窗事件
+// 向父组件发送事件
 const emit = defineEmits(['open-edit']);
-const handleOpenEdit = () => {
-  emit('open-edit');
+
+// 初始数据（后端返回的李老师数据）
+const initTeacherData = {
+  teacherInfo: {
+    id: 2,
+    teacherId: 1002,
+    username: "李老师",
+    avatar: "https://avatar.com/li.jpg",
+    signature: "英语启蒙趣味教学",
+    role: "teacher",
+    organization: "第二小学",
+    phone: "13900139002",
+    wechat: "li_teacher",
+    isFansPublic: 0,
+    isFollowPublic: 1,
+    createTime: "2025-12-16T19:52:50",
+    updateTime: "2025-12-16T19:52:50"
+  },
+  dataOverview: {
+    id: 2,
+    teacherId: 1002,
+    courseCount: 3,
+    resourceCount: 15,
+    studentCount: 32,
+    pendingHomework: 5,
+    pendingExam: 2,
+    workCount: 6,
+    modelCount: 1,
+    workflowCount: 3,
+    noteCount: 9,
+    followCount: 25,
+    fansCount: 98,
+    likeCollectCount: 67,
+    updateTime: "2025-12-16T20:08:58"
+  }
 };
 
-// 用户基础信息
-const userInfo = ref({
-  username: '小谭',
-  signature: '专注于AIGC教育领域，致力于培养未来创新人才',
-  organization: '北京大学教育学院'
-});
+// 响应式数据
+const userInfo = ref({ ...initTeacherData.teacherInfo });
+const dataOverview = ref({ ...initTeacherData.dataOverview });
 
 // 课程数据
 const courseSort = ref('latest');
 const courses = ref([
-  { cover: 'https://picsum.photos/300/200?random=1', title: 'AIGC基础课程 - 第1期', students: 120, score: 4.6 },
-  { cover: 'https://picsum.photos/300/200?random=2', title: 'AIGC基础课程 - 第2期', students: 140, score: 4.7 },
-  { cover: 'https://picsum.photos/300/200?random=3', title: 'AIGC基础课程 - 第3期', students: 160, score: 4.8 },
-  { cover: 'https://picsum.photos/300/200?random=4', title: 'AIGC进阶课程 - 第1期', students: 180, score: 4.9 },
-  { cover: 'https://picsum.photos/300/200?random=5', title: 'AI绘画实战教程', students: 200, score: 4.7 },
-  { cover: 'https://picsum.photos/300/200?random=6', title: 'AI视频创作指南', students: 220, score: 4.8 }
+  { cover: 'https://picsum.photos/300/200?random=1', title: '英语启蒙趣味课程 - 第1期', students: 32, score: 4.8 },
+  { cover: 'https://picsum.photos/300/200?random=2', title: '少儿英语口语训练', students: 28, score: 4.7 },
+  { cover: 'https://picsum.photos/300/200?random=3', title: '小学英语语法精讲', students: 35, score: 4.9 }
 ]);
 
 // 发布内容数据
@@ -245,16 +337,133 @@ const publishTab = ref('all');
 const publishSort = ref('latest');
 const workType = ref('all');
 const publishes = ref([
-  { cover: 'https://picsum.photos/200/200?random=11', title: 'AIGC创作作品 - 1', likes: 60, comments: 6 },
-  { cover: 'https://picsum.photos/200/200?random=12', title: 'AIGC创作作品 - 2', likes: 70, comments: 7 },
-  { cover: 'https://picsum.photos/200/200?random=13', title: 'AIGC创作作品 - 3', likes: 80, comments: 8 },
-  { cover: 'https://picsum.photos/200/200?random=14', title: 'AIGC创作作品 - 4', likes: 90, comments: 9 },
-  { cover: 'https://picsum.photos/200/200?random=15', title: 'AIGC创作作品 - 5', likes: 100, comments: 10 },
-  { cover: 'https://picsum.photos/200/200?random=16', title: 'AIGC创作作品 - 6', likes: 110, comments: 11 },
-  { cover: 'https://picsum.photos/200/200?random=17', title: 'AIGC创作作品 - 7', likes: 120, comments: 12 },
-  { cover: 'https://picsum.photos/200/200?random=18', title: 'AIGC创作作品 - 8', likes: 130, comments: 13 },
-  { cover: 'https://picsum.photos/200/200?random=19', title: 'AIGC创作作品 - 9', likes: 140, comments: 14 }
+  { cover: 'https://picsum.photos/200/200?random=11', title: '英语启蒙绘本 - 第1册', likes: 25, comments: 3 },
+  { cover: 'https://picsum.photos/200/200?random=12', title: '少儿英语动画脚本', likes: 32, comments: 5 },
+  { cover: 'https://picsum.photos/200/200?random=13', title: '英语发音纠错模型', likes: 18, comments: 2 },
+  { cover: 'https://picsum.photos/200/200?random=14', title: '英语作业批改工作流', likes: 22, comments: 4 },
+  { cover: 'https://picsum.photos/200/200?random=15', title: '英语学习笔记 - 时态总结', likes: 28, comments: 6 }
 ]);
+
+// 编辑弹窗相关
+const editDialogVisible = ref(false);
+const editFormRef = ref(null);
+
+// 编辑表单数据
+const editForm = reactive({
+  username: '',
+  avatar: '',
+  signature: '',
+  organization: '',
+  phone: '',
+  wechat: '',
+  isFansPublic: '0',
+  isFollowPublic: '1',
+  teacherId: userInfo.value.teacherId
+});
+
+// 编辑表单校验规则
+const editFormRules = reactive({
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { min: 2, max: 20, message: '用户名长度在 2 到 20 个字符', trigger: 'blur' }
+  ],
+  signature: [
+    { max: 100, message: '个性签名长度不超过 100 个字符', trigger: 'blur' }
+  ],
+  organization: [
+    { required: true, message: '请输入所属组织', trigger: 'blur' }
+  ],
+  phone: [
+    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+  ]
+});
+
+// 打开编辑弹窗
+const openEditDialog = () => {
+  // 初始化表单数据
+  editForm.username = userInfo.value.username;
+  editForm.avatar = userInfo.value.avatar;
+  editForm.signature = userInfo.value.signature;
+  editForm.organization = userInfo.value.organization;
+  editForm.phone = userInfo.value.phone;
+  editForm.wechat = userInfo.value.wechat;
+  editForm.isFansPublic = userInfo.value.isFansPublic.toString();
+  editForm.isFollowPublic = userInfo.value.isFollowPublic.toString();
+  
+  editDialogVisible.value = true;
+};
+
+// 重置编辑表单
+const resetEditForm = () => {
+  if (editFormRef.value) {
+    editFormRef.value.resetFields();
+  }
+};
+
+// 提交编辑表单
+const submitEditForm = async () => {
+  try {
+    // 表单校验
+    await editFormRef.value.validate();
+    
+    // 构造提交数据
+    const submitData = {
+      ...editForm,
+      isFansPublic: Number(editForm.isFansPublic),
+      isFollowPublic: Number(editForm.isFollowPublic),
+      id: userInfo.value.id,
+      role: userInfo.value.role,
+      createTime: userInfo.value.createTime,
+      updateTime: new Date().toISOString() // 更新时间为当前时间
+    };
+
+    // 调用后端编辑接口（假设接口地址）
+    const res = await request({
+      url: '/teacher/home/updateInfo',
+      method: 'post',
+      data: submitData
+    });
+
+    if (res.code === 200) {
+      ElMessage.success('资料编辑成功！');
+      // 更新页面展示数据
+      userInfo.value = { ...userInfo.value, ...submitData };
+      // 关闭弹窗
+      editDialogVisible.value = false;
+    } else {
+      ElMessage.error(res.msg || '资料编辑失败');
+    }
+  } catch (error) {
+    console.error('编辑资料失败：', error);
+    ElMessage.error('提交失败，请稍后重试');
+  }
+};
+
+// 初始化：从后端拉取最新数据（可选）
+const fetchTeacherData = async () => {
+  try {
+    const res = await request({
+      url: '/teacher/home/info',
+      method: 'get',
+      params: {
+        teacherId: userInfo.value.teacherId,
+        viewMode: props.viewMode
+      }
+    });
+    
+    if (res.code === 200) {
+      userInfo.value = res.data.teacherInfo;
+      dataOverview.value = res.data.dataOverview;
+    }
+  } catch (error) {
+    console.error('获取教师数据失败：', error);
+  }
+};
+
+// 组件挂载时拉取数据（可选）
+// onMounted(() => {
+//   fetchTeacherData();
+// });
 </script>
 
 <style scoped>
@@ -290,6 +499,17 @@ const publishes = ref([
 .info-org {
   margin-bottom: 15px;
   color: #666;
+}
+.info-contact {
+  margin-bottom: 15px;
+  display: flex;
+  gap: 20px;
+  color: #666;
+}
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 .info-stats {
   display: flex;
