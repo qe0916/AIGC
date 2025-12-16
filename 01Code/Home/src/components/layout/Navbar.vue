@@ -104,7 +104,7 @@
               <!-- 透明悬停区域 -->
               <div class="absolute -top-2 left-0 right-0 h-2 bg-transparent"></div>
               <RouterLink 
-               to="/teacher/personal-center" 
+               to="/personal-center" 
                 class="block py-1.5 px-3 rounded hover:bg-gray-50 text-gray-700 transition-colors text-sm relative z-10"
                 >
                   个人中心
