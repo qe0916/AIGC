@@ -13,6 +13,7 @@
     "@vueuse/motion": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "litegraph.js": "^0.7.18",
     "motion": "^12.23.26",
     "tailwind-merge": "^3.4.0",
     "vue": "^3.5.24",

@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import AuthView from '@/views/AuthView.vue'
 
+
 const routes = [
   {
     path: '/',
@@ -14,6 +15,15 @@ const routes = [
     component: AuthView
   },
   // 添加一个重定向，确保默认路径正确
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/'
+  },
+  {
+    path: '/ComfyUI',   
+    name: 'ComfyUI',
+    component:  () => import('@/views/EditorView.vue')
+  },
   {
     path: '/:pathMatch(.*)*',
     redirect: '/'

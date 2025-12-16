@@ -18,7 +18,8 @@
       </div>
 
       <!-- ComfyUI -->
-      <div class="flex flex-col items-center p-6 rounded-lg border bg-gray-50 hover:shadow-lg transition-all duration-200 cursor-pointer hover:-translate-y-1">
+      <div  @click="navigateToComfy" 
+      class="flex flex-col items-center p-6 rounded-lg border bg-gray-50 hover:shadow-lg transition-all duration-200 cursor-pointer hover:-translate-y-1">
         <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center text-purple-500 text-2xl mb-3">
           🧩
         </div>
@@ -38,6 +39,11 @@
 
 <script setup>
 // 后续可添加点击跳转逻辑
+import { useRouter } from 'vue-router'
+const router = useRouter()
+const navigateToComfy = () => {
+  router.push('/ComfyUI')
+}
 </script>
 
 <style scoped>
