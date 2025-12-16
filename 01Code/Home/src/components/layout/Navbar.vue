@@ -1,8 +1,8 @@
 <template>
   <nav class="fixed top-0 left-0 right-0 z-40 border-b bg-white/95 backdrop-blur-sm transition-all duration-300">
     <div class="container mx-auto px-4 py-3 flex items-center justify-between">
-      <!-- Logo -->
-      <div class="flex items-center gap-2">
+      <!-- Logo - 添加点击跳转到首页 -->
+      <router-link to="/" class="flex items-center gap-2">
         <div class="w-10 h-10 rounded-full overflow-hidden border border-gray-100 shadow-sm flex items-center justify-center bg-blue-500 text-white">
           <img 
             src="@/assets/images/logo.jpg" 
@@ -12,15 +12,15 @@
           >
         </div>
         <span class="font-bold text-lg bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">琥珀AIGC智慧教育平台</span>
-      </div>
+      </router-link>
 
       <!-- 导航菜单 -->
       <div class="flex space-x-8">
         <!-- 首页 -->
-        <a href="#" class="font-medium text-gray-700 hover:text-blue-600 transition-colors relative group py-2">
+        <router-link to="/" class="font-medium text-gray-700 hover:text-blue-600 transition-colors relative group py-2">
           首页
           <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all group-hover:w-full"></span>
-        </a>
+        </router-link>
         
         <!-- 学堂菜单 -->
         <div class="relative group">
@@ -106,7 +106,13 @@
               <a href="#" class="block py-1.5 px-3 rounded hover:bg-gray-50 text-gray-700 transition-colors text-sm relative z-10">个人中心</a>
               <a href="#" class="block py-1.5 px-3 rounded hover:bg-gray-50 text-gray-700 transition-colors text-sm relative z-10">账号设置</a>
               <div class="border-t border-gray-100 my-0.5 relative z-10"></div>
-              <a href="#" class="block py-1.5 px-3 rounded hover:bg-gray-50 text-gray-700 transition-colors text-sm relative z-10">退出登录</a>
+              <!-- 退出登录按钮 -->
+              <button 
+                @click="handleLogout"
+                class="block w-full text-left py-1.5 px-3 rounded hover:bg-gray-50 text-gray-700 transition-colors text-sm relative z-10"
+              >
+                退出登录
+              </button>
             </div>
           </div>
         </div>
@@ -116,7 +122,21 @@
 </template>
 
 <script setup>
-// 后续可添加交互逻辑（如搜索历史、登录状态切换等）
+import { defineEmits } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const emit = defineEmits(['logout'])
+
+const handleLogout = () => {
+  console.log('Navbar: 退出登录按钮被点击')
+  
+  // 触发 logout 事件，让父组件处理
+  emit('logout')
+  
+  // 也可以直接在这里跳转
+  // router.push('/auth')
+}
 </script>
 
 <style scoped>

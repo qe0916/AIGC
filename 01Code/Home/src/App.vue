@@ -1,9 +1,9 @@
 <template>
-  <HomeView />
+  <router-view />
 </template>
 
 <script setup>
-import HomeView from './views/HomeView.vue'
+// 使用路由视图，这样可以根据路由显示不同的页面
 </script>
 
 <style scoped>
