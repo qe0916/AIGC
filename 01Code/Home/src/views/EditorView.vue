@@ -1,8 +1,20 @@
 <!-- src/views/EditorView.vue -->
 <template>
-  <div class="editor-container">
-    <!-- 画布元素，必须指定 id -->
-    <canvas ref="canvasRef" id="editor-canvas"></canvas>
+  <div class="app-layout">
+    
+    <!-- 1. 侧边栏  -->
+    <ComfyUISidebar />
+
+    <!-- 2. 画布区域 (全屏) -->
+    <div class="canvas-wrapper" @drop="handleDrop" @dragover="handleDragOver">
+      <canvas ref="canvasRef" id="editor-canvas"></canvas>
+      
+      <!-- 悬浮按钮 -->
+      <div class="toolbar">
+        <button class="run-btn" @click="handleRun">▶ 生成</button>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -10,10 +22,11 @@
 import { onMounted, ref, onBeforeUnmount } from 'vue';
 import LGraph from 'litegraph.js'; 
 import 'litegraph.js/css/litegraph.css';
-
 // 引入 mock 数据和注册函数
 import { mockComfyNodes } from '@/mock/nodes_data';
 import { registerNodes } from '@/utils/nodeRegistrar';
+import {graphToPrompt} from '@/utils/workflowSerializer'
+import ComfyUISidebar from '@/components/comfyUI/comfyUISidebar.vue';
 
 const canvasRef = ref(null);
 let graph = null;
@@ -58,132 +71,245 @@ const getNodeType = (keyword) => {
 
 
 onMounted(() => {
-  // --- 1. 先注册节点 ---
-  // 这一步必须在 new LGraph() 之前或者之后都可以，但必须在 add Node 之前
+  // 1. 注册节点
   registerNodes(mockComfyNodes);
 
-  // --- 2. 初始化画布 ---
+  // 2. 初始化画布
   graph = new LGraph.LGraph();
   canvas = new LGraph.LGraphCanvas(canvasRef.value, graph);
-  
-  // 开启搜索框 (双击画布会弹出)
   canvas.allow_searchbox = true;
-  
   resizeCanvas();
   graph.start();
 
-  const loaderType = getNodeType("CheckpointLoaderSimple");
+  // === 3. 初始化默认工作流 (更稳健的写法) ===
+  // 辅助函数：直接根据 mock 数据中的 category 生成类型字符串
+  const getFullType = (key) => {
+    const nodeDef = mockComfyNodes[key];
+    if (!nodeDef) {
+      console.warn(`Mock数据中找不到节点: ${key}`);
+      return null;
+    }
+    return `Comfy/${nodeDef.category}/${key}`;
+  };
+
+  // 创建节点 (使用 Mock 数据里的准确 Key)
+  const loaderType = getFullType("CheckpointLoaderSimple");
   const loaderNode = LGraph.LiteGraph.createNode(loaderType);
   if (loaderNode) {
-    loaderNode.title="CheckpointLoaderSimple(Checkpoint简易加载器)"
-    loaderNode.pos = [50, 50]; // 左上角
+    loaderNode.pos = [50, 50];
     graph.add(loaderNode);
   }
 
-  // B. 空 Latent
-  const emptyLatentType = getNodeType("EmptyLatentImage");
+  const emptyLatentType = getFullType("EmptyLatentImage");
   const emptyLatentNode = LGraph.LiteGraph.createNode(emptyLatentType);
   if (emptyLatentNode) {
-    emptyLatentNode.title="空Latent"
-    emptyLatentNode.pos = [50, 400]; // 放在加载器下面
+    emptyLatentNode.pos = [50, 400];
     graph.add(emptyLatentNode);
   }
 
-  // C. CLIP 文本编码 (正向)
-  const clipType = getNodeType("CLIPTextEncode"); // 只要包含这个词就能找到
+  const clipType = getFullType("CLIPTextEncode");
   const posPrompt = LGraph.LiteGraph.createNode(clipType);
   if (posPrompt) {
     posPrompt.title = "正向提示词 (Positive)";
     posPrompt.pos = [450, 50];
-    posPrompt.size = [350, 200]; 
-    posPrompt.widgets[0].value = "masterpiece, best quality, 1girl"; 
+    posPrompt.widgets[0].value = "masterpiece, best quality";
     graph.add(posPrompt);
   }
 
-  // D. CLIP 文本编码 (负向) - 复用同一个类型
   const negPrompt = LGraph.LiteGraph.createNode(clipType);
   if (negPrompt) {
     negPrompt.title = "负向提示词 (Negative)";
     negPrompt.pos = [450, 350];
-    posPrompt.size = [350, 200];
     negPrompt.widgets[0].value = "bad quality, blurred";
     graph.add(negPrompt);
   }
 
-  // E. KSampler 采样器
-  const samplerType = getNodeType("KSampler"); // 注意：因为你的mock数据里是"K采样器"，辅助函数里做了特殊处理
+  const samplerType = getFullType("KSampler");
   const samplerNode = LGraph.LiteGraph.createNode(samplerType);
   if (samplerNode) {
-    samplerNode.title="K采样器"
-     samplerNode.pos = [900, 150];
+    samplerNode.pos = [900, 150];
     graph.add(samplerNode);
   }
 
-  const vaeDecodeType = getNodeType("VAEDecode");
+  const vaeDecodeType = getFullType("VAEDecode");
   const vaeDecodeNode = LGraph.LiteGraph.createNode(vaeDecodeType);
   if (vaeDecodeNode) {
-    vaeDecodeNode.title="VAEDecode(VAE解码)"
     vaeDecodeNode.pos = [1250, 150];
     graph.add(vaeDecodeNode);
   }
 
-  const saveImage=getNodeType("SaveImage");
-  const saveImageNode=LGraph.LiteGraph.createNode(saveImage);
-  if(saveImageNode){
-    saveImageNode.title="SaveImage(保存图像)"
+  const saveImageType = getFullType("SaveImage");
+  const saveImageNode = LGraph.LiteGraph.createNode(saveImageType);
+  if (saveImageNode) {
     saveImageNode.pos = [1500, 150];
     graph.add(saveImageNode);
   }
 
-  const vaeEncodeType = getNodeType("VAEEncode");
-  const vaeEncodeNode = LGraph.LiteGraph.createNode(vaeEncodeType);
-  if (vaeEncodeNode) {
-    vaeEncodeNode.title="VAEEncode(VAE编码)"
-    vaeEncodeNode.pos = [1120, 100];
-    graph.add(vaeEncodeNode);
-  }
-
-  // --- 4. 自动连线 (加了判空，防止节点创建失败导致报错) ---
+  // === 4. 自动连线 ===
+  // 确保所有节点都创建成功才连线，防止报错
   if (loaderNode && samplerNode && emptyLatentNode && posPrompt && negPrompt && vaeDecodeNode && saveImageNode) {
-     loaderNode.connect(0, samplerNode, 0); // Model -> KSampler
+    loaderNode.connect(0, samplerNode, 0); // Model
+    loaderNode.connect(1, posPrompt, 0);   // CLIP
+    loaderNode.connect(1, negPrompt, 0);   // CLIP
+    loaderNode.connect(2, vaeDecodeNode, 1); // VAE
+
+    posPrompt.connect(0, samplerNode, 1);
+    negPrompt.connect(0, samplerNode, 2);
     
-    loaderNode.connect(1, posPrompt, 0);   // CLIP -> Positive
-    loaderNode.connect(1, negPrompt, 0);   // CLIP -> Negative
-
-    // 3. 条件连接 (Prompts -> KSampler)
-    posPrompt.connect(0, samplerNode, 1);  // Positive -> positive
-    negPrompt.connect(0, samplerNode, 2);  // Negative -> negative
-
-    emptyLatentNode.connect(0, samplerNode, 3); 
+    emptyLatentNode.connect(0, samplerNode, 3);
+    
     samplerNode.connect(0, vaeDecodeNode, 0);
-
-    // 6. VAE 模型加载连接 (Loader -> VAE Decode)
-    loaderNode.connect(2, vaeDecodeNode, 1);
-
-    // 7. 保存图像连接 (VAE Decode -> Save Image)
     vaeDecodeNode.connect(0, saveImageNode, 0);
   }
-  graph.setDirtyCanvas(true, true);
+
   window.addEventListener('resize', resizeCanvas);
 });
+const handleRun = async () => {
+  if (!graph) return;
+
+  // 1. 生成数据 (这一步就是未来发给 Java 后端的内容)
+  const promptJson = graphToPrompt(graph);
+  console.log("正在提交的任务数据:", JSON.stringify(promptJson, null, 2));
+  alert("任务已提交！请按 F12 查看控制台生成的 JSON 数据。");
+
+  // 2. 模拟后端处理中...
+  const runBtn = document.querySelector('.run-btn');
+  runBtn.innerText = "生成中...";
+  runBtn.style.background = "#555";
+  
+  // 假装跑了 2 秒
+  setTimeout(() => {
+    finishSimulation();
+    runBtn.innerText = "▶ 开始生成";
+    runBtn.style.background = "#6c5ce7";
+  }, 2000);
+};
+
+// 模拟生成完成
+const finishSimulation = () => {
+  // 1. 找到 SaveImage 节点 (根据 title 或者 comfyClass 找)
+  const saveNode = graph._nodes.find(n => n.comfyClass === "SaveImage");
+  
+  if (saveNode) {
+    // 2. 准备一张测试图 (这里用一张随机的风景图)
+    const imgUrl = "https://picsum.photos/512/512"; // 随机图源
+    
+    // 3. 创建 Image 对象并加载
+    const imgObj = new Image();
+    imgObj.src = imgUrl;
+    imgObj.onload = () => {
+      // 图片加载好后，把图片存到节点对象里
+      saveNode.properties["image_data"] = imgObj;
+      
+      // === 核心黑科技：重写这个节点的绘制方法 ===
+      // LiteGraph 允许在这个方法里自定义画图
+      saveNode.onDrawBackground = function(ctx) {
+        if (this.properties["image_data"]) {
+          // 保持比例绘制图片
+          const img = this.properties["image_data"];
+          // 绘制到节点内部 (x, y, w, h)
+          // 稍微留点边距 (标题栏高度约 30)
+          ctx.drawImage(img, 5, 30, this.size[0]-10, this.size[1]-35);
+        }
+      };
+
+      // 4. 强制调整节点大小以适应图片 (512x512 显示太大了，缩小点显示)
+      saveNode.setSize([230, 250]); 
+      
+      // 5. 标记节点内容改变，请求重绘
+      saveNode.setDirtyCanvas(true, true); 
+    };
+  }
+};
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', resizeCanvas);
   if(graph) graph.stop();
 });
+
+const handleDragOver = (e) => {
+  e.preventDefault(); 
+};
+
+const handleDrop = (e) => {
+  e.preventDefault();
+  
+  // 1. 获取拖过来的节点类型
+  const nodeType = e.dataTransfer.getData('nodeType');
+  if (!nodeType || !graph) return;
+
+  // 2. 创建节点
+  const node = LGraph.LiteGraph.createNode(nodeType);
+  if (node) {
+   if (canvas) {
+        // convertEventToCanvasOffset 返回的是 [x, y] 数组
+        // 注意：这个方法在 LiteGraph 较新版本中可用
+        node.pos = canvas.convertEventToCanvasOffset(e);
+    } else {
+        // 兜底方案 (手动计算)
+        // 只有当 canvas 对象未初始化时才会用到这里
+        node.pos = [e.clientX, e.clientY];
+    }
+    // 稍微修正一下，让鼠标位于节点的中心，而不是左上角 (可选)
+    node.pos[0] -= 100; 
+    node.pos[1] -= 30;
+
+    graph.add(node);
+  }
+};
+
+
 </script>
 
 <style scoped>
 /* 容器设为全屏，背景色设为深灰 (ComfyUI 风格) */
-.editor-container {
-  width: 100vw;
-  height: 100vh;
-  background: #1e1e1e;
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
-  position: absolute; /* 强制覆盖 */
+.app-layout {
+  position: fixed; /* 关键：改为 fixed，强制固定在视口 */
   top: 0;
   left: 0;
+  right: 0;
+  bottom: 0;
+
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  overflow: hidden;
 }
+
+.canvas-wrapper {
+  width: 100%;
+  height: 100%;
+  /* 这里的 flex: 1 不需要了，因为没有 flex 容器了 */
+}
+
+.toolbar {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 100;
+}
+
+.run-btn {
+  background: #6c5ce7; /* 琥珀紫 */
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  transition: all 0.2s;
+}
+
+.run-btn:hover {
+  background: #a29bfe;
+  transform: translateY(-2px);
+}
+
+.run-btn:active {
+  transform: translateY(0);
+}
+
+
 </style>
