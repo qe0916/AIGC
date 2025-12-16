@@ -103,7 +103,12 @@
             <div class="absolute hidden group-hover:block bg-white border border-gray-100 rounded-md p-1 mt-1 min-w-36 right-0 shadow-lg shadow-gray-100/80 z-50 transform opacity-0 group-hover:opacity-100 transition-all origin-top scale-95 group-hover:scale-100">
               <!-- 透明悬停区域 -->
               <div class="absolute -top-2 left-0 right-0 h-2 bg-transparent"></div>
-              <a href="#" class="block py-1.5 px-3 rounded hover:bg-gray-50 text-gray-700 transition-colors text-sm relative z-10">个人中心</a>
+              <RouterLink 
+               to="/teacher/personal-center" 
+                class="block py-1.5 px-3 rounded hover:bg-gray-50 text-gray-700 transition-colors text-sm relative z-10"
+                >
+                  个人中心
+                </RouterLink>
               <a href="#" class="block py-1.5 px-3 rounded hover:bg-gray-50 text-gray-700 transition-colors text-sm relative z-10">账号设置</a>
               <div class="border-t border-gray-100 my-0.5 relative z-10"></div>
               <a href="#" class="block py-1.5 px-3 rounded hover:bg-gray-50 text-gray-700 transition-colors text-sm relative z-10">退出登录</a>
