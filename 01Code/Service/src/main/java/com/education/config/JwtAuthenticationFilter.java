@@ -3,7 +3,7 @@ package com.education.config;
 import com.education.entity.User.User;
 import com.education.service.UserService;
 import com.education.utils.JwtUtil;
-import com.education.utils.ThreadLocalUtil; // 新增导入
+import com.education.utils.ThreadLocalUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
@@ -38,16 +37,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        // 1. 获取Token
+        // ========== 核心：直接放行注册/登录接口（适配/api上下文路径） ==========
+        String requestUri = request.getRequestURI();
+        log.info("当前请求URI：{}", requestUri);
+
+        // 放行注册、登录接口
+        if (requestUri.contains("/api/auth/register") || requestUri.contains("/api/auth/password-login")) {
+            log.info("放行无需Token的接口：{}", requestUri);
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        // ========== 原有Token校验逻辑（仅对其他接口生效） ==========
         String authHeader = request.getHeader(jwtUtil.getHeader());
         if (StringUtils.isEmpty(authHeader) || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"code\":401,\"msg\":\"请先登录并携带有效Token\"}");
             return;
         }
         String token = authHeader.substring(7);
 
         try {
-            // 2. 解析Token并查询用户
             String userId = jwtUtil.extractUserId(token);
             if (StringUtils.isNotEmpty(userId) && SecurityContextHolder.getContext().getAuthentication() == null) {
                 User user = userService.getById(userId);
@@ -55,13 +66,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     throw new UsernameNotFoundException("用户不存在");
                 }
 
-                // ========== 新增：迁移ThreadLocal存储逻辑 ==========
                 Map<String, Object> userInfo = new HashMap<>();
                 userInfo.put("userId", userId);
                 userInfo.put("role", user.getUserType().toString());
                 ThreadLocalUtil.set(userInfo);
 
-                // 3. 构建Security认证对象
                 UserDetails userDetails = org.springframework.security.core.userdetails.User
                         .withUsername(user.getUserAccount())
                         .password(user.getPassword())
@@ -82,11 +91,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // 4. 放行请求（请求结束后移除ThreadLocal）
         try {
             filterChain.doFilter(request, response);
         } finally {
-            // ========== 新增：请求结束后清除ThreadLocal，防止内存泄漏 ==========
             ThreadLocalUtil.remove();
         }
     }
