@@ -18,7 +18,7 @@ public class TestController {
         return "Test API is working!";
     }
 
-    //testpush
+    //testpushsjhgk
     @GetMapping("/")
     public String home() {
         return "琥珀AIGC教育平台后端服务已启动！";
