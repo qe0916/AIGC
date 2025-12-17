@@ -1,5 +1,5 @@
-/* 通用样式 */
-:root {
+/* AI工具箱专用样式 - 添加.ai-toolbox命名空间避免冲突 */
+.ai-toolbox-root {
     --primary-color: #6366f1;
     --primary-hover: #4f46e5;
     --secondary-color: #8b5cf6;
@@ -21,27 +21,26 @@
     --radius-xl: 1rem;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
+/* 只在.ai-toolbox和相关组件内部应用的样式 */
+.ai-toolbox-root,
+.ai-toolbox,
+[class*="ai-toolbox-"] {
+    /* 移除了全局 * 选择器 */
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     color: var(--text-primary);
-    background-color: var(--bg-secondary);
     line-height: 1.5;
 }
 
-.container {
+/* 为AI工具箱页面添加特定容器样式 */
+.ai-toolbox .container {
     width: 100%;
     max-width: 1280px;
     margin: 0 auto;
     padding: 0 1.5rem;
 }
 
-.btn {
+/* 使用更具体的类名避免冲突 */
+.ai-toolbox-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -55,47 +54,47 @@ body {
     outline: none;
 }
 
-.btn-primary {
+.ai-toolbox-btn-primary {
     background-color: var(--primary-color);
     color: white;
 }
 
-.btn-primary:hover {
+.ai-toolbox-btn-primary:hover {
     background-color: var(--primary-hover);
 }
 
-.btn-secondary {
+.ai-toolbox-btn-secondary {
     background-color: var(--bg-tertiary);
     color: var(--text-primary);
 }
 
-.btn-secondary:hover {
+.ai-toolbox-btn-secondary:hover {
     background-color: var(--border-color);
 }
 
-.btn-icon {
+.ai-toolbox-btn-icon {
     width: 2.5rem;
     height: 2.5rem;
     padding: 0;
     border-radius: var(--radius-md);
 }
 
-.icon {
+.ai-toolbox-icon {
     width: 1.25rem;
     height: 1.25rem;
 }
 
-.icon-sm {
+.ai-toolbox-icon-sm {
     width: 1rem;
     height: 1rem;
 }
 
-.icon-lg {
+.ai-toolbox-icon-lg {
     width: 1.5rem;
     height: 1.5rem;
 }
 
-.card {
+.ai-toolbox-card {
     background-color: var(--bg-primary);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border-color);
@@ -103,11 +102,11 @@ body {
     overflow: hidden;
 }
 
-.card:hover {
+.ai-toolbox-card:hover {
     box-shadow: var(--shadow-md);
 }
 
-.input {
+.ai-toolbox-input {
     width: 100%;
     padding: 0.625rem 0.875rem;
     border: 1px solid var(--border-color);
@@ -116,13 +115,13 @@ body {
     transition: border-color 0.2s;
 }
 
-.input:focus {
+.ai-toolbox-input:focus {
     outline: none;
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
 }
 
-.badge {
+.ai-toolbox-badge {
     display: inline-block;
     padding: 0.25rem 0.625rem;
     border-radius: 9999px;
@@ -130,24 +129,24 @@ body {
     font-weight: 500;
 }
 
-.badge-primary {
+.ai-toolbox-badge-primary {
     background-color: rgba(99, 102, 241, 0.1);
     color: var(--primary-color);
 }
 
-.badge-new {
+.ai-toolbox-badge-new {
     background-color: rgba(239, 68, 68, 0.1);
     color: var(--danger-color);
 }
 
-.loading {
+.ai-toolbox-loading {
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 200px;
 }
 
-.loading-spinner {
+.ai-toolbox-loading-spinner {
     width: 3rem;
     height: 3rem;
     border: 3px solid var(--border-color);
