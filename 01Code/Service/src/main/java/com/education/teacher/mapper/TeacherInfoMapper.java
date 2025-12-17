@@ -16,4 +16,16 @@ public interface TeacherInfoMapper extends BaseMapper<TeacherInfo> {
     TeacherInfo getInfoByTeacherId(@Param("teacherId") Long teacherId);
 
     TeacherDataOverview getDataByTeacherId(@Param("teacherId") Long teacherId);
+
+    int updateTeacherInfo(
+            @Param("teacherId") Long teacherId,
+            @Param("username") String username,
+            @Param("signature") String signature,
+            @Param("organization") String organization,
+            @Param("phone") String phone,
+            @Param("wechat") String wechat,
+            @Param("isFansPublic") Integer isFansPublic,
+            @Param("isFollowPublic") Integer isFollowPublic
+    );
+
 }
