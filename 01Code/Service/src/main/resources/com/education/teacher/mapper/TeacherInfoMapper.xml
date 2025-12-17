@@ -2,13 +2,12 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<!-- namespace 必须和 Mapper 接口全类名一致 -->
 <mapper namespace="com.education.teacher.mapper.TeacherInfoMapper">
 
-    <!-- 1. 定义 TeacherInfo 结果映射（可选，复用性更高） -->
+    <!-- 原有 ResultMap 保持不变 -->
     <resultMap id="TeacherInfoResultMap" type="com.education.teacher.entity.TeacherInfo">
         <id column="id" property="id"/>
-        <result column="teacher_id" property="teacherId"/> <!-- 数据库字段 → 实体属性 -->
+        <result column="teacher_id" property="teacherId"/>
         <result column="username" property="username"/>
         <result column="avatar" property="avatar"/>
         <result column="signature" property="signature"/>
@@ -22,7 +21,6 @@
         <result column="update_time" property="updateTime"/>
     </resultMap>
 
-    <!-- 2. 定义 TeacherDataOverview 结果映射 -->
     <resultMap id="TeacherDataOverviewResultMap" type="com.education.teacher.entity.TeacherDataOverview">
         <id column="id" property="id"/>
         <result column="teacher_id" property="teacherId"/>
@@ -41,7 +39,7 @@
         <result column="update_time" property="updateTime"/>
     </resultMap>
 
-    <!-- 3. 实现 getInfoByTeacherId 方法 -->
+    <!-- 原有查询语句保持不变 -->
     <select id="getInfoByTeacherId" resultMap="TeacherInfoResultMap">
         SELECT
             id,
@@ -61,7 +59,6 @@
         WHERE teacher_id = #{teacherId}
     </select>
 
-    <!-- 4. 实现 getDataByTeacherId 方法 -->
     <select id="getDataByTeacherId" resultMap="TeacherDataOverviewResultMap">
         SELECT
             id,
@@ -82,5 +79,20 @@
         FROM teacher_data_overview
         WHERE teacher_id = #{teacherId}
     </select>
+
+    <!-- 新增：手动定义 update 语句（核心修复） -->
+    <update id="updateTeacherInfo">
+        UPDATE teacher_info
+        SET
+            username = #{username},
+            signature = #{signature},
+            organization = #{organization},
+            phone = #{phone},
+            wechat = #{wechat},
+            is_fans_public = #{isFansPublic},
+            is_follow_public = #{isFollowPublic},
+            update_time = NOW()
+        WHERE teacher_id = #{teacherId}
+    </update>
 
 </mapper>

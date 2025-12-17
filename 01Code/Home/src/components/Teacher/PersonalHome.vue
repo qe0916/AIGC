@@ -141,7 +141,25 @@
       <div class="course-grid">
         <el-card v-for="(course, index) in courses" :key="index" class="course-item">
           <div class="course-cover">
-            <el-image :src="course.cover" fit="cover" />
+            <!-- 使用el-image的error和loading插槽优化体验 -->
+            <el-image 
+              :src="course.cover" 
+              fit="cover"
+              :preview-src-list="[course.cover]"
+              loading="lazy"
+            >
+              <template #error>
+                <div class="image-error">
+                  <el-icon><Picture /></el-icon>
+                  <p>图片加载失败</p>
+                </div>
+              </template>
+              <template #loading>
+                <div class="image-loading">
+                  <el-icon><Loading /></el-icon>
+                </div>
+              </template>
+            </el-image>
           </div>
           <div class="course-info">
             <h4 class="course-title">{{ course.title }}</h4>
@@ -187,7 +205,25 @@
       <div class="publish-grid">
         <el-card v-for="(publish, index) in publishes" :key="index" class="publish-item">
           <div class="publish-cover">
-            <el-image :src="publish.cover" fit="cover" />
+            <!-- 使用el-image的error和loading插槽优化体验 -->
+            <el-image 
+              :src="publish.cover" 
+              fit="cover"
+              :preview-src-list="[publish.cover]"
+              loading="lazy"
+            >
+              <template #error>
+                <div class="image-error">
+                  <el-icon><Picture /></el-icon>
+                  <p>图片加载失败</p>
+                </div>
+              </template>
+              <template #loading>
+                <div class="image-loading">
+                  <el-icon><Loading /></el-icon>
+                </div>
+              </template>
+            </el-image>
           </div>
           <div class="publish-info">
             <h5 class="publish-title">{{ publish.title }}</h5>
@@ -215,9 +251,6 @@
       >
         <el-form-item label="用户名" prop="username">
           <el-input v-model="editForm.username" placeholder="请输入用户名" />
-        </el-form-item>
-        <el-form-item label="头像链接" prop="avatar">
-          <el-input v-model="editForm.avatar" placeholder="请输入头像图片链接" />
         </el-form-item>
         <el-form-item label="个性签名" prop="signature">
           <el-input 
@@ -264,14 +297,15 @@
 </template>
 
 <script setup>
-import { ref, defineProps, defineEmits, reactive, toRefs, watch } from 'vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ref, defineProps, defineEmits, reactive, onMounted } from 'vue';
+import { ElMessage, ElEmpty } from 'element-plus';
 import {
   VideoCamera, Document, User, EditPen, Ticket, Picture, Cpu,
-  DataAnalysis, DocumentCopy, Star, ChatDotRound, Phone, ChatLineRound
+  DataAnalysis, DocumentCopy, Star, ChatDotRound, Phone, ChatLineRound,
+  Loading, Edit
 } from '@element-plus/icons-vue';
-// 导入请求工具（需确保项目中有此工具类）
-import request from '@/utils/request';
+// 引入封装的教师接口
+import { getTeacherHomeInfo, updateTeacherInfo } from '@/api/teacher';
 
 // 接收父组件传递的视角模式
 const props = defineProps({
@@ -284,84 +318,121 @@ const props = defineProps({
 // 向父组件发送事件
 const emit = defineEmits(['open-edit']);
 
-// 初始数据（后端返回的李老师数据）
-const initTeacherData = {
-  teacherInfo: {
-    id: 2,
-    teacherId: 1002,
-    username: "李老师",
-    avatar: "https://avatar.com/li.jpg",
-    signature: "英语启蒙趣味教学",
-    role: "teacher",
-    organization: "第二小学",
-    phone: "13900139002",
-    wechat: "li_teacher",
-    isFansPublic: 0,
-    isFollowPublic: 1,
-    createTime: "2025-12-16T19:52:50",
-    updateTime: "2025-12-16T19:52:50"
-  },
-  dataOverview: {
-    id: 2,
-    teacherId: 1002,
-    courseCount: 3,
-    resourceCount: 15,
-    studentCount: 32,
-    pendingHomework: 5,
-    pendingExam: 2,
-    workCount: 6,
-    modelCount: 1,
-    workflowCount: 3,
-    noteCount: 9,
-    followCount: 25,
-    fansCount: 98,
-    likeCollectCount: 67,
-    updateTime: "2025-12-16T20:08:58"
-  }
-};
+// 固定教师ID（唯一不变的字段）
+const FIXED_TEACHER_ID = 1002;
 
-// 响应式数据
-const userInfo = ref({ ...initTeacherData.teacherInfo });
-const dataOverview = ref({ ...initTeacherData.dataOverview });
+// 响应式数据 - 初始化为空（不再硬编码测试数据）
+const userInfo = ref({
+  id: '',
+  teacherId: FIXED_TEACHER_ID,
+  username: '',
+  avatar: 'https://picsum.photos/200/200?random=avatar', // 默认兜底头像
+  signature: '',
+  role: 'teacher',
+  organization: '',
+  phone: '',
+  wechat: '',
+  isFansPublic: 0, // 和后端字段一致（小驼峰）
+  isFollowPublic: 1, // 和后端字段一致（小驼峰）
+  createTime: '',
+  updateTime: ''
+});
 
-// 课程数据
+const dataOverview = ref({
+  id: '',
+  teacherId: FIXED_TEACHER_ID,
+  courseCount: 0,
+  resourceCount: 0,
+  studentCount: 0,
+  pendingHomework: 0,
+  pendingExam: 0,
+  workCount: 0,
+  modelCount: 0,
+  workflowCount: 0,
+  noteCount: 0,
+  followCount: 0,
+  fansCount: 0,
+  likeCollectCount: 0,
+  updateTime: ''
+});
+
+// 课程数据（保持原样不变）
 const courseSort = ref('latest');
 const courses = ref([
-  { cover: 'https://picsum.photos/300/200?random=1', title: '英语启蒙趣味课程 - 第1期', students: 32, score: 4.8 },
-  { cover: 'https://picsum.photos/300/200?random=2', title: '少儿英语口语训练', students: 28, score: 4.7 },
-  { cover: 'https://picsum.photos/300/200?random=3', title: '小学英语语法精讲', students: 35, score: 4.9 }
+  { 
+    cover: 'https://picsum.photos/800/400?random=course1', 
+    title: '英语启蒙趣味课程 - 第1期', 
+    students: 32, 
+    score: 4.8 
+  },
+  { 
+    cover: 'https://picsum.photos/800/400?random=course2', 
+    title: '少儿英语口语训练', 
+    students: 28, 
+    score: 4.7 
+  },
+  { 
+    cover: 'https://picsum.photos/800/400?random=course3', 
+    title: '小学英语语法精讲', 
+    students: 35, 
+    score: 4.9 
+  }
 ]);
 
-// 发布内容数据
+// 发布内容数据（保持原样不变）
 const publishTab = ref('all');
 const publishSort = ref('latest');
 const workType = ref('all');
 const publishes = ref([
-  { cover: 'https://picsum.photos/200/200?random=11', title: '英语启蒙绘本 - 第1册', likes: 25, comments: 3 },
-  { cover: 'https://picsum.photos/200/200?random=12', title: '少儿英语动画脚本', likes: 32, comments: 5 },
-  { cover: 'https://picsum.photos/200/200?random=13', title: '英语发音纠错模型', likes: 18, comments: 2 },
-  { cover: 'https://picsum.photos/200/200?random=14', title: '英语作业批改工作流', likes: 22, comments: 4 },
-  { cover: 'https://picsum.photos/200/200?random=15', title: '英语学习笔记 - 时态总结', likes: 28, comments: 6 }
+  { 
+    cover: 'https://picsum.photos/400/300?random=publish1', 
+    title: '英语启蒙绘本 - 第1册', 
+    likes: 25, 
+    comments: 3 
+  },
+  { 
+    cover: 'https://picsum.photos/400/300?random=publish2', 
+    title: '少儿英语动画脚本', 
+    likes: 32, 
+    comments: 5 
+  },
+  { 
+    cover: 'https://picsum.photos/400/300?random=publish3', 
+    title: '英语发音纠错模型', 
+    likes: 18, 
+    comments: 2 
+  },
+  { 
+    cover: 'https://picsum.photos/400/300?random=publish4', 
+    title: '英语作业批改工作流', 
+    likes: 22, 
+    comments: 4 
+  },
+  { 
+    cover: 'https://picsum.photos/400/300?random=publish5', 
+    title: '英语学习笔记 - 时态总结', 
+    likes: 28, 
+    comments: 6 
+  }
 ]);
 
 // 编辑弹窗相关
 const editDialogVisible = ref(false);
 const editFormRef = ref(null);
 
-// 编辑表单数据
+// 编辑表单数据（teacherId固定为1002）
 const editForm = reactive({
   username: '',
-  avatar: '',
   signature: '',
   organization: '',
   phone: '',
   wechat: '',
   isFansPublic: '0',
   isFollowPublic: '1',
-  teacherId: userInfo.value.teacherId
+  teacherId: FIXED_TEACHER_ID
 });
 
-// 编辑表单校验规则
+// 编辑表单校验规则（不变）
 const editFormRules = reactive({
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
@@ -378,11 +449,9 @@ const editFormRules = reactive({
   ]
 });
 
-// 打开编辑弹窗
+// 打开编辑弹窗（从后端返回的userInfo初始化）
 const openEditDialog = () => {
-  // 初始化表单数据
   editForm.username = userInfo.value.username;
-  editForm.avatar = userInfo.value.avatar;
   editForm.signature = userInfo.value.signature;
   editForm.organization = userInfo.value.organization;
   editForm.phone = userInfo.value.phone;
@@ -400,7 +469,7 @@ const resetEditForm = () => {
   }
 };
 
-// 提交编辑表单
+// 提交编辑表单（优化：提交后重新拉取后端数据）
 const submitEditForm = async () => {
   try {
     // 表单校验
@@ -411,59 +480,57 @@ const submitEditForm = async () => {
       ...editForm,
       isFansPublic: Number(editForm.isFansPublic),
       isFollowPublic: Number(editForm.isFollowPublic),
-      id: userInfo.value.id,
-      role: userInfo.value.role,
-      createTime: userInfo.value.createTime,
-      updateTime: new Date().toISOString() // 更新时间为当前时间
+      teacherId: FIXED_TEACHER_ID
     };
 
-    // 调用后端编辑接口（假设接口地址）
-    const res = await request({
-      url: '/teacher/home/updateInfo',
-      method: 'post',
-      data: submitData
-    });
-
-    if (res.code === 200) {
-      ElMessage.success('资料编辑成功！');
-      // 更新页面展示数据
-      userInfo.value = { ...userInfo.value, ...submitData };
-      // 关闭弹窗
-      editDialogVisible.value = false;
-    } else {
-      ElMessage.error(res.msg || '资料编辑失败');
-    }
+    // 调用更新接口
+    await updateTeacherInfo(submitData);
+    
+    ElMessage.success('资料编辑成功！');
+    
+    // 重新拉取最新数据，保证和后端一致
+    await fetchTeacherData();
+    
+    // 关闭弹窗
+    editDialogVisible.value = false;
+    
   } catch (error) {
     console.error('编辑资料失败：', error);
     ElMessage.error('提交失败，请稍后重试');
   }
 };
 
-// 初始化：从后端拉取最新数据（可选）
+// 核心：从后端拉取教师数据（修复赋值逻辑）
 const fetchTeacherData = async () => {
   try {
-    const res = await request({
-      url: '/teacher/home/info',
-      method: 'get',
-      params: {
-        teacherId: userInfo.value.teacherId,
-        viewMode: props.viewMode
-      }
+    const res = await getTeacherHomeInfo({
+      teacherId: FIXED_TEACHER_ID, // 固定ID
+      viewMode: props.viewMode
     });
+
+    console.log('后端返回教师数据：', res);
     
-    if (res.code === 200) {
-      userInfo.value = res.data.teacherInfo;
-      dataOverview.value = res.data.dataOverview;
-    }
+      userInfo.value = {
+        ...res.teacherInfo,
+        teacherId: FIXED_TEACHER_ID // 强制覆盖为固定ID
+      };
+      // 2. 处理dataOverview：直接赋值
+      dataOverview.value = res.dataOverview;
+      
+      // 打印赋值后的userInfo和dataOverview，验证是否正确
+      console.log('赋值后的userInfo：', userInfo.value);
+      console.log('赋值后的dataOverview：', dataOverview.value);
+    // }
   } catch (error) {
     console.error('获取教师数据失败：', error);
+    ElMessage.warning('数据加载失败，使用默认空数据展示');
   }
 };
 
-// 组件挂载时拉取数据（可选）
-// onMounted(() => {
-//   fetchTeacherData();
-// });
+// 组件挂载时立即拉取后端数据
+onMounted(() => {
+  fetchTeacherData();
+});
 </script>
 
 <style scoped>
@@ -591,6 +658,8 @@ const fetchTeacherData = async () => {
 .course-item {
   cursor: pointer;
   transition: all 0.3s ease;
+  border-radius: 8px;
+  overflow: hidden;
 }
 .course-item:hover {
   transform: translateY(-4px);
@@ -600,6 +669,25 @@ const fetchTeacherData = async () => {
   height: 180px;
   overflow: hidden;
   border-radius: 8px 8px 0 0;
+}
+.course-cover :deep(.el-image) {
+  width: 100%;
+  height: 100%;
+}
+/* 图片加载/失败样式 */
+.image-loading, .image-error {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #f5f5f5;
+  color: #999;
+}
+.image-loading .el-icon, .image-error .el-icon {
+  font-size: 24px;
+  margin-bottom: 8px;
 }
 .course-cover img {
   width: 100%;
@@ -641,6 +729,8 @@ const fetchTeacherData = async () => {
 .publish-item {
   cursor: pointer;
   transition: all 0.3s ease;
+  border-radius: 8px;
+  overflow: hidden;
 }
 .publish-item:hover {
   transform: translateY(-4px);
@@ -650,6 +740,10 @@ const fetchTeacherData = async () => {
   height: 180px;
   overflow: hidden;
   border-radius: 8px 8px 0 0;
+}
+.publish-cover :deep(.el-image) {
+  width: 100%;
+  height: 100%;
 }
 .publish-cover img {
   width: 100%;
@@ -681,5 +775,32 @@ const fetchTeacherData = async () => {
   display: flex;
   align-items: center;
   gap: 3px;
+}
+
+/* 优化卡片样式，统一圆角和阴影 */
+:deep(.el-card) {
+  border-radius: 8px;
+  border: 1px solid #e8e8e8;
+}
+:deep(.el-card__header) {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e8e8e8;
+}
+:deep(.el-card__body) {
+  padding: 20px;
+}
+
+/* 优化弹窗表单样式 */
+:deep(.el-dialog__body) {
+  padding: 20px;
+}
+:deep(.el-form-item__label) {
+  font-weight: 500;
+}
+:deep(.el-input__wrapper) {
+  border-radius: 6px;
+}
+:deep(.el-switch__label) {
+  font-size: 14px;
 }
 </style>
