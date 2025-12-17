@@ -137,7 +137,7 @@
           <el-tab-pane v-if="currentCourse.type === 'video'" label="教学互动" name="interaction"></el-tab-pane>
         </el-tabs>
         
-        <!-- 课程信息（优化：仅展示一张封面） -->
+        <!-- 1. 课程信息 -->
         <div v-if="activeDetailTab === 'info'">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="md:col-span-1">
@@ -191,7 +191,7 @@
           </div>
         </div>
         
-        <!-- 课程介绍（优化：丰富排版） -->
+        <!-- 2. 课程介绍 -->
         <div v-if="activeDetailTab === 'introduction'">
           <div v-if="!isEditing" class="space-y-8 p-6 bg-gray-50 rounded-lg">
             <div>
@@ -214,11 +214,11 @@
                 </li>
                 <li class="flex items-start gap-2">
                   <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary text-white text-sm mt-0.5">2</span>
-                  <span>能够独立完成AIGC相关实践项目（如文本生成、图像生成工具开发）</span>
+                  <span>能够独立完成相关实践项目，具备实际应用能力</span>
                 </li>
                 <li class="flex items-start gap-2">
                   <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary text-white text-sm mt-0.5">3</span>
-                  <span>了解AIGC领域最新技术动态与产业发展趋势，具备技术选型与创新应用能力</span>
+                  <span>了解领域最新技术动态与产业发展趋势，具备技术选型与创新应用能力</span>
                 </li>
               </ul>
             </div>
@@ -232,7 +232,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
                   <div class="flex items-center gap-2 p-2 bg-blue-50 rounded">
                     <i class="el-icon-time text-primary"></i>
-                    <span>总课时：48课时</span>
+                    <span>总课时：{{ currentCourse.chapters?.reduce((sum, item) => sum + item.lessons, 0) || 0 }}课时</span>
                   </div>
                   <div class="flex items-center gap-2 p-2 bg-green-50 rounded">
                     <i class="el-icon-menu text-green-600"></i>
@@ -286,7 +286,7 @@
           </div>
         </div>
         
-        <!-- 课程内容 -->
+        <!-- 3. 课程内容（章节目录） -->
         <div v-if="activeDetailTab === 'content'">
           <div class="flex justify-between items-center mb-6">
             <h4 class="font-semibold text-lg">章节目录</h4>
@@ -338,11 +338,13 @@
           </div>
         </div>
 
-        <!-- 教学团队（完善框架） -->
+        <!-- 4. 教学团队 -->
         <div v-if="activeDetailTab === 'team'">
           <div class="flex justify-between items-center mb-6">
             <h4 class="font-semibold text-lg">教学团队</h4>
-            <el-button type="primary" icon="el-icon-plus" size="small">添加成员</el-button>
+            <el-button type="primary" icon="el-icon-plus" size="small" @click="openAddTeamMember">
+              添加成员
+            </el-button>
           </div>
 
           <div class="space-y-6">
@@ -352,263 +354,319 @@
                 <i class="el-icon-user-solid text-primary mr-2"></i>团队负责人
               </h5>
               <div class="flex items-center gap-4">
-                <el-avatar :size="60" src="https://picsum.photos/200/200?random=100" class="border-2 border-primary"></el-avatar>
+                <el-avatar :size="60" :src="`https://picsum.photos/200/200?random=${currentCourse.id}00`" class="border-2 border-primary"></el-avatar>
                 <div class="flex-1">
                   <h6 class="text-lg font-medium">{{ currentCourse.teacher }}</h6>
-                  <p class="text-gray-500">{{ currentCourse.college }} · 课程负责人</p>
-                </div>
-                <div>
-                  <el-button type="default" size="small" icon="el-icon-edit">编辑</el-button>
+                  <p class="text-gray-500">{{ currentCourse.college }} | {{ currentCourse.major }}</p>
+                  <p class="text-gray-500 mt-1">主讲教师 | 负责课程整体设计与核心教学</p>
                 </div>
               </div>
             </div>
 
-            <!-- 团队成员 -->
-            <div>
+            <!-- 其他成员 -->
+            <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
               <h5 class="font-medium mb-4 flex items-center">
-                <i class="el-icon-users text-primary mr-2"></i>团队成员
+                <i class="el-icon-users text-primary mr-2"></i>其他团队成员
               </h5>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div class="p-4 bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-                  <div class="flex items-center gap-3">
-                    <el-avatar :size="50" src="https://picsum.photos/200/200?random=101"></el-avatar>
-                    <div class="flex-1">
-                      <h6 class="font-medium">李四</h6>
-                      <p class="text-sm text-gray-500">主讲教师 · 人工智能系</p>
-                    </div>
-                    <div class="flex gap-1">
-                      <el-button type="text" icon="el-icon-edit" size="mini"></el-button>
-                      <el-button type="text" icon="el-icon-delete" size="mini" text-color="#ff4d4f"></el-button>
-                    </div>
+              
+              <div v-if="courseForm.teamMembers.length === 0" class="py-8 text-center text-gray-500">
+                <el-empty description="暂无团队成员" />
+              </div>
+              
+              <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div 
+                  v-for="(member, index) in courseForm.teamMembers" 
+                  :key="index"
+                  class="flex items-center gap-3 p-3 border border-gray-100 rounded-lg hover:bg-gray-50"
+                >
+                  <el-avatar :size="50" :src="`https://picsum.photos/200/200?random=${currentCourse.id}${index+1}`"></el-avatar>
+                  <div class="flex-1">
+                    <h6 class="font-medium">{{ member.name }}</h6>
+                    <p class="text-sm text-gray-500">{{ member.role }} | {{ member.department }}</p>
                   </div>
-                </div>
-                <div class="p-4 bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-                  <div class="flex items-center gap-3">
-                    <el-avatar :size="50" src="https://picsum.photos/200/200?random=102"></el-avatar>
-                    <div class="flex-1">
-                      <h6 class="font-medium">王五</h6>
-                      <p class="text-sm text-gray-500">助教 · 数字媒体技术系</p>
-                    </div>
-                    <div class="flex gap-1">
-                      <el-button type="text" icon="el-icon-edit" size="mini"></el-button>
-                      <el-button type="text" icon="el-icon-delete" size="mini" text-color="#ff4d4f"></el-button>
-                    </div>
-                  </div>
+                  <el-button 
+                    type="danger" 
+                    size="small" 
+                    icon="el-icon-delete"
+                    @click="removeTeamMember(index)"
+                  >
+                    删除
+                  </el-button>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 作业考试（完善内容） -->
+        <!-- 5. 课程资源 -->
+        <div v-if="activeDetailTab === 'resources'">
+          <div class="flex justify-between items-center mb-6">
+            <h4 class="font-semibold text-lg">课程资源管理</h4>
+            <el-button type="primary" icon="el-icon-upload" size="small">
+              上传资源
+            </el-button>
+          </div>
+
+          <el-table 
+            :data="courseForm.resourceStats" 
+            border 
+            style="width: 100%"
+            :header-cell-style="{background: '#f8f9fa', fontWeight: '600'}"
+          >
+            <el-table-column prop="name" label="资源名称" min-width="200"></el-table-column>
+            <el-table-column prop="type" label="资源类型" width="100">
+              <template #default="scope">
+                <el-tag :type="scope.row.type === 'document' ? 'primary' : 'success'">
+                  {{ scope.row.type === 'document' ? '文档' : '视频' }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="size" label="大小" width="100"></el-table-column>
+            <el-table-column prop="viewCount" label="浏览次数" width="100"></el-table-column>
+            <el-table-column prop="downloadCount" label="下载次数" width="100"></el-table-column>
+            <el-table-column prop="lastViewTime" label="最后访问时间" width="180"></el-table-column>
+            <el-table-column label="操作" width="180">
+              <template #default>
+                <el-button type="primary" size="small">预览</el-button>
+                <el-button type="default" size="small">下载</el-button>
+                <el-button type="danger" size="small">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+
+        <!-- 6. 作业考试 -->
         <div v-if="activeDetailTab === 'exams'">
-          <div class="flex justify-between items-center mb-6">
-            <h4 class="font-semibold text-lg">作业考试管理</h4>
-            <el-button type="primary" icon="el-icon-plus" size="small">新建作业/考试</el-button>
+          <el-tabs v-model="examTab" type="card" class="mb-6">
+            <el-tab-pane label="作业管理" name="homework"></el-tab-pane>
+            <el-tab-pane label="考试管理" name="exam"></el-tab-pane>
+          </el-tabs>
+
+          <!-- 作业管理 -->
+          <div v-if="examTab === 'homework'">
+            <div class="flex justify-between items-center mb-6">
+              <h4 class="font-semibold text-lg">作业列表</h4>
+              <el-button type="primary" icon="el-icon-plus" size="small">发布作业</el-button>
+            </div>
+
+            <el-table 
+              :data="courseForm.homeworkList" 
+              border 
+              style="width: 100%"
+              :header-cell-style="{background: '#f8f9fa', fontWeight: '600'}"
+            >
+              <el-table-column prop="title" label="作业标题" min-width="200"></el-table-column>
+              <el-table-column prop="chapter" label="所属章节" width="180"></el-table-column>
+              <el-table-column prop="deadline" label="截止时间" width="180"></el-table-column>
+              <el-table-column prop="status" label="状态" width="100">
+                <template #default="scope">
+                  <el-tag :type="scope.row.status === 'ongoing' ? 'success' : 'info'">
+                    {{ scope.row.status === 'ongoing' ? '进行中' : '已结束' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="submitCount" label="提交人数" width="100"></el-table-column>
+              <el-table-column label="操作" width="200">
+                <template #default>
+                  <el-button type="primary" size="small">查看详情</el-button>
+                  <el-button type="success" size="small">批改</el-button>
+                  <el-button type="danger" size="small">删除</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
           </div>
 
-          <div class="space-y-6">
-            <!-- 作业列表 -->
-            <div>
-              <h5 class="font-medium mb-4 flex items-center">
-                <i class="el-icon-document-text text-blue-500 mr-2"></i>近期作业
-              </h5>
-              <el-table 
-                :data="homeworkList" 
-                border 
-                style="width: 100%"
-                :header-cell-style="{background: '#f8f9fa', fontWeight: '600'}"
-                class="rounded-lg"
-              >
-                <el-table-column prop="title" label="作业名称" min-width="200"></el-table-column>
-                <el-table-column prop="chapter" label="所属章节" width="150"></el-table-column>
-                <el-table-column prop="deadline" label="截止日期" width="180"></el-table-column>
-                <el-table-column prop="status" label="状态" width="120">
-                  <template #default="scope">
-                    <el-tag :type="scope.row.status === 'ongoing' ? 'success' : 'info'">
-                      {{ scope.row.status === 'ongoing' ? '进行中' : '已截止' }}
-                    </el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="submitCount" label="提交人数" width="120"></el-table-column>
-                <el-table-column label="操作" width="150">
-                  <template #default>
-                    <el-button type="primary" size="small" class="mr-2">查看</el-button>
-                    <el-button type="default" size="small">批改</el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
+          <!-- 考试管理 -->
+          <div v-if="examTab === 'exam'">
+            <div class="flex justify-between items-center mb-6">
+              <h4 class="font-semibold text-lg">考试列表</h4>
+              <el-button type="primary" icon="el-icon-plus" size="small">创建考试</el-button>
             </div>
 
-            <!-- 考试列表 -->
-            <div>
-              <h5 class="font-medium mb-4 flex items-center">
-                <i class="el-icon-s-data text-red-500 mr-2"></i>近期考试
-              </h5>
-              <el-table 
-                :data="examList" 
-                border 
-                style="width: 100%"
-                :header-cell-style="{background: '#f8f9fa', fontWeight: '600'}"
-                class="rounded-lg"
-              >
-                <el-table-column prop="title" label="考试名称" min-width="200"></el-table-column>
-                <el-table-column prop="type" label="考试类型" width="150">
-                  <template #default="scope">
-                    <el-tag :type="scope.row.type === 'mid' ? 'warning' : 'danger'">
-                      {{ scope.row.type === 'mid' ? '期中考试' : '期末考试' }}
-                    </el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="time" label="考试时间" width="180"></el-table-column>
-                <el-table-column prop="duration" label="考试时长" width="120"></el-table-column>
-                <el-table-column prop="participantCount" label="参与人数" width="120"></el-table-column>
-                <el-table-column label="操作" width="150">
-                  <template #default>
-                    <el-button type="primary" size="small" class="mr-2">查看</el-button>
-                    <el-button type="default" size="small">批改</el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </div>
+            <el-table 
+              :data="courseForm.examList" 
+              border 
+              style="width: 100%"
+              :header-cell-style="{background: '#f8f9fa', fontWeight: '600'}"
+            >
+              <el-table-column prop="title" label="考试名称" min-width="200"></el-table-column>
+              <el-table-column prop="type" label="考试类型" width="100">
+                <template #default="scope">
+                  <el-tag :type="scope.row.type === 'mid' ? 'primary' : 'danger'">
+                    {{ scope.row.type === 'mid' ? '中期考试' : '结课考试' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="time" label="考试时间" width="180"></el-table-column>
+              <el-table-column prop="duration" label="考试时长" width="120"></el-table-column>
+              <el-table-column prop="participantCount" label="参与人数" width="100"></el-table-column>
+              <el-table-column label="操作" width="200">
+                <template #default>
+                  <el-button type="primary" size="small">查看详情</el-button>
+                  <el-button type="success" size="small">成绩分析</el-button>
+                  <el-button type="danger" size="small">删除</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
           </div>
         </div>
 
-        <!-- 数据统计（完善可视化） -->
+        <!-- 7. 数据统计（移除echarts，替换为静态文本） -->
         <div v-if="activeDetailTab === 'stats'">
-          <div class="flex justify-between items-center mb-6">
-            <h4 class="font-semibold text-lg">数据统计分析</h4>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-primary/10 p-4 rounded-lg text-center">
+              <h5 class="text-gray-500 text-sm mb-1">总学习人数</h5>
+              <p class="text-2xl font-bold text-primary">{{ currentCourse.studentCount }}</p>
+            </div>
+            <div class="bg-success/10 p-4 rounded-lg text-center">
+              <h5 class="text-gray-500 text-sm mb-1">课程完成率</h5>
+              <p class="text-2xl font-bold text-success">78%</p>
+            </div>
+            <div class="bg-warning/10 p-4 rounded-lg text-center">
+              <h5 class="text-gray-500 text-sm mb-1">作业提交率</h5>
+              <p class="text-2xl font-bold text-warning">89%</p>
+            </div>
+            <div class="bg-info/10 p-4 rounded-lg text-center">
+              <h5 class="text-gray-500 text-sm mb-1">平均评分</h5>
+              <p class="text-2xl font-bold text-info">{{ currentCourse.rating }}</p>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- 学习进度统计 -->
-            <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
-              <h5 class="font-medium mb-4">章节学习进度</h5>
-              <div class="space-y-4">
-                <div v-for="(chapter, index) in courseForm.chapters" :key="index" class="space-y-1">
-                  <div class="flex justify-between text-sm">
-                    <span>第{{ index + 1 }}章：{{ chapter.name }}</span>
-                    <span class="font-medium">{{ chapter.progress }}%</span>
-                  </div>
-                  <el-progress :percentage="chapter.progress" :stroke-width="6" :text-inside="true" :status="chapter.progress === 100 ? 'success' : 'normal'"></el-progress>
-                </div>
+            <div class="bg-white p-4 rounded-lg border border-gray-200">
+              <h5 class="font-medium mb-4">学习进度分布</h5>
+              <div class="h-[300px] flex items-center justify-center text-gray-500">
+                <p class="text-center">0-30%：30人 | 30-60%：50人 | 60-90%：80人 | 90-100%：40人</p>
               </div>
             </div>
-
-            <!-- 学生成绩分布 -->
-            <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
-              <h5 class="font-medium mb-4">学生成绩分布</h5>
-              <div class="h-64 flex items-center justify-center">
-                <img src="https://picsum.photos/600/300?random=200" alt="成绩分布图表" class="rounded-lg max-h-full object-contain">
+            <div class="bg-white p-4 rounded-lg border border-gray-200">
+              <h5 class="font-medium mb-4">资源访问统计</h5>
+              <div class="h-[300px] flex items-center justify-center text-gray-500">
+                <p class="text-center">文档：210次 | 视频：192次 | 图片：150次 | 仿真资源：80次</p>
               </div>
-              <div class="mt-4 grid grid-cols-3 gap-2 text-center">
-                <div class="p-2 bg-blue-50 rounded">
-                  <div class="text-sm text-gray-500">平均分</div>
-                  <div class="text-lg font-bold text-primary">82.5</div>
-                </div>
-                <div class="p-2 bg-green-50 rounded">
-                  <div class="text-sm text-gray-500">及格率</div>
-                  <div class="text-lg font-bold text-green-500">92%</div>
-                </div>
-                <div class="p-2 bg-yellow-50 rounded">
-                  <div class="text-sm text-gray-500">优秀率</div>
-                  <div class="text-lg font-bold text-yellow-500">35%</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 资源访问统计 -->
-            <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm md:col-span-2">
-              <h5 class="font-medium mb-4">课程资源访问量</h5>
-              <el-table 
-                :data="resourceStats" 
-                border 
-                style="width: 100%"
-                :header-cell-style="{background: '#f8f9fa', fontWeight: '600'}"
-              >
-                <el-table-column prop="name" label="资源名称" min-width="200"></el-table-column>
-                <el-table-column prop="type" label="资源类型" width="120">
-                  <template #default="scope">
-                    <el-tag :type="scope.row.type === 'document' ? 'info' : 'success'">
-                      {{ scope.row.type === 'document' ? '文档' : '视频' }}
-                    </el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="size" label="资源大小" width="120"></el-table-column>
-                <el-table-column prop="viewCount" label="访问次数" width="120"></el-table-column>
-                <el-table-column prop="downloadCount" label="下载次数" width="120"></el-table-column>
-                <el-table-column prop="lastViewTime" label="最后访问时间" width="180"></el-table-column>
-              </el-table>
             </div>
           </div>
         </div>
-        
-        <!-- 其他标签页内容 -->
-        <div v-else>
-          <div class="flex items-center justify-center h-64">
-            <el-empty description="该模块内容正在完善中" />
+
+        <!-- 8. 课程图谱（仅视频课程） -->
+        <div v-if="activeDetailTab === 'graph'">
+          <div class="bg-white p-6 rounded-lg border border-gray-200">
+            <h4 class="font-medium mb-4">课程知识图谱</h4>
+            <div class="h-[500px] flex items-center justify-center text-gray-500">
+              <el-empty description="课程图谱数据加载中..." />
+            </div>
           </div>
+        </div>
+
+        <!-- 9. 教学互动（仅视频课程） -->
+        <div v-if="activeDetailTab === 'interaction'">
+          <div class="flex justify-between items-center mb-6">
+            <h4 class="font-semibold text-lg">教学互动统计</h4>
+            <el-select v-model="interactionTime" class="w-48">
+              <el-option label="近7天" value="7"></el-option>
+              <el-option label="近30天" value="30"></el-option>
+              <el-option label="全部" value="all"></el-option>
+            </el-select>
+          </div>
+
+          <el-table 
+            :data="interactionList" 
+            border 
+            style="width: 100%"
+            :header-cell-style="{background: '#f8f9fa', fontWeight: '600'}"
+          >
+            <el-table-column prop="type" label="互动类型" width="120">
+              <template #default="scope">
+                <el-tag :type="scope.row.type === 'comment' ? 'primary' : 'success'">
+                  {{ scope.row.type === 'comment' ? '评论' : '问答' }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="content" label="互动内容" min-width="200"></el-table-column>
+            <el-table-column prop="user" label="互动用户" width="120"></el-table-column>
+            <el-table-column prop="time" label="互动时间" width="180"></el-table-column>
+            <el-table-column label="操作" width="120">
+              <template #default>
+                <el-button type="text" size="small">回复</el-button>
+                <el-button type="text" size="small" text-color="#ff4d4f">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
         </div>
       </div>
     </div>
-    
+
     <!-- 新建课程弹窗 -->
     <el-dialog
       v-model="isCreateCourseOpen"
       title="新建教学课堂"
       width="700px"
+      :border-radius="12"
     >
-      <el-form :model="createForm" :rules="createRules" ref="createFormRef" label-width="120px" label-position="left">
+      <el-form :model="createCourseForm" label-width="100px" label-position="left">
         <el-form-item label="课程名称" prop="name">
-          <el-input v-model="createForm.name" placeholder="请输入课程名称"></el-input>
+          <el-input v-model="createCourseForm.name" placeholder="请输入课程名称"></el-input>
         </el-form-item>
         <el-form-item label="课程类型" prop="type">
-          <el-select v-model="createForm.type" placeholder="请选择课程类型">
+          <el-select v-model="createCourseForm.type" placeholder="请选择课程类型">
             <el-option label="视频课程" value="video"></el-option>
             <el-option label="仿真课程" value="simulation"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="所属学院" prop="college">
-          <el-input v-model="createForm.college" placeholder="请输入所属学院"></el-input>
+          <el-input v-model="createCourseForm.college" placeholder="请输入所属学院"></el-input>
         </el-form-item>
         <el-form-item label="所属专业" prop="major">
-          <el-input v-model="createForm.major" placeholder="请输入所属专业"></el-input>
+          <el-input v-model="createCourseForm.major" placeholder="请输入所属专业"></el-input>
         </el-form-item>
-        <el-form-item label="课程负责人" prop="teacher">
-          <el-input v-model="createForm.teacher" placeholder="请输入负责人姓名"></el-input>
-        </el-form-item>
-        <el-form-item label="课程封面">
-          <el-upload
-            class="avatar-uploader"
-            action="#"
-            :file-list="createFileList"
-            :before-upload="handleCreateCoverUpload"
-            list-type="picture-card"
-          >
-            <div class="w-full h-40 flex items-center justify-center border-dashed border-gray-300 rounded">
-              <i class="el-icon-plus text-3xl text-gray-400"></i>
-            </div>
-          </el-upload>
-          <div class="text-sm text-gray-500 mt-2">支持JPG/PNG，建议尺寸800x400</div>
+        <el-form-item label="课程简介">
+          <el-input v-model="createCourseForm.introduction" type="textarea" :rows="4"></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="isCreateCourseOpen = false">取消</el-button>
-        <el-button type="primary" @click="submitCreateForm">提交</el-button>
+        <el-button type="primary" @click="createCourse">创建</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 添加团队成员弹窗 -->
+    <el-dialog
+      v-model="isAddTeamMemberOpen"
+      title="添加团队成员"
+      width="500px"
+    >
+      <el-form :model="teamMemberForm" label-width="100px" label-position="left">
+        <el-form-item label="姓名">
+          <el-input v-model="teamMemberForm.name" placeholder="请输入成员姓名"></el-input>
+        </el-form-item>
+        <el-form-item label="角色">
+          <el-select v-model="teamMemberForm.role">
+            <el-option label="主讲教师" value="主讲教师"></el-option>
+            <el-option label="助教" value="助教"></el-option>
+            <el-option label="技术指导" value="技术指导"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="所属部门">
+          <el-input v-model="teamMemberForm.department" placeholder="请输入所属部门"></el-input>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="isAddTeamMemberOpen = false">取消</el-button>
+        <el-button type="primary" @click="addTeamMember">确认添加</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, reactive } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
-// 接收props
+// 接收父组件参数
 const props = defineProps({
   courses: {
     type: Array,
-    default: () => []
+    required: true
   },
   showDetail: {
     type: Boolean,
@@ -620,145 +678,128 @@ const props = defineProps({
   }
 });
 
-//  emits
+// 定义事件
 const emit = defineEmits(['open-detail', 'back-list']);
 
-// 列表状态
-const searchKeyword = ref('');
+// 基础状态
 const filterStatus = ref('');
 const filterType = ref('');
+const searchKeyword = ref('');
 const isCreateCourseOpen = ref(false);
-
-// 详情页状态
-const activeDetailTab = ref('info');
 const isEditing = ref(false);
-const courseForm = ref({});
-const coverFileList = ref([]);
+const activeDetailTab = ref('info');
+const examTab = ref('homework');
+const interactionTime = ref('7');
+const isAddTeamMemberOpen = ref(false);
 
-// 作业/考试模拟数据
-const homeworkList = ref([
-  {
-    id: 1,
-    title: 'AIGC概述作业',
-    chapter: '第一章：AIGC概述',
-    deadline: '2025-04-10 23:59',
-    status: 'ongoing',
-    submitCount: 98
-  },
-  {
-    id: 2,
-    title: '文本生成技术作业',
-    chapter: '第二章：文本生成技术',
-    deadline: '2025-05-15 23:59',
-    status: 'ongoing',
-    submitCount: 72
-  }
-]);
-const examList = ref([
-  {
-    id: 1,
-    title: 'AIGC基础期中考试',
-    type: 'mid',
-    time: '2025-05-20 14:00-16:00',
-    duration: '120分钟',
-    participantCount: 115
-  },
-  {
-    id: 2,
-    title: 'AIGC基础期末考试',
-    type: 'final',
-    time: '2025-06-30 09:00-11:30',
-    duration: '150分钟',
-    participantCount: 118
-  }
-]);
-// 资源统计模拟数据
-const resourceStats = ref([
-  {
-    id: 1,
-    name: '第2章 Android应用的界面编程(2.1~2.2).pdf',
-    type: 'document',
-    size: '3.2 MB',
-    viewCount: 210,
-    downloadCount: 185,
-    lastViewTime: '2025-10-20 09:30'
-  },
-  {
-    id: 2,
-    name: '第3章 Android事件机制.mp4',
-    type: 'video',
-    size: '125.8 MB',
-    viewCount: 192,
-    downloadCount: 56,
-    lastViewTime: '2025-10-21 14:20'
-  }
-]);
-
-// 新建课程表单
-const createFormRef = ref(null);
-const createForm = reactive({
-  name: '',
-  type: 'video',
-  college: '',
-  major: '',
-  teacher: '',
-  coverImage: ''
-});
-const createRules = ref({
-  name: [{ required: true, message: '请输入课程名称', trigger: 'blur' }],
-  college: [{ required: true, message: '请输入所属学院', trigger: 'blur' }],
-  major: [{ required: true, message: '请输入所属专业', trigger: 'blur' }],
-  teacher: [{ required: true, message: '请输入负责人姓名', trigger: 'blur' }]
-});
-const createFileList = ref([]);
-
-// 计算属性：筛选课程
+// 筛选后的课程列表
 const filteredCourses = computed(() => {
   return props.courses.filter(course => {
-    if (searchKeyword.value && !course.name.includes(searchKeyword.value)) return false;
+    // 状态筛选
     if (filterStatus.value && course.status !== filterStatus.value) return false;
+    // 类型筛选
     if (filterType.value && course.type !== filterType.value) return false;
+    // 关键词筛选
+    if (searchKeyword.value && !course.name.includes(searchKeyword.value)) return false;
     return true;
   });
 });
 
-// 监听当前课程变化
-watch(() => props.currentCourse, (course) => {
-  if (course) {
-    // 初始化表单数据
-    courseForm.value = {
-      ...course,
-      introductionSections: [
-        { title: '课程背景', content: '' },
-        { title: '课程目标', content: '' },
-        { title: '课程特色', content: '' }
-      ],
-      chapters: course.chapters.map(chapter => ({
-        ...chapter,
-        lessonsList: Array.from({ length: chapter.lessons }, (_, i) => ({
-          name: `第${i + 1}课时`,
-          duration: 45
-        }))
-      }))
-    };
-    coverFileList.value = course.coverImage ? [{ url: course.coverImage }] : [];
-  }
-}, { immediate: true });
+// 新建课程表单
+const createCourseForm = ref({
+  name: '',
+  type: '',
+  college: '',
+  major: '',
+  introduction: ''
+});
 
-// 方法：课程信息编辑
+// 课程表单（编辑用）
+const courseForm = ref({
+  name: '',
+  type: '',
+  college: '',
+  major: '',
+  teacher: '',
+  studentCount: 0,
+  inviteCode: '',
+  introduction: '',
+  introductionSections: [],
+  chapters: [],
+  teamMembers: [],
+  resourceStats: [],
+  homeworkList: [],
+  examList: []
+});
+
+// 团队成员表单
+const teamMemberForm = ref({
+  name: '',
+  role: '',
+  department: ''
+});
+
+// 封面上传
+const coverFileList = ref([]);
+const handleCoverUpload = (file) => {
+  // 模拟上传
+  const reader = new FileReader();
+  reader.readAsDataURL(file);
+  reader.onload = () => {
+    props.currentCourse.coverImage = reader.result;
+    coverFileList.value = [{ url: reader.result }];
+  };
+  return false; // 阻止默认上传
+};
+
+// 互动列表（模拟数据）
+const interactionList = ref([
+  {
+    type: 'comment',
+    content: '老师，这个知识点能再详细讲讲吗？',
+    user: '学生A',
+    time: '2025-12-15 10:20'
+  },
+  {
+    type: 'question',
+    content: '作业的提交格式有要求吗？',
+    user: '学生B',
+    time: '2025-12-16 14:30'
+  }
+]);
+
+// 监听当前课程变化，初始化表单
+watch(() => props.currentCourse, (newVal) => {
+  if (newVal) {
+    courseForm.value = {
+      ...newVal,
+      introductionSections: []
+    };
+    coverFileList.value = newVal.coverImage ? [{ url: newVal.coverImage }] : [];
+  }
+}, { deep: true, immediate: true });
+
+// 复制邀请码
+const copyInviteCode = () => {
+  navigator.clipboard.writeText(courseForm.value.inviteCode).then(() => {
+    ElMessage.success('邀请码复制成功');
+  });
+};
+
+// 编辑相关
 const saveCourseInfo = () => {
+  // 保存逻辑
   isEditing.value = false;
   ElMessage.success('课程信息保存成功');
 };
 
 const cancelEdit = () => {
-  if (props.currentCourse) {
-    courseForm.value = { ...props.currentCourse };
-  }
   isEditing.value = false;
+  // 重置表单
+  courseForm.value = { ...props.currentCourse, introductionSections: [] };
 };
 
-// 方法：章节管理
+// 章节管理
 const addChapter = () => {
   const newChapter = {
     id: courseForm.value.chapters.length + 1,
@@ -772,36 +813,37 @@ const addChapter = () => {
 
 const editChapter = (index) => {
   ElMessageBox.prompt('请输入章节名称', '编辑章节', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
     inputValue: courseForm.value.chapters[index].name
   }).then(({ value }) => {
     courseForm.value.chapters[index].name = value;
   });
 };
 
+const addLesson = (chapterIndex) => {
+  const newLesson = {
+    name: '新课时',
+    duration: 45
+  };
+  courseForm.value.chapters[chapterIndex].lessonsList.push(newLesson);
+  // 更新课时数
+  courseForm.value.chapters[chapterIndex].lessons = courseForm.value.chapters[chapterIndex].lessonsList.length;
+};
+
 const removeChapter = (index) => {
   ElMessageBox.confirm('确定要删除该章节吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
     courseForm.value.chapters.splice(index, 1);
-    ElMessage.success('章节已删除');
+    ElMessage.success('章节删除成功');
   });
 };
 
-const addLesson = (chapterIndex) => {
-  const chapter = courseForm.value.chapters[chapterIndex];
-  chapter.lessonsList.push({
-    name: `新课时`,
-    duration: 45
-  });
-  chapter.lessons = chapter.lessonsList.length;
-};
-
-// 方法：课程介绍管理
+// 课程介绍子栏目
 const addIntroductionSection = () => {
   courseForm.value.introductionSections.push({
-    title: '新栏目',
+    title: '',
     content: ''
   });
 };
@@ -810,108 +852,154 @@ const removeIntroductionSection = (index) => {
   courseForm.value.introductionSections.splice(index, 1);
 };
 
-// 方法：邀请码复制
-const copyInviteCode = () => {
-  const inviteCode = courseForm.value.inviteCode || '';
-  navigator.clipboard.writeText(inviteCode).then(() => {
-    ElMessage.success('邀请码复制成功');
-  }).catch(() => {
-    ElMessage.error('复制失败，请手动复制');
+// 教学团队管理
+const openAddTeamMember = () => {
+  isAddTeamMemberOpen.value = true;
+  // 重置表单
+  teamMemberForm.value = {
+    name: '',
+    role: '',
+    department: ''
+  };
+};
+
+const addTeamMember = () => {
+  if (!teamMemberForm.value.name) {
+    ElMessage.warning('请输入成员姓名');
+    return;
+  }
+  courseForm.value.teamMembers.push({ ...teamMemberForm.value });
+  isAddTeamMemberOpen.value = false;
+  ElMessage.success('团队成员添加成功');
+};
+
+const removeTeamMember = (index) => {
+  ElMessageBox.confirm('确定要删除该成员吗？', '提示', {
+    type: 'warning'
+  }).then(() => {
+    courseForm.value.teamMembers.splice(index, 1);
+    ElMessage.success('成员删除成功');
   });
 };
 
-// 方法：文件上传
-const handleCoverUpload = (file) => {
-  const isImage = file.type.startsWith('image/');
-  if (!isImage) {
-    ElMessage.error('仅支持图片格式');
-    return false;
+// 新建课程
+const createCourse = () => {
+  if (!createCourseForm.value.name) {
+    ElMessage.warning('请输入课程名称');
+    return;
   }
-  return true;
-};
+  if (!createCourseForm.value.type) {
+    ElMessage.warning('请选择课程类型');
+    return;
+  }
 
-const handleCreateCoverUpload = (file) => {
-  const isImage = file.type.startsWith('image/');
-  const isLt2M = file.size / 1024 / 1024 < 2;
+  // 生成新课程数据
+  const newCourse = {
+    id: props.courses.length + 1 + '',
+    name: createCourseForm.value.name,
+    type: createCourseForm.value.type,
+    coverImage: `https://picsum.photos/800/400?random=${props.courses.length + 1}`,
+    teacher: '当前登录教师',
+    studentCount: 0,
+    rating: 5.0,
+    status: 'ongoing',
+    approvalStatus: 'approved',
+    college: createCourseForm.value.college || '未填写',
+    major: createCourseForm.value.major || '未填写',
+    createTime: new Date().toLocaleDateString(),
+    inviteCode: Math.random().toString(36).substr(2, 6).toUpperCase(),
+    introduction: createCourseForm.value.introduction || '暂无介绍',
+    chapters: [],
+    teamMembers: [],
+    homeworkList: [],
+    examList: [],
+    resourceStats: []
+  };
+
+  // 通知父组件添加课程（实际项目中调用接口）
+  props.courses.push(newCourse);
+  isCreateCourseOpen.value = false;
+  ElMessage.success('课程创建成功');
   
-  if (!isImage) {
-    ElMessage.error('仅支持图片格式');
-    return false;
-  }
-  if (!isLt2M) {
-    ElMessage.error('图片大小不能超过2MB');
-    return false;
-  }
-  
-  createForm.coverImage = URL.createObjectURL(file);
-  return true;
-};
-
-// 方法：提交新建课程
-const submitCreateForm = () => {
-  createFormRef.value.validate((valid) => {
-    if (valid) {
-      const newCourse = {
-        id: props.courses.length + 1 + '',
-        name: createForm.name,
-        type: createForm.type,
-        coverImage: createForm.coverImage || `https://picsum.photos/800/400?random=${props.courses.length + 1}`,
-        teacher: createForm.teacher,
-        studentCount: 0,
-        rating: 0,
-        status: 'ongoing',
-        approvalStatus: 'approved',
-        college: createForm.college,
-        major: createForm.major,
-        createTime: new Date().toLocaleDateString(),
-        inviteCode: generateInviteCode(),
-        introduction: '',
-        chapters: []
-      };
-      
-      // 实际项目中这里应该调用API添加课程
-      props.courses.unshift(newCourse);
-      isCreateCourseOpen.value = false;
-      
-      // 重置表单
-      Object.keys(createForm).forEach(key => {
-        createForm[key] = key === 'type' ? 'video' : '';
-      });
-      createFileList.value = [];
-      
-      ElMessage.success('课程创建成功');
-    }
-  });
-};
-
-// 生成邀请码
-const generateInviteCode = () => {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return code;
+  // 重置表单
+  createCourseForm.value = {
+    name: '',
+    type: '',
+    college: '',
+    major: '',
+    introduction: ''
+  };
 };
 </script>
 
 <style scoped>
-.cover-upload :deep(.el-upload--picture-card) {
-  width: 100%;
-  height: auto;
-  border: none;
+/* 卡片悬停效果 */
+:deep(.el-card) {
+  transition: all 0.3s ease;
 }
 
-:deep(.el-progress) {
-  --el-progress-success-color: #52c41a;
+:deep(.el-card:hover) {
+  transform: translateY(-5px);
 }
 
-:deep(.el-tabs__content) {
-  padding-top: 20px;
+/* 表单样式优化 */
+:deep(.el-form-item) {
+  margin-bottom: 20px;
 }
 
+/* 表格样式优化 */
 :deep(.el-table) {
+  --el-table-border-color: #e5e7eb;
+  --el-table-row-hover-bg-color: #f8f9fa;
   border-radius: 8px;
   overflow: hidden;
+}
+
+:deep(.el-table th) {
+  color: #374151;
+  font-weight: 600;
+}
+
+/* 弹窗样式优化 */
+:deep(.el-dialog) {
+  border-radius: 12px;
+}
+
+:deep(.el-dialog__header) {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+:deep(.el-dialog__body) {
+  padding: 20px 24px;
+}
+
+:deep(.el-dialog__footer) {
+  padding: 16px 24px 20px;
+  border-top: 1px solid #f0f0f0;
+}
+
+/* 响应式适配 */
+@media (max-width: 768px) {
+  .grid-cols-3 {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
+  
+  .grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* 封面上传样式 */
+.cover-upload :deep(.el-upload) {
+  width: 100%;
+  height: 100%;
+}
+
+.cover-upload :deep(.el-upload-dragger) {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
 }
 </style>

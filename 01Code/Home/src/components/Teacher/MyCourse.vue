@@ -369,48 +369,231 @@ const activeNav = ref('courses');
 const showCourseDetail = ref(false);
 const currentCourse = ref(null);
 
-// 课程数据
+// 完整课程数据（包含5门课程+作业/考试关联）
 const courses = ref([
   {
     id: '1',
-    name: 'AIGC基础课程-第1期',
+    name: 'AI 绘画实战进阶课程',
     type: 'video',
     coverImage: 'https://picsum.photos/800/400?random=1',
-    teacher: '张三',
+    teacher: '李老师',
     studentCount: 120,
+    rating: 4.8,
+    status: 'ongoing',
+    approvalStatus: 'approved',
+    college: '艺术与设计学院',
+    major: '数字媒体技术',
+    createTime: '2025-10-01',
+    inviteCode: 'A8B7C9',
+    introduction: '本课程聚焦 AI 绘画核心技术，从 Midjourney 基础操作到 Stable Diffusion 进阶调参，结合实战案例讲解不同风格绘画技巧，帮助学员快速掌握 AI 绘画全流程，适配电商设计、艺术创作等多场景应用。',
+    chapters: [
+      { id: 1, name: 'AI绘画工具基础', lessons: 3, progress: 85, lessonsList: [
+        { name: 'Midjourney注册与基础指令', duration: 45 },
+        { name: 'Stable Diffusion本地部署', duration: 60 },
+        { name: 'Prompt基础语法', duration: 45 }
+      ]},
+      { id: 2, name: '风格化绘画技巧', lessons: 4, progress: 60, lessonsList: [
+        { name: '赛博朋克风格调参', duration: 45 },
+        { name: '国风插画生成', duration: 45 },
+        { name: '二次元角色设计', duration: 60 },
+        { name: '商业海报创作', duration: 60 }
+      ]}
+    ],
+    teamMembers: [
+      { name: '李老师', role: '主讲教师', department: '艺术与设计学院' },
+      { name: '王助教', role: '助教', department: '数字媒体技术系' }
+    ],
+    homeworkList: [
+      { id: 1, title: 'AI 绘画风格仿写作业', chapter: '第二章：风格化绘画技巧', deadline: '2025-12-20 23:59', status: 'ongoing', submitCount: 98 },
+      { id: 2, title: 'Prompt 指令优化作业', chapter: '第一章：AI 绘画工具基础', deadline: '2025-12-10 23:59', status: 'ended', submitCount: 115 }
+    ],
+    examList: [
+      { id: 1, title: 'AI 绘画中期实操考试', type: 'mid', time: '2025-12-25 14:00-16:00', duration: '120 分钟', participantCount: 118 },
+      { id: 2, title: 'AI 绘画结课创作考试', type: 'final', time: '2026-01-10 09:00-12:00', duration: '180 分钟', participantCount: 115 }
+    ],
+    resourceStats: [
+      { id: 1, name: 'Midjourney指令手册.pdf', type: 'document', size: '2.8 MB', viewCount: 210, downloadCount: 185, lastViewTime: '2025-12-15 09:30' },
+      { id: 2, name: 'Stable Diffusion调参实战.mp4', type: 'video', size: '156.2 MB', viewCount: 192, downloadCount: 56, lastViewTime: '2025-12-18 14:20' }
+    ]
+  },
+  {
+    id: '2',
+    name: '数字媒体交互设计',
+    type: 'video',
+    coverImage: 'https://picsum.photos/800/400?random=2',
+    teacher: '张老师',
+    studentCount: 95,
+    rating: 4.7,
+    status: 'ongoing',
+    approvalStatus: 'approved',
+    college: '艺术与设计学院',
+    major: '数字媒体技术',
+    createTime: '2025-09-15',
+    inviteCode: 'D6E5F8',
+    introduction: '本课程围绕数字媒体交互设计核心，讲解 UI/UX 设计原则、交互原型制作、动效设计等内容，结合 Figma、Principle 等工具，完成移动端 / 网页端交互项目实战，培养用户体验思维与设计落地能力。',
+    chapters: [
+      { id: 1, name: '交互设计基础', lessons: 3, progress: 90, lessonsList: [
+        { name: 'UI/UX设计原则', duration: 45 },
+        { name: '用户画像与需求分析', duration: 45 },
+        { name: '信息架构设计', duration: 60 }
+      ]},
+      { id: 2, name: '原型与动效制作', lessons: 4, progress: 70, lessonsList: [
+        { name: 'Figma原型基础', duration: 45 },
+        { name: 'Principle动效设计', duration: 60 },
+        { name: '响应式布局实战', duration: 45 },
+        { name: '交互设计规范', duration: 45 }
+      ]}
+    ],
+    teamMembers: [
+      { name: '张老师', role: '主讲教师', department: '艺术与设计学院' },
+      { name: '赵老师', role: '技术指导', department: '计算机学院' }
+    ],
+    homeworkList: [
+      { id: 3, title: '用户画像分析作业', chapter: '第一章：交互设计基础', deadline: '2025-12-22 23:59', status: 'ongoing', submitCount: 88 },
+      { id: 4, title: 'Figma 原型设计作业', chapter: '第二章：原型与动效制作', deadline: '2025-12-30 23:59', status: 'ongoing', submitCount: 72 }
+    ],
+    examList: [
+      { id: 3, title: '交互设计中期考试', type: 'mid', time: '2025-12-28 14:00-16:00', duration: '120 分钟', participantCount: 92 },
+      { id: 4, title: '交互设计结课项目', type: 'final', time: '2026-01-15 09:00-12:00', duration: '180 分钟', participantCount: 95 }
+    ],
+    resourceStats: [
+      { id: 3, name: '交互设计规范手册.pdf', type: 'document', size: '3.5 MB', viewCount: 180, downloadCount: 150, lastViewTime: '2025-12-16 10:10' },
+      { id: 4, name: 'Figma原型实战教程.mp4', type: 'video', size: '120.5 MB', viewCount: 165, downloadCount: 48, lastViewTime: '2025-12-19 15:40' }
+    ]
+  },
+  {
+    id: '3',
+    name: 'Unity 游戏场景开发',
+    type: 'simulation',
+    coverImage: 'https://picsum.photos/800/400?random=3',
+    teacher: '李老师',
+    studentCount: 80,
+    rating: 4.9,
+    status: 'ongoing',
+    approvalStatus: 'approved',
+    college: '艺术与设计学院',
+    major: '数字媒体技术',
+    createTime: '2025-08-20',
+    inviteCode: 'G4H3J7',
+    introduction: '本课程以 Unity 引擎为核心，讲解 3D 游戏场景搭建、材质渲染、灯光系统、物理引擎等技术，结合数字媒体场景需求，完成虚拟展厅、游戏关卡等项目开发，掌握 3D 内容生产全流程。',
+    chapters: [
+      { id: 1, name: 'Unity基础入门', lessons: 3, progress: 85, lessonsList: [
+        { name: 'Unity环境搭建', duration: 45 },
+        { name: '场景对象与组件', duration: 45 },
+        { name: '材质与纹理基础', duration: 60 }
+      ]},
+      { id: 2, name: '场景高级开发', lessons: 4, progress: 65, lessonsList: [
+        { name: '灯光系统与烘焙', duration: 60 },
+        { name: '物理引擎应用', duration: 45 },
+        { name: '粒子特效制作', duration: 45 },
+        { name: '场景优化技巧', duration: 60 }
+      ]}
+    ],
+    teamMembers: [
+      { name: '孙老师', role: '主讲教师', department: '计算机学院' },
+      { name: '李助教', role: '助教', department: '数字媒体技术系' }
+    ],
+    homeworkList: [
+      { id: 5, title: 'Unity 场景搭建作业', chapter: '第一章：Unity 基础入门', deadline: '2025-12-25 23:59', status: 'ongoing', submitCount: 75 },
+      { id: 6, title: '灯光与材质优化作业', chapter: '第二章：场景高级开发', deadline: '2026-01-05 23:59', status: 'ongoing', submitCount: 68 }
+    ],
+    examList: [
+      { id: 5, title: 'Unity 基础实操考试', type: 'mid', time: '2025-12-30 14:00-16:00', duration: '120 分钟', participantCount: 78 },
+      { id: 6, title: 'Unity 场景开发结课项目', type: 'final', time: '2026-01-20 09:00-12:00', duration: '180 分钟', participantCount: 80 }
+    ],
+    resourceStats: [
+      { id: 5, name: 'Unity材质库.zip', type: 'document', size: '12.8 MB', viewCount: 150, downloadCount: 130, lastViewTime: '2025-12-17 11:20' },
+      { id: 6, name: 'Unity场景优化教程.mp4', type: 'video', size: '180.3 MB', viewCount: 142, downloadCount: 52, lastViewTime: '2025-12-20 16:30' }
+    ]
+  },
+  {
+    id: '4',
+    name: '数字媒体后期特效',
+    type: 'video',
+    coverImage: 'https://picsum.photos/800/400?random=4',
+    teacher: '王老师',
+    studentCount: 105,
     rating: 4.6,
     status: 'ongoing',
     approvalStatus: 'approved',
     college: '艺术与设计学院',
     major: '数字媒体技术',
-    createTime: '2025-01-15',
-    inviteCode: 'IATU',
-    introduction: '本课程介绍人工智能生成内容的基本原理和应用场景，帮助学生掌握AIGC核心技术。',
+    createTime: '2025-07-10',
+    inviteCode: 'K2L1M6',
+    introduction: '本课程讲解 Premiere、After Effects 等后期软件操作，覆盖视频剪辑、特效合成、调色、字幕包装等内容，结合数字媒体作品需求，完成短视频、宣传片等项目的后期制作，提升作品视觉表现力。',
     chapters: [
-      { id: 1, name: '第一章：AIGC概述', lessons: 5, progress: 100 },
-      { id: 2, name: '第二章：文本生成技术', lessons: 7, progress: 60 },
-      { id: 3, name: '第三章：图像生成实践', lessons: 6, progress: 0 }
+      { id: 1, name: 'Premiere基础剪辑', lessons: 3, progress: 90, lessonsList: [
+        { name: '剪辑流程与素材管理', duration: 45 },
+        { name: '转场与字幕制作', duration: 45 },
+        { name: '音频处理技巧', duration: 60 }
+      ]},
+      { id: 2, name: 'After Effects特效', lessons: 4, progress: 75, lessonsList: [
+        { name: '图层与关键帧基础', duration: 45 },
+        { name: '特效合成实战', duration: 60 },
+        { name: '调色与视觉风格', duration: 45 },
+        { name: '作品输出规范', duration: 45 }
+      ]}
+    ],
+    teamMembers: [
+      { name: '张老师', role: '主讲教师', department: '艺术与设计学院' },
+      { name: '孙助教', role: '助教', department: '数字媒体技术系' }
+    ],
+    homeworkList: [
+      { id: 7, title: '短视频剪辑作业', chapter: '第一章：Premiere 基础剪辑', deadline: '2025-12-28 23:59', status: 'ongoing', submitCount: 98 },
+      { id: 8, title: 'AE 特效合成作业', chapter: '第二章：After Effects 特效', deadline: '2026-01-08 23:59', status: 'ongoing', submitCount: 92 }
+    ],
+    examList: [
+      { id: 7, title: '后期基础中期考试', type: 'mid', time: '2026-01-05 14:00-16:00', duration: '120 分钟', participantCount: 102 },
+      { id: 8, title: '后期特效结课作品', type: 'final', time: '2026-01-25 09:00-12:00', duration: '180 分钟', participantCount: 105 }
+    ],
+    resourceStats: [
+      { id: 7, name: '后期特效素材包.zip', type: 'document', size: '25.6 MB', viewCount: 190, downloadCount: 175, lastViewTime: '2025-12-18 10:40' },
+      { id: 8, name: 'AE特效实战教程.mp4', type: 'video', size: '160.8 MB', viewCount: 182, downloadCount: 65, lastViewTime: '2025-12-21 15:10' }
     ]
   },
   {
-    id: '2',
-    name: 'AI视频创作指南',
+    id: '5',
+    name: '3D 建模与渲染',
     type: 'simulation',
-    coverImage: 'https://picsum.photos/800/400?random=2',
-    teacher: '王五',
-    studentCount: 220,
-    rating: 4.8,
-    status: 'ongoing',
+    coverImage: 'https://picsum.photos/800/400?random=5',
+    teacher: '李老师',
+    studentCount: 75,
+    rating: 4.5,
+    status: 'ended',
     approvalStatus: 'approved',
-    college: '数字媒体学院',
-    major: '影视制作',
-    createTime: '2025-03-05',
-    inviteCode: 'JBTU',
-    introduction: '本课程教授如何利用AI工具进行视频创作，包括脚本生成、剪辑和特效制作。',
+    college: '艺术与设计学院',
+    major: '数字媒体技术',
+    createTime: '2025-06-05',
+    inviteCode: 'N9O8P5',
+    introduction: '本课程以 Blender 为工具，讲解 3D 建模、材质贴图、灯光渲染、动画基础等内容，结合数字媒体场景需求，完成产品建模、角色建模等项目，掌握 3D 内容创作核心技能。',
     chapters: [
-      { id: 1, name: '第一章：AI视频工具介绍', lessons: 4, progress: 100 },
-      { id: 2, name: '第二章：智能脚本生成', lessons: 5, progress: 100 },
-      { id: 3, name: '第三章：自动剪辑技巧', lessons: 6, progress: 30 }
+      { id: 1, name: 'Blender基础操作', lessons: 3, progress: 100, lessonsList: [
+        { name: '软件界面与基础操作', duration: 45 },
+        { name: '多边形建模基础', duration: 60 },
+        { name: '材质与纹理基础', duration: 45 }
+      ]},
+      { id: 2, name: '渲染与动画', lessons: 4, progress: 100, lessonsList: [
+        { name: '灯光系统与渲染设置', duration: 60 },
+        { name: '关键帧动画基础', duration: 45 },
+        { name: '渲染输出与格式设置', duration: 45 },
+        { name: '作品优化与导出', duration: 60 }
+      ]}
+    ],
+    teamMembers: [
+      { name: '李老师', role: '主讲教师', department: '艺术与设计学院' },
+      { name: '张助教', role: '助教', department: '数字媒体技术系' }
+    ],
+    homeworkList: [
+      { id: 9, title: '产品建模作业', chapter: '第一章：Blender 基础操作', deadline: '2025-11-10 23:59', status: 'ended', submitCount: 72 },
+      { id: 10, title: '渲染作品作业', chapter: '第二章：渲染与动画', deadline: '2025-11-25 23:59', status: 'ended', submitCount: 70 }
+    ],
+    examList: [
+      { id: 9, title: '3D 建模中期考试', type: 'mid', time: '2025-11-20 14:00-16:00', duration: '120 分钟', participantCount: 75 },
+      { id: 10, title: '3D 建模结课作品', type: 'final', time: '2025-12-05 09:00-12:00', duration: '180 分钟', participantCount: 75 }
+    ],
+    resourceStats: [
+      { id: 9, name: 'Blender建模教程.pdf', type: 'document', size: '4.2 MB', viewCount: 160, downloadCount: 145, lastViewTime: '2025-11-12 09:20' },
+      { id: 10, name: 'Blender渲染实战.mp4', type: 'video', size: '145.7 MB', viewCount: 155, downloadCount: 62, lastViewTime: '2025-11-18 16:10' }
     ]
   }
 ]);
@@ -428,62 +611,62 @@ const resourceTypes = ref([
 const courseResources = ref([
   {
     id: 1,
-    name: '第2章 Android应用的界面编程(2.1~2.2).pdf',
+    name: 'Midjourney指令手册.pdf',
     type: 'document',
     format: 'pdf',
-    size: '3.2 MB',
+    size: '2.8 MB',
     uploadTime: '2025-10-15',
     status: 'published',
     courseId: '1',
-    courseName: 'AIGC基础课程-第1期',
+    courseName: 'AI 绘画实战进阶课程',
     cover: 'https://picsum.photos/200/150?random=11'
   },
   {
     id: 2,
-    name: '第3章 Android事件机制.mp4',
+    name: 'Stable Diffusion调参实战.mp4',
     type: 'video',
     format: 'mp4',
-    size: '125.8 MB',
+    size: '156.2 MB',
     uploadTime: '2025-10-16',
     status: 'published',
     courseId: '1',
-    courseName: 'AIGC基础课程-第1期',
+    courseName: 'AI 绘画实战进阶课程',
     cover: 'https://picsum.photos/200/150?random=12'
   },
   {
     id: 3,
-    name: '神经网络3D模型',
-    type: '3d',
-    format: 'glb',
-    size: '45.5 MB',
-    uploadTime: '2025-10-17',
-    status: 'unpublished',
+    name: '交互设计规范手册.pdf',
+    type: 'document',
+    format: 'pdf',
+    size: '3.5 MB',
+    uploadTime: '2025-09-18',
+    status: 'published',
     courseId: '2',
-    courseName: 'AI视频创作指南',
+    courseName: '数字媒体交互设计',
     cover: 'https://picsum.photos/200/150?random=13'
   },
   {
     id: 4,
-    name: 'AI绘画工具实训软件',
-    type: 'simulation',
-    format: 'exe',
-    size: '89.7 MB',
-    uploadTime: '2025-10-18',
+    name: 'Figma原型实战教程.mp4',
+    type: 'video',
+    format: 'mp4',
+    size: '120.5 MB',
+    uploadTime: '2025-09-20',
     status: 'published',
     courseId: '2',
-    courseName: 'AI视频创作指南',
+    courseName: '数字媒体交互设计',
     cover: 'https://picsum.photos/200/150?random=14'
   },
   {
     id: 5,
-    name: 'Android移动开发基础教程全套教学课件.pptx',
+    name: 'Unity材质库.zip',
     type: 'document',
-    format: 'pptx',
-    size: '12.3 MB',
-    uploadTime: '2025-10-19',
+    format: 'zip',
+    size: '12.8 MB',
+    uploadTime: '2025-08-25',
     status: 'published',
-    courseId: '1',
-    courseName: 'AIGC基础课程-第1期',
+    courseId: '3',
+    courseName: 'Unity 游戏场景开发',
     cover: 'https://picsum.photos/200/150?random=15'
   }
 ]);
@@ -493,17 +676,17 @@ const teamTab = ref('created');
 const teacherTeams = ref([
   {
     id: 1,
-    name: 'AIGC教学团队',
-    leader: '张三',
+    name: '数字媒体教学团队',
+    leader: '李老师',
     memberCount: 5,
-    courseCount: 3,
+    courseCount: 5,
     createTime: '2025-01-10',
     hover: false
   },
   {
     id: 2,
-    name: '多媒体技术团队',
-    leader: '王五',
+    name: '3D设计教学团队',
+    leader: '张老师',
     memberCount: 3,
     courseCount: 2,
     createTime: '2025-02-15',
@@ -516,22 +699,32 @@ const classSearch = ref('');
 const teachingClasses = ref([
   {
     id: 1,
-    className: 'AIGC基础班-01',
-    courseName: 'AIGC基础课程-第1期',
+    className: 'AI绘画实战班-01',
+    courseName: 'AI 绘画实战进阶课程',
     studentCount: 45,
-    startDate: '2025-03-01',
-    endDate: '2025-06-30',
+    startDate: '2025-10-08',
+    endDate: '2026-01-15',
     status: 'ongoing',
     hover: false
   },
   {
     id: 2,
-    className: 'AI视频创作班-02',
-    courseName: 'AI视频创作指南',
+    className: '交互设计精品班-02',
+    courseName: '数字媒体交互设计',
     studentCount: 38,
-    startDate: '2025-04-10',
-    endDate: '2025-07-20',
+    startDate: '2025-09-20',
+    endDate: '2026-01-20',
     status: 'ongoing',
+    hover: false
+  },
+  {
+    id: 3,
+    className: '3D建模基础班-01',
+    courseName: '3D 建模与渲染',
+    studentCount: 30,
+    startDate: '2025-06-10',
+    endDate: '2025-12-10',
+    status: 'ended',
     hover: false
   }
 ]);
@@ -554,22 +747,32 @@ const questionForm = ref({
 const questions = ref([
   {
     id: 1,
-    title: '以下哪种不属于AIGC的主要应用场景？',
+    title: '以下哪种工具不是AI绘画常用工具？',
     type: 'single',
     difficulty: 2,
     courseId: '1',
-    courseName: 'AIGC基础课程-第1期',
+    courseName: 'AI 绘画实战进阶课程',
     createTime: '2025-12-16',
     hover: false
   },
   {
     id: 2,
-    title: '视频生成模型主要有哪些？（多选）',
+    name: 'Figma中常用的交互原型组件有哪些？（多选）',
     type: 'multiple',
     difficulty: 3,
     courseId: '2',
-    courseName: 'AI视频创作指南',
+    courseName: '数字媒体交互设计',
     createTime: '2025-12-18',
+    hover: false
+  },
+  {
+    id: 3,
+    title: 'Unity中的物理引擎可以模拟重力效果。（判断）',
+    type: 'judge',
+    difficulty: 1,
+    courseId: '3',
+    courseName: 'Unity 游戏场景开发',
+    createTime: '2025-12-20',
     hover: false
   }
 ]);

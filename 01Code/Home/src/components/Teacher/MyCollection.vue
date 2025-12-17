@@ -199,8 +199,9 @@ const resourceType = ref('all');
 const showDetailDialog = ref(false);
 const selectedItem = ref(null);
 
-// 模拟收藏数据（实际项目中从接口获取）
+// 模拟收藏数据（在原有基础上新增多道符合课程的题目/收藏项）
 const collectionList = ref([
+  // ===== 原有数据 =====
   {
     id: 1,
     category: 'course',
@@ -262,6 +263,155 @@ const collectionList = ref([
     source: '作品广场',
     likes: 198,
     views: 2678
+  },
+
+  // ===== 新增的收藏项（试题/课程相关） =====
+  // 课程类新增
+  {
+    id: 7,
+    category: 'course',
+    title: 'Midjourney参数与指令详解',
+    description: '系统讲解Midjourney所有核心参数、指令、快捷键，包括版本控制、比例调整、风格化、种子值等实战应用',
+    collectTime: '2025-11-25 09:45',
+    source: '课程中心',
+    likes: 210,
+    views: 3120
+  },
+  {
+    id: 8,
+    category: 'course',
+    title: 'Stable Diffusion插件实战教程',
+    description: '详解ControlNet、Tiled Diffusion、After Detailer等必备插件的安装与使用，提升AI绘画精准度',
+    collectTime: '2025-11-20 14:10',
+    source: '课程中心',
+    likes: 189,
+    views: 2876
+  },
+  {
+    id: 9,
+    category: 'course',
+    title: 'AI绘画商业应用实战',
+    description: '学习如何将AI绘画应用于电商海报、品牌设计、产品渲染、绘本制作等商业场景，掌握商业化变现技巧',
+    collectTime: '2025-11-18 11:30',
+    source: '课程中心',
+    likes: 167,
+    views: 2450
+  },
+
+  // 资源类新增
+  {
+    id: 10,
+    category: 'resource',
+    title: 'AI绘画负面提示词精选',
+    description: '整理100+常用负面提示词，解决画面模糊、手部畸形、比例失调等常见问题，提升生成质量',
+    collectTime: '2025-11-22 16:00',
+    source: '资源库',
+    likes: 145,
+    views: 2680
+  },
+  {
+    id: 11,
+    category: 'resource',
+    title: 'LoRA模型训练教程',
+    description: '零基础学习训练专属LoRA模型，包括数据集制作、参数设置、训练流程、效果优化等全流程',
+    collectTime: '2025-11-15 10:20',
+    source: '资源库',
+    likes: 98,
+    views: 1980
+  },
+  {
+    id: 12,
+    category: 'resource',
+    title: 'AI绘画色彩搭配手册',
+    description: '包含莫兰迪色系、赛博朋克配色、国风配色、日系清新等多种风格的色彩方案与对应提示词',
+    collectTime: '2025-11-10 15:40',
+    source: '资源库',
+    likes: 123,
+    views: 2150
+  },
+
+  // 作品类新增
+  {
+    id: 13,
+    category: 'work',
+    title: 'AI生成的古风仙侠插画集',
+    description: '结合Stable Diffusion与国风LoRA模型生成的高质量古风插画，包含人物、场景、道具等全套设计',
+    collectTime: '2025-11-24 13:15',
+    source: '作品广场',
+    likes: 215,
+    views: 2980
+  },
+  {
+    id: 14,
+    category: 'work',
+    title: 'AI辅助的3C产品渲染作品集',
+    description: '使用AI工具快速制作的手机、耳机、笔记本等3C产品渲染图，包含多角度、多光影效果展示',
+    collectTime: '2025-11-19 11:50',
+    source: '作品广场',
+    likes: 176,
+    views: 2430
+  },
+  {
+    id: 15,
+    category: 'work',
+    title: 'AI生成的儿童绘本全套插画',
+    description: '温馨风格的儿童绘本插画，包含森林、海洋、太空等主题，可直接用于儿童读物出版',
+    collectTime: '2025-11-12 14:25',
+    source: '作品广场',
+    likes: 189,
+    views: 2760
+  },
+
+  // 新增试题类收藏项（补充试题库相关）
+  {
+    id: 16,
+    category: 'resource',
+    title: 'AI绘画核心考点题库（单选题）',
+    description: '精选50道AI绘画单选题，涵盖Midjourney/SD基础操作、参数含义、模型原理、插件使用等核心考点',
+    collectTime: '2025-11-08 10:15',
+    source: '试题库',
+    likes: 87,
+    views: 1780
+  },
+  {
+    id: 17,
+    category: 'resource',
+    title: 'AIGC应用场景多选题库',
+    description: '30道多选题，覆盖AIGC在教育、设计、营销、娱乐等领域的应用场景与技术选型',
+    collectTime: '2025-11-05 14:20',
+    source: '试题库',
+    likes: 92,
+    views: 1650
+  },
+  {
+    id: 18,
+    category: 'resource',
+    title: 'AI绘画判断题题库（带解析）',
+    description: '40道判断题，包含对错解析，重点区分易混淆概念（如正向/负面提示词、模型/插件区别等）',
+    collectTime: '2025-11-01 09:30',
+    source: '试题库',
+    likes: 76,
+    views: 1520
+  },
+  {
+    id: 19,
+    category: 'resource',
+    title: 'AI绘画简答题题库（含标准答案）',
+    description: '20道简答题，涵盖AI绘画原理、流程、优化技巧、商业应用等深度考点，附详细标准答案',
+    collectTime: '2025-10-28 16:40',
+    source: '试题库',
+    likes: 105,
+    views: 1890
+  },
+  {
+    id: 20,
+    category: 'resource',
+    title: 'AI绘画综合测试卷（含答案）',
+    description: '完整的AI绘画综合测试卷，包含单选、多选、判断、简答四种题型，适配课程结业考核',
+    collectTime: '2025-10-25 11:10',
+    source: '试题库',
+    likes: 118,
+    views: 2050
   }
 ]);
 
@@ -279,9 +429,13 @@ const filteredCollection = computed(() => {
     // 这里可以根据实际业务逻辑进行更详细的过滤
     list = list.filter(item => {
       if (resourceType.value === 'models') {
-        return item.title.includes('模型');
+        return item.title.includes('模型') || item.title.includes('LoRA') || item.title.includes('SD');
       } else if (resourceType.value === 'prompts') {
-        return item.title.includes('提示词');
+        return item.title.includes('提示词') || item.title.includes('咒语') || item.title.includes('参数');
+      } else if (resourceType.value === 'plugins') {
+        return item.title.includes('插件') || item.title.includes('ControlNet');
+      } else if (resourceType.value === 'tutorials') {
+        return item.title.includes('教程') || item.title.includes('技巧') || item.title.includes('详解');
       }
       return true;
     });
