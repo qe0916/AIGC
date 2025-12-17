@@ -1,4 +1,3 @@
-
 <template>
   <div class="flex w-[900px] auth-card auth-transition">
     <!-- 左侧 banner -->
@@ -31,6 +30,7 @@
           <select v-model="form.identity" class="auth-input">
             <option value="student">🎓 学生</option>
             <option value="teacher">👨‍🏫 教师</option>
+            <option value="admin">👨‍💼 管理员</option>
           </select>
         </div>
         
@@ -44,8 +44,8 @@
       </div>
       
       <div class="mt-6">
-        <button @click="handleLogin" class="auth-btn mb-4">
-          <span class="text-lg">登录</span>
+        <button @click="handleLogin" class="auth-btn mb-4" :disabled="loading">
+          <span class="text-lg">{{ loading ? '登录中...' : '登录' }}</span>
         </button>
         <div class="text-center text-gray-600 pt-2">
           没有账号？
@@ -57,17 +57,18 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, reactive } from "vue";
 import { authLogic } from "@/api/auth/auth.js";
 import "@/assets/css/auth/auth.css";
-import { useRouter } from "vue-router"; // 导入路由
+import { useRouter } from "vue-router";
 
-const router = useRouter(); // 获取路由实例
+const router = useRouter();
+const loading = ref(false);
 
-const form = ref({
+const form = reactive({
   account: "",
   password: "",
-  identity: "student",
+  identity: "student", // 默认学生
 });
 
 const emit = defineEmits(["switchToRegister"]);
@@ -77,30 +78,64 @@ const handleSwitchToRegister = () => {
   emit("switchToRegister");
 };
 
+// 将前端的身份选项映射为后端需要的 role 参数
+const mapIdentityToRole = (identity) => {
+  const roleMap = {
+    'student': 1,  // 学生
+    'teacher': 2,  // 教师
+    'admin': 0     // 管理员
+  };
+  return roleMap[identity] || 1; // 默认学生
+};
+
 const handleLogin = async () => {
-  const errMsg = authLogic.validateLogin(form.value);
+  // 表单验证
+  const errMsg = authLogic.validateLogin(form);
   if (errMsg) {
     alert(errMsg);
     return;
   }
   
+  loading.value = true;
+  
   try {
-    const res = await authLogic.mockLogin(form.value);
-    alert(res.msg);
+    // 准备发送给后端的参数
+    const loginParams = {
+      account: form.account,
+      password: form.password,
+      role: mapIdentityToRole(form.identity)
+    };
     
-    // 登录成功后跳转到首页
-    console.log("登录成功，跳转到首页");
+    console.log('发送登录请求:', loginParams);
     
-    // 方式1：使用 Vue Router 跳转（推荐）
-    router.push('/');
+    // 调用真实登录方法
+    const res = await authLogic.login(loginParams);
     
-    // 方式2：简单的模拟，稍等一会儿再跳转
-    // setTimeout(() => {
-    //   window.location.href = '/';
-    // }, 1000);
-    
+    if (res.success) {
+      alert(res.msg || '登录成功！');
+      console.log('登录成功，用户信息:', res.data);
+      
+      // 登录成功后跳转到首页
+      setTimeout(() => {
+        router.push('/');
+      }, 500);
+    } else {
+      // 显示后端返回的具体错误信息
+      alert(res.msg || '登录失败，请重试');
+    }
   } catch (error) {
-    alert("登录失败: " + error.message);
+    console.error('登录异常:', error);
+    alert('登录请求异常: ' + error.message);
+  } finally {
+    loading.value = false;
   }
 };
 </script>
+
+<style scoped>
+/* 可以添加一些样式来优化加载状态 */
+.auth-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+</style>

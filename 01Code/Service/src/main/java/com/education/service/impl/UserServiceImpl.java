@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
-public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
+public class  UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
     @Override
     public Map<String, String> getNameMapByIds(List<String> userIds) {
         if (CollectionUtils.isEmpty(userIds)) {

@@ -1,0 +1,76 @@
+/* src/components/auth/auth.css */
+/* 登录/注册卡片阴影与圆角 */
+.auth-card {
+  @apply rounded-xl shadow-2xl overflow-hidden border border-indigo-100;
+  box-shadow: 0 20px 60px rgba(59, 130, 246, 0.15), 0 4px 16px rgba(99, 102, 241, 0.1);
+  min-height: 620px; /* 确保最小高度 */
+  max-height: 90vh; /* 限制最大高度，适应屏幕 */
+}
+
+/* 表单容器样式 */
+.auth-form-container {
+  @apply flex flex-col overflow-y-auto;
+  max-height: 100%;
+}
+
+/* 输入框样式 */
+.auth-input {
+  @apply w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 text-gray-700;
+  background: #fafafa;
+}
+
+/* 输入框悬停效果 */
+.auth-input:hover {
+  @apply border-indigo-300;
+}
+
+/* 按钮样式 */
+.auth-btn {
+  @apply w-full py-3 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-medium transition-all duration-300 shadow-md;
+}
+
+.auth-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+}
+
+/* 切换链接样式 */
+.auth-switch-link {
+  @apply text-indigo-600 hover:text-purple-600 font-medium transition-colors duration-200 cursor-pointer ml-1;
+}
+
+/* 表单标签样式 */
+.auth-label {
+  @apply block text-gray-700 mb-2 font-medium;
+}
+
+/* 卡片标题样式 */
+.auth-title {
+  @apply text-3xl font-bold mb-2 text-gray-800;
+}
+
+/* 卡片副标题样式 */
+.auth-subtitle {
+  @apply text-gray-500 mb-8;
+}
+
+/* 左侧banner样式 */
+.auth-banner {
+  @apply flex flex-col items-center justify-center p-10 text-white;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  min-height: 620px; /* 与卡片高度一致 */
+}
+
+/* 新增样式 */
+.auth-right-panel {
+  @apply w-3/5 flex flex-col;
+  min-height: 620px;
+}
+
+.auth-right-panel .form-content {
+  @apply flex-1 overflow-y-auto p-10;
+}
+
+.auth-right-panel .form-footer {
+  @apply border-t border-gray-100 p-6 mt-auto;
+}
