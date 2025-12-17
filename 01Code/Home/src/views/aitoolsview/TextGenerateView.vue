@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import TextGenerate from '../components/aitools/tools/TextGenerate.vue'
+import TextGenerate from '../../components/aitools/tools/TextGenerate.vue'
 
 export default {
   name: 'TextGenerateView',

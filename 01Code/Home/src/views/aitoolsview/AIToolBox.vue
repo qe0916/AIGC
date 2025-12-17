@@ -32,8 +32,8 @@
 </template>
 
 <script>
-import Sidebar from '@/components/AIToolBox/ToolSidebar.vue'
-import ToolCategory from '@/components/AIToolBox/ToolCategory.vue'
+import Sidebar from '@/components/aitools/AIToolBox/ToolSidebar.vue'
+import ToolCategory from '@/components/aitools/AIToolBox/ToolCategory.vue'
 import { categories, recentTools, popularTools } from '@/utils/constants.js'
 
 export default {
