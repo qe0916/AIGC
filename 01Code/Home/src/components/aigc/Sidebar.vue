@@ -1,0 +1,256 @@
+<template>
+  <!-- 左侧学科分类侧边栏 -->
+  <div class="sidebar">
+    <h3 class="sidebar-title">AIGC高校学堂</h3>
+    <!-- 学科列表 -->
+    <el-menu
+      :default-active="activeMenuKey"  
+      :open-keys="openMenuKeys"        
+      class="sidebar-menu"
+      @select="handleSubjectClick"
+      @open="handleMenuOpen"           
+      @close="handleMenuClose"         
+      unique-opened="false"            
+    >
+      <el-sub-menu index="1">
+        <template #title>服装设计</template>
+        <el-menu-item index="1-1">灵感生成</el-menu-item>
+        <el-menu-item index="1-2">细节修改</el-menu-item>
+        <el-menu-item index="1-3">服装上身</el-menu-item>
+        <el-menu-item index="1-4">营销文案</el-menu-item>
+      </el-sub-menu>
+      <el-sub-menu index="2">
+        <template #title>室内设计</template>
+        <el-menu-item index="2-1">灵感生成</el-menu-item>
+        <el-menu-item index="2-2">渲染视图</el-menu-item>
+        <el-menu-item index="2-3">室内漫游</el-menu-item>
+        <el-menu-item index="2-4">快速迭代</el-menu-item>
+        <el-menu-item index="2-5">文案设计</el-menu-item>
+      </el-sub-menu>
+      <el-sub-menu index="3">
+        <template #title>产品设计</template>
+        <!-- 产品设计的步骤子菜单 -->
+        <el-menu-item index="3-1">功能梳理</el-menu-item>
+        <el-menu-item index="3-2">灵感生成</el-menu-item>
+        <el-menu-item index="3-3">细节修改</el-menu-item>
+        <el-menu-item index="3-4">三维建模</el-menu-item>
+      </el-sub-menu>
+      <el-sub-menu index="4">
+        <template #title>数字媒体</template>
+        <el-menu-item index="4-1">选题策划</el-menu-item>
+        <el-menu-item index="4-2">配图生成</el-menu-item>
+        <el-menu-item index="4-3">视频创作</el-menu-item>
+        <el-menu-item index="4-4">音乐生成</el-menu-item>
+        <el-menu-item index="4-5">音效配音</el-menu-item>
+        <el-menu-item index="4-6">视频剪辑</el-menu-item>
+      </el-sub-menu>
+      <el-sub-menu index="5">
+        <template #title>影视制作</template>
+        <el-menu-item index="5-1">剧本创作</el-menu-item>
+        <el-menu-item index="5-2">分镜生成</el-menu-item>
+        <el-menu-item index="5-3">视频创作</el-menu-item>
+        <el-menu-item index="5-4">音乐生成</el-menu-item>
+        <el-menu-item index="5-5">音效配音</el-menu-item>
+        <el-menu-item index="5-6">视频剪辑</el-menu-item>
+      </el-sub-menu>
+      <el-sub-menu index="6">
+        <template #title>电子商务</template>
+        <el-menu-item index="6-1">商品图生成</el-menu-item>
+        <el-menu-item index="6-2">视频制作</el-menu-item>
+        <el-menu-item index="6-3">文案设计</el-menu-item>
+      </el-sub-menu>
+      <el-sub-menu index="7">
+        <template #title>视觉传达</template>
+        <el-menu-item index="7-1">文本创作</el-menu-item>
+        <el-menu-item index="7-2">字体设计</el-menu-item>
+        <el-menu-item index="7-3">插画生成</el-menu-item>
+        <el-menu-item index="7-4">视频创作</el-menu-item>
+        <el-menu-item index="7-5">Logo设计</el-menu-item>
+      </el-sub-menu>
+      <el-sub-menu index="8">
+        <template #title>动漫制作</template>
+        <el-menu-item index="8-1">剧本创作</el-menu-item>
+        <el-menu-item index="8-2">配图生成</el-menu-item>
+        <el-menu-item index="8-3">视频创作</el-menu-item>
+        <el-menu-item index="8-4">音乐生成</el-menu-item>
+        <el-menu-item index="8-5">音效配音</el-menu-item>
+        <el-menu-item index="8-6">动画剪辑</el-menu-item>
+      </el-sub-menu>
+      <el-sub-menu index="9">
+        <template #title>游戏艺术</template>
+        <el-menu-item index="9-1">剧情设定</el-menu-item>
+        <el-menu-item index="9-2">形象设计</el-menu-item>
+        <el-menu-item index="9-3">场景生成</el-menu-item>
+        <el-menu-item index="9-4">图标设计</el-menu-item>
+        <el-menu-item index="9-5">宣传物料</el-menu-item>
+      </el-sub-menu>
+      <el-sub-menu index="10">
+        <template #title>陶瓷艺术</template>
+        <el-menu-item index="10-1">灵感生成</el-menu-item>
+        <el-menu-item index="10-2">细节修改</el-menu-item>
+        <el-menu-item index="10-3">三维建模</el-menu-item>
+        <el-menu-item index="10-4">文案设计</el-menu-item>
+      </el-sub-menu>
+      <el-sub-menu index="11">
+        <template #title>珠宝设计</template>
+        <el-menu-item index="11-1">灵感生成</el-menu-item>
+        <el-menu-item index="11-2">细节修改</el-menu-item>
+        <el-menu-item index="11-3">三维建模</el-menu-item>
+        <el-menu-item index="11-4">文案设计</el-menu-item>
+      </el-sub-menu>
+      <el-sub-menu index="12">
+        <template #title>其他</template>
+        <el-menu-item index="12-1">灵感生成</el-menu-item>
+      </el-sub-menu>
+    </el-menu>
+  </div>
+</template>
+
+<script setup>
+// 1. 导入必要的API
+import { useRouter, useRoute } from 'vue-router'
+import { ref, watch, onMounted } from 'vue'
+
+const router = useRouter()
+const route = useRoute()
+
+// 2. 响应式数据 - 管理选中状态和展开状态
+const activeMenuKey = ref('')  // 当前选中的菜单项（如1-1、3-4）
+const openMenuKeys = ref([])   // 保持展开的子菜单（如['1','3']）
+
+// 3. 路由-菜单key映射表（把你已有的跳转逻辑整理成映射，方便维护）
+const routeToMenuMap = {
+  // 服装设计
+  '/fashion/inspiration': '1-1',
+  '/fashion/detail': '1-2',
+  '/fashion/tryon': '1-3',
+  '/fashion/marketing': '1-4',
+  '/interior/inspiration':'2-1',
+  
+  // 其他页面可按需补充：如 '/interior/inspiration': '2-1'
+}
+
+// 4. 保留你原有的跳转逻辑（可按需扩展）
+const handleSubjectClick = (index) => {
+  // 服装设计（1-*）
+  if (index === '1-1') router.push('/fashion/inspiration') 
+  if (index === '1-2') router.push('/fashion/detail')     
+  if (index === '1-3') router.push('/fashion/tryon')      
+  if (index === '1-4') router.push('/fashion/marketing') 
+  if (index === '2-1') router.push('/interior/inspiration') 
+  
+  
+  // 其他学科可按需补充：如 if (index === '2-1') router.push('/interior/inspiration')
+}
+
+// 5. 监听子菜单展开 - 记录展开的主菜单key
+const handleMenuOpen = (index) => {
+  if (!openMenuKeys.value.includes(index)) {
+    openMenuKeys.value.push(index)
+  }
+}
+
+// 6. 监听子菜单收起 - 移除展开的主菜单key（可选：如果想禁止手动收起，可注释此方法）
+const handleMenuClose = (index) => {
+  // 如需“禁止手动收起”，直接return即可
+  // return;
+  openMenuKeys.value = openMenuKeys.value.filter(key => key !== index)
+}
+
+// 7. 同步路由和菜单状态（核心：跳转后自动选中+展开）
+const syncMenuWithRoute = () => {
+  // 根据当前路由，设置选中的菜单项
+  activeMenuKey.value = routeToMenuMap[route.path] || ''
+  // 自动展开对应父菜单（如选中1-1，自动展开主菜单1）
+  if (activeMenuKey.value) {
+    const parentKey = activeMenuKey.value.split('-')[0] // 从1-1提取主key '1'
+    if (!openMenuKeys.value.includes(parentKey)) {
+      openMenuKeys.value.push(parentKey)
+    }
+  }
+}
+
+// 8. 初始化+监听路由变化
+onMounted(() => {
+  syncMenuWithRoute() // 页面加载时同步状态
+})
+watch(
+  () => route.path,   // 监听路由变化
+  syncMenuWithRoute,  // 路由变了就同步菜单状态
+  { immediate: true }
+)
+</script>
+
+<style scoped>
+.sidebar {
+  width: 200px;
+  height: 100vh;
+  background-color: #282838;
+  color: #fff;
+  padding: 10px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+.sidebar-title {
+  font-size: 16px;
+  margin-bottom: 15px;
+  padding-left: 10px;
+  border-left: 3px solid #42b983;
+}
+.sidebar-menu {
+  border-right: none;
+  /* 1. 修改菜单整体悬停文本色（核心变量） */
+  --el-menu-bg-color: #282838;
+  --el-menu-text-color: #fff;
+  --el-menu-active-text-color: #fff;
+  --el-menu-hover-text-color: #ffffff; /* 悬停时的文字颜色（改为白色） */
+  --el-menu-collapse-transition-duration: 0.01s;
+  /* 新增：菜单项悬停背景色变量（Element Plus 2.3+ 支持） */
+  --el-menu-item-hover-bg-color: #42b98380; /* 悬停背景色：浅绿色半透明 */
+}
+
+/* 2. 深度选择器覆盖悬停样式（兼容所有Element Plus版本） */
+/* 子菜单标题（如“服装设计”）悬停样式 */
+:deep(.el-sub-menu__title:hover) {
+  background-color: #42b98380 !important; /* 悬停背景色 */
+  color: #ffffff !important; /* 悬停文字色 */
+}
+
+/* 子菜单项（如“灵感生成”）悬停样式 */
+:deep(.el-menu-item:hover) {
+  background-color: #42b98380 !important; /* 悬停背景色 */
+  color: #ffffff !important; /* 悬停文字色 */
+  /* 可选：加圆角，更美观 */
+  border-radius: 4px;
+}
+
+/* 保留原有样式... */
+:deep(.el-sub-menu) {
+  .el-sub-menu__menu {
+    background-color: #333344 !important;
+  }
+  .el-sub-menu__icon-arrow {
+    color: #fff !important;
+    transition: transform 0.2s ease;
+  }
+  &.is-opened .el-sub-menu__icon-arrow {
+    transform: rotate(90deg);
+  }
+}
+
+:deep(.el-sub-menu .el-menu-item) {
+  padding-left: 40px !important;
+  height: 40px;
+  line-height: 40px;
+}
+:deep(.el-menu-item.is-active) {
+  background-color: #42b983 !important;
+  color: #fff !important;
+}
+:deep(.el-sub-menu__title) {
+  color: #fff !important;
+  height: 45px;
+  line-height: 45px;
+  cursor: pointer;
+}
+</style>
