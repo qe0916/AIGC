@@ -1,13 +1,13 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import AuthView from '@/views/AuthView.vue'
-import AIToolBox from '../views/aitoolsview/AIToolBox.vue'
-import ImageGenerateView from '../views/aitoolsview/ImageGenerateView.vue'
-import MusicGenerateView from '../views/aitoolsview/MusicGenerateView.vue'
-import TextGenerateView from '../views/aitoolsview/TextGenerateView.vue'
-import ThreeDGenerateView from '../views/aitoolsview/ThreeDGenerateView.vue'
-import VideoGenerateView from '../views/aitoolsview/VideoGenerateView.vue'
-import VoiceGenerateView from '../views/aitoolsview/VoiceGenerateView.vue'
+import AIToolBox from '@/views/aitoolsview/AIToolBox.vue'
+import ImageGenerateView from '@/views/aitoolsview/ImageGenerateView.vue'
+import MusicGenerateView from '@/views/aitoolsview/MusicGenerateView.vue'
+import TextGenerateView from '@/views/aitoolsview/TextGenerateView.vue'
+import ThreeDGenerateView from '@/views/aitoolsview/ThreeDGenerateView.vue'
+import VideoGenerateView from '@/views/aitoolsview/VideoGenerateView.vue'
+import VoiceGenerateView from '@/views/aitoolsview/VoiceGenerateView.vue'
 const routes = [
   {
     path: '/',
