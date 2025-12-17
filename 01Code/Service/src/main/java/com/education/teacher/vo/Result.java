@@ -23,6 +23,14 @@ public class Result<T> {
         return r;
     }
 
+    public static <T> Result<T> success() {
+        Result<T> r = new Result<>();
+        r.setCode(200);
+        r.setMsg("操作成功");
+        r.setData(null);
+        return r;
+    }
+
     /** 失败返回 */
     public static <T> Result<T> fail(String msg) {
         Result<T> r = new Result<>();

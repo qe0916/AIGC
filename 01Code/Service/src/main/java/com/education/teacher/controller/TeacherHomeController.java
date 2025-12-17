@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class TeacherHomeController {
 
     private final TeacherHomeService teacherHomeService;
-
     /**
      * 获取教师个人主页信息（我的视角/访客视角通用）
      */
@@ -31,8 +30,10 @@ public class TeacherHomeController {
     public Result<TeacherHomeVO> getHomeInfo(
             @Parameter(description = "教师ID", required = true) @RequestParam Long teacherId,
             @Parameter(description = "视角（my=我的视角，visitor=访客视角）", required = true) @RequestParam String viewMode) {
+
         try {
             TeacherHomeVO homeInfo = teacherHomeService.getTeacherHomeInfo(teacherId);
+
 
             // 访客视角：隐藏隐私字段
             if ("visitor".equals(viewMode)) {

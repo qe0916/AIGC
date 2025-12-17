@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace 必须和 Mapper 接口全类名一致 -->
+<mapper namespace="com.education.teacher.mapper.TeacherInfoMapper">
+
+    <!-- 1. 定义 TeacherInfo 结果映射（可选，复用性更高） -->
+    <resultMap id="TeacherInfoResultMap" type="com.education.teacher.entity.TeacherInfo">
+        <id column="id" property="id"/>
+        <result column="teacher_id" property="teacherId"/> <!-- 数据库字段 → 实体属性 -->
+        <result column="username" property="username"/>
+        <result column="avatar" property="avatar"/>
+        <result column="signature" property="signature"/>
+        <result column="role" property="role"/>
+        <result column="organization" property="organization"/>
+        <result column="phone" property="phone"/>
+        <result column="wechat" property="wechat"/>
+        <result column="is_fans_public" property="isFansPublic"/>
+        <result column="is_follow_public" property="isFollowPublic"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 2. 定义 TeacherDataOverview 结果映射 -->
+    <resultMap id="TeacherDataOverviewResultMap" type="com.education.teacher.entity.TeacherDataOverview">
+        <id column="id" property="id"/>
+        <result column="teacher_id" property="teacherId"/>
+        <result column="course_count" property="courseCount"/>
+        <result column="resource_count" property="resourceCount"/>
+        <result column="student_count" property="studentCount"/>
+        <result column="pending_homework" property="pendingHomework"/>
+        <result column="pending_exam" property="pendingExam"/>
+        <result column="work_count" property="workCount"/>
+        <result column="model_count" property="modelCount"/>
+        <result column="workflow_count" property="workflowCount"/>
+        <result column="note_count" property="noteCount"/>
+        <result column="follow_count" property="followCount"/>
+        <result column="fans_count" property="fansCount"/>
+        <result column="like_collect_count" property="likeCollectCount"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 3. 实现 getInfoByTeacherId 方法 -->
+    <select id="getInfoByTeacherId" resultMap="TeacherInfoResultMap">
+        SELECT
+            id,
+            teacher_id,
+            username,
+            avatar,
+            signature,
+            role,
+            organization,
+            phone,
+            wechat,
+            is_fans_public,
+            is_follow_public,
+            create_time,
+            update_time
+        FROM teacher_info
+        WHERE teacher_id = #{teacherId}
+    </select>
+
+    <!-- 4. 实现 getDataByTeacherId 方法 -->
+    <select id="getDataByTeacherId" resultMap="TeacherDataOverviewResultMap">
+        SELECT
+            id,
+            teacher_id,
+            course_count,
+            resource_count,
+            student_count,
+            pending_homework,
+            pending_exam,
+            work_count,
+            model_count,
+            workflow_count,
+            note_count,
+            follow_count,
+            fans_count,
+            like_collect_count,
+            update_time
+        FROM teacher_data_overview
+        WHERE teacher_id = #{teacherId}
+    </select>
+
+</mapper>
