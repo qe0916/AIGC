@@ -1,0 +1,78 @@
+/* src/style.css */
+/* 富文本预览样式 */
+.rich-text-content {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #334155;
+}
+
+.rich-text-content h1,
+.rich-text-content h2,
+.rich-text-content h3,
+.rich-text-content h4 {
+  color: #1e293b;
+  margin-top: 24px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.rich-text-content h1 { font-size: 24px; }
+.rich-text-content h2 { font-size: 20px; }
+.rich-text-content h3 { font-size: 18px; }
+.rich-text-content h4 { font-size: 16px; }
+
+.rich-text-content p {
+  margin-bottom: 16px;
+}
+
+.rich-text-content ul,
+.rich-text-content ol {
+  margin-bottom: 16px;
+  padding-left: 24px;
+}
+
+.rich-text-content li {
+  margin-bottom: 8px;
+}
+
+.rich-text-content a {
+  color: #3b82f6;
+  text-decoration: none;
+}
+
+.rich-text-content a:hover {
+  text-decoration: underline;
+}
+
+.rich-text-content blockquote {
+  border-left: 4px solid #e2e8f0;
+  padding-left: 16px;
+  margin: 20px 0;
+  color: #64748b;
+  font-style: italic;
+}
+
+.rich-text-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+}
+
+.rich-text-content table th,
+.rich-text-content table td {
+  border: 1px solid #e2e8f0;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.rich-text-content table th {
+  background-color: #f8fafc;
+  font-weight: 600;
+}
+
+.rich-text-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 16px 0;
+}
