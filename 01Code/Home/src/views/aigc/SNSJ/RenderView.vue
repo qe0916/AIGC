@@ -233,7 +233,7 @@
 </template>
 
 <script setup>
-import Sidebar from '../../components/Sidebar.vue'
+import Sidebar from '../../../components/aigc/Sidebar.vue'
 import { ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 // 所有Element Plus图标已在main.js中全局注册，无需单独导入

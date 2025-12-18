@@ -75,7 +75,7 @@
 </template>
 
 <script setup>
-import Sidebar from '../../components/Sidebar.vue'
+import Sidebar from '../../../components/aigc/Sidebar.vue'
 import { ref } from 'vue'
 
 const styleSelect = ref('')
