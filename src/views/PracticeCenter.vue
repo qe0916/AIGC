@@ -379,6 +379,253 @@
                 </div>
               </div>
             </section>
+
+            <!-- 实训项目区域 -->
+<section v-if="activeNav === 'projects'" class="practice-projects-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">实训项目</h2>
+      <p class="section-description">基于真实工业场景的综合实训任务与里程碑</p>
+    </div>
+
+    <div class="section-actions">
+      <select v-model="projectFilter" class="filter-select">
+        <option value="all">全部</option>
+        <option value="ongoing">进行中</option>
+        <option value="done">已完成</option>
+        <option value="todo">未开始</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 概览卡片（复用你学习进度那套） -->
+  <div class="progress-overview">
+    <div class="overview-cards">
+      <div class="overview-card">
+        <div class="overview-icon"><i class="fas fa-project-diagram"></i></div>
+        <div class="overview-content">
+          <h3 class="overview-value">{{ projectStats.total }}</h3>
+          <p class="overview-label">项目总数</p>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <div class="overview-icon"><i class="fas fa-spinner"></i></div>
+        <div class="overview-content">
+          <h3 class="overview-value">{{ projectStats.ongoing }}</h3>
+          <p class="overview-label">进行中</p>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <div class="overview-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="overview-content">
+          <h3 class="overview-value">{{ projectStats.done }}</h3>
+          <p class="overview-label">已完成</p>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <div class="overview-icon"><i class="fas fa-hourglass-start"></i></div>
+        <div class="overview-content">
+          <h3 class="overview-value">{{ projectStats.todo }}</h3>
+          <p class="overview-label">未开始</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 项目列表：用一个大卡片包住（关键：不贴边 + 有框） -->
+  <div class="detail-section">
+    <h3 class="detail-title">项目列表</h3>
+
+    <div class="project-list">
+      <div v-for="p in filteredProjects" :key="p.id" class="project-item">
+        <div class="project-left">
+          <div class="project-title-row">
+            <h4 class="project-name">{{ p.title }}</h4>
+            <div class="project-tags">
+              <span class="tag-pill">{{ p.level }}</span>
+              <span class="tag-pill tag-muted">{{ p.category }}</span>
+              <span class="tag-pill" :class="statusPillClass(p.status)">{{ statusText(p.status) }}</span>
+            </div>
+          </div>
+
+          <p class="project-desc">{{ p.description }}</p>
+
+          <div class="project-meta">
+            <span><i class="fas fa-clock"></i> {{ p.duration }}</span>
+            <span><i class="fas fa-tasks"></i> {{ p.tasks }} 个任务</span>
+            <span><i class="fas fa-star"></i> 难度 {{ p.difficulty }}/5</span>
+          </div>
+
+          <div class="project-progress-row">
+            <div class="progress-bar">
+              <div class="progress-fill" :style="{ width: `${p.progress}%` }"></div>
+            </div>
+            <span class="progress-percent">{{ p.progress }}%</span>
+          </div>
+        </div>
+
+        <div class="project-right">
+          <button class="btn btn-primary" @click.stop="fakeAction(`项目：${p.title}`)">
+            <i class="fas fa-play-circle"></i>
+            {{ p.progress === 0 ? '开始项目' : (p.progress === 100 ? '查看成果' : '继续项目') }}
+          </button>
+          <button class="btn btn-outline" @click.stop="fakeAction(`任务清单：${p.title}`)">
+            <i class="fas fa-list-ul"></i>
+            任务清单
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- 技能证书区域 -->
+<section v-if="activeNav === 'certificates'" class="practice-certificates-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">技能证书</h2>
+      <p class="section-description">您在实训过程中已获得的技能认证与能力标签</p>
+    </div>
+
+    <div class="section-actions">
+      <button class="btn btn-outline" @click="fakeAction('导出证书列表')">
+        <i class="fas fa-download"></i>
+        导出列表
+      </button>
+    </div>
+  </div>
+
+  <div class="progress-overview">
+    <div class="overview-cards">
+      <div class="overview-card">
+        <div class="overview-icon"><i class="fas fa-certificate"></i></div>
+        <div class="overview-content">
+          <h3 class="overview-value">{{ certificates.length }}</h3>
+          <p class="overview-label">已获得证书</p>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <div class="overview-icon"><i class="fas fa-award"></i></div>
+        <div class="overview-content">
+          <h3 class="overview-value">{{ certificateTopLevel }}</h3>
+          <p class="overview-label">最高等级</p>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <div class="overview-icon"><i class="fas fa-tags"></i></div>
+        <div class="overview-content">
+          <h3 class="overview-value">{{ certificateSkillCount }}</h3>
+          <p class="overview-label">技能标签数</p>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <div class="overview-icon"><i class="fas fa-calendar-check"></i></div>
+        <div class="overview-content">
+          <h3 class="overview-value">{{ certificateLatestDate }}</h3>
+          <p class="overview-label">最近获证</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用一个大卡片包住整个证书区（关键） -->
+  <div class="detail-section">
+    <h3 class="detail-title">已获得证书</h3>
+
+    <div class="cert-grid">
+      <div v-for="c in certificates" :key="c.id" class="cert-card">
+        <div class="cert-head">
+          <div class="cert-icon"><i class="fas fa-certificate"></i></div>
+          <div class="cert-info">
+            <h4 class="cert-name">{{ c.name }}</h4>
+            <p class="cert-org">{{ c.organization }}</p>
+          </div>
+          <span class="tag-pill">{{ c.level }}</span>
+        </div>
+
+        <div class="cert-meta">
+          <span><i class="far fa-calendar"></i> {{ c.date }}</span>
+          <span><i class="fas fa-id-badge"></i> {{ c.code }}</span>
+        </div>
+
+        <div class="cert-tags">
+          <span class="skill-tag" v-for="t in c.tags" :key="t">{{ t }}</span>
+        </div>
+
+        <div class="cert-actions">
+          <button class="btn btn-primary" @click.stop="fakeAction(`查看证书：${c.name}`)">查看</button>
+          <button class="btn btn-outline" @click.stop="fakeAction(`下载证书：${c.name}`)">下载</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 实训帮助区域 -->
+<section v-if="activeNav === 'help'" class="practice-help-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">实训帮助</h2>
+      <p class="section-description">FAQ、安装指南与常见错误处理，帮助你快速进入实训状态</p>
+    </div>
+
+    <div class="section-actions">
+      <button class="btn btn-outline" @click="fakeAction('提交反馈')">
+        <i class="fas fa-comment-dots"></i>
+        提交反馈
+      </button>
+    </div>
+  </div>
+
+  <!-- 三列卡片布局（关键：每块都有框+内边距+间距） -->
+  <div class="help-grid">
+    <div class="detail-section">
+      <h3 class="detail-title">常见问题（FAQ）</h3>
+      <div class="faq-list">
+        <div v-for="f in faqs" :key="f.id" class="faq-card" @click="toggleFaq(f.id)">
+          <div class="faq-q">
+            <span>{{ f.question }}</span>
+            <i :class="['fas', openFaqId === f.id ? 'fa-chevron-up' : 'fa-chevron-down']"></i>
+          </div>
+          <div v-if="openFaqId === f.id" class="faq-a">{{ f.answer }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h3 class="detail-title">软件下载与安装指南</h3>
+      <ol class="step-list">
+        <li v-for="(s, idx) in installGuides" :key="s" class="step-item">
+          <span class="step-num">{{ idx + 1 }}</span>
+          <span class="step-text">{{ s }}</span>
+        </li>
+      </ol>
+      <button class="btn btn-primary" style="margin-top:12px" @click="fakeAction('查看安装说明')">查看说明</button>
+    </div>
+
+    <div class="detail-section">
+      <h3 class="detail-title">常见错误与解决</h3>
+      <div class="error-list">
+        <div v-for="e in commonErrors" :key="e.id" class="error-card">
+          <div class="error-title"><i class="fas fa-bug"></i> {{ e.title }}</div>
+          <div class="error-solution">{{ e.solution }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
           </main>
         </div>
       </div>
@@ -688,6 +935,162 @@ const handleNavClick = (item) => {
     alert(`跳转到: ${item.label}`)
   }
 }
+
+// ========== 新增：实训项目 / 证书 / 帮助（深色UI版） ==========
+const projectFilter = ref('all')
+
+// 实训项目（写死数据）
+const practiceProjects = ref([
+  {
+    id: 1,
+    title: '工业机器人装配线仿真',
+    description: '完成装配线建模、机器人轨迹规划与虚拟调试',
+    duration: '12小时',
+    tasks: 6,
+    progress: 70,
+    level: '中级',
+    category: '工业机器人',
+    difficulty: 3,
+    status: 'ongoing'
+  },
+  {
+    id: 2,
+    title: '自动化生产线PLC控制',
+    description: '编写PLC逻辑并完成生产线联动调试与故障排查',
+    duration: '10小时',
+    tasks: 5,
+    progress: 40,
+    level: '初级',
+    category: '自动化',
+    difficulty: 2,
+    status: 'ongoing'
+  },
+  {
+    id: 3,
+    title: '数字孪生工厂建模与分析',
+    description: '构建虚拟工厂布局，进行物流与产能评估分析',
+    duration: '15小时',
+    tasks: 8,
+    progress: 0,
+    level: '高级',
+    category: '数字孪生',
+    difficulty: 4,
+    status: 'todo'
+  },
+  {
+    id: 4,
+    title: '虚拟调试与安全联锁验证',
+    description: '仿真环境下验证互锁逻辑、急停策略与安全流程',
+    duration: '8小时',
+    tasks: 4,
+    progress: 100,
+    level: '中级',
+    category: '虚拟调试',
+    difficulty: 3,
+    status: 'done'
+  }
+])
+
+const filteredProjects = computed(() => {
+  if (projectFilter.value === 'all') return practiceProjects.value
+  if (projectFilter.value === 'ongoing') return practiceProjects.value.filter(p => p.status === 'ongoing')
+  if (projectFilter.value === 'done') return practiceProjects.value.filter(p => p.status === 'done')
+  if (projectFilter.value === 'todo') return practiceProjects.value.filter(p => p.status === 'todo')
+  return practiceProjects.value
+})
+
+const projectStats = computed(() => {
+  const total = practiceProjects.value.length
+  const ongoing = practiceProjects.value.filter(p => p.status === 'ongoing').length
+  const done = practiceProjects.value.filter(p => p.status === 'done').length
+  const todo = practiceProjects.value.filter(p => p.status === 'todo').length
+  return { total, ongoing, done, todo }
+})
+
+const statusText = (s) => {
+  if (s === 'ongoing') return '进行中'
+  if (s === 'done') return '已完成'
+  return '未开始'
+}
+const statusPillClass = (s) => {
+  if (s === 'ongoing') return 'tag-ongoing'
+  if (s === 'done') return 'tag-done'
+  return 'tag-todo'
+}
+
+
+// 已获得证书（写死数据）
+const certificates = ref([
+  {
+    id: 1,
+    name: '工业机器人基础操作证书',
+    organization: '仿真实训平台',
+    date: '2024-03-10',
+    level: '初级',
+    code: 'CERT-RB-20240310-018',
+    tags: ['机器人编程', '轨迹规划', '碰撞检测']
+  },
+  {
+    id: 2,
+    name: 'PLC 自动化控制能力认证',
+    organization: '仿真实训平台',
+    date: '2024-03-18',
+    level: '中级',
+    code: 'CERT-PLC-20240318-022',
+    tags: ['梯形图', '故障诊断', '联动控制']
+  }
+])
+
+const certificateTopLevel = computed(() => {
+  const levels = certificates.value.map(c => c.level)
+  if (levels.includes('高级')) return '高级'
+  if (levels.includes('中级')) return '中级'
+  return '初级'
+})
+
+const certificateSkillCount = computed(() => {
+  const set = new Set()
+  certificates.value.forEach(c => c.tags.forEach(t => set.add(t)))
+  return set.size
+})
+
+const certificateLatestDate = computed(() => {
+  if (!certificates.value.length) return '-'
+  const sorted = [...certificates.value].sort((a, b) => (a.date < b.date ? 1 : -1))
+  return sorted[0].date
+})
+
+// 帮助：FAQ / 安装指南 / 常见错误（写死）
+const openFaqId = ref(null)
+const toggleFaq = (id) => {
+  openFaqId.value = openFaqId.value === id ? null : id
+}
+
+const faqs = ref([
+  { id: 1, question: '实训软件无法启动怎么办？', answer: '检查显卡驱动与运行库是否齐全，尝试“管理员身份运行”，并关闭占用资源的软件后重试。' },
+  { id: 2, question: '实训进度为什么没保存？', answer: '建议通过页面按钮正常退出；避免直接关闭浏览器或强制刷新。' },
+  { id: 3, question: '仿真画面卡顿怎么处理？', answer: '降低渲染质量/分辨率，更新显卡驱动，关闭后台录屏与高负载程序。' }
+])
+
+const installGuides = ref([
+  '下载对应实训软件安装包（建议保存到非系统盘）',
+  '安装前关闭杀毒/管家类软件的实时防护（安装完可再打开）',
+  '按向导完成安装，路径尽量避免中文与空格',
+  '安装完成后重启计算机，首次运行使用管理员权限',
+  '进入平台后在“实训资源”中选择软件开始实训'
+])
+
+const commonErrors = ref([
+  { id: 1, title: '提示缺少运行库/无法找到 dll', solution: '安装 VC++ 运行库（x64/x86），重启后再运行。' },
+  { id: 2, title: '启动即闪退或黑屏', solution: '更新显卡驱动，降低画质设置；检查是否为集显模式。' },
+  { id: 3, title: '仿真连接失败/端口占用', solution: '关闭占用端口的软件或更换端口配置后重试。' }
+])
+
+// 统一的假动作（不接接口）
+const fakeAction = (msg) => {
+  alert(msg)
+}
+
 
 onMounted(() => {
   // 初始化代码
@@ -1759,4 +2162,249 @@ onMounted(() => {
     width: 100%;
   }
 }
+
+/* 让三个新模块的内部结构更像“学习进度”那页：有卡片、有间距、不贴边 */
+.practice-projects-section,
+.practice-certificates-section,
+.practice-help-section {
+  padding: 30px;
+}
+
+/* 实训项目：列表卡片 */
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.project-item {
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 16px;
+}
+
+.project-title-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.project-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.project-desc {
+  margin: 8px 0 10px;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 10px;
+}
+
+.project-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* tags（复用你已有 tag 风格的感觉） */
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.tag-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: #eff6ff;
+  color: #3b82f6;
+  border: 1px solid #dbeafe;
+}
+
+.tag-muted {
+  background-color: #f1f5f9;
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+.tag-done { background-color: #ecfdf5; color: #10b981; border-color: #d1fae5; }
+.tag-ongoing { background-color: #eff6ff; color: #3b82f6; border-color: #dbeafe; }
+.tag-todo { background-color: #f8fafc; color: #64748b; border-color: #e2e8f0; }
+
+.project-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 证书：大卡片里再排小卡片 */
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.cert-card {
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.cert-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cert-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cert-info { flex: 1; }
+.cert-name { margin: 0; font-size: 14px; font-weight: 700; color: #1e293b; }
+.cert-org { margin: 6px 0 0; font-size: 12px; color: #64748b; }
+
+.cert-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.cert-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.skill-tag {
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.cert-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* 帮助：三列卡片布局 + 每个小条目也有框 */
+.help-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 20px;
+}
+
+.faq-card {
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.faq-q {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.faq-a {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.step-list { list-style: none; padding: 0; margin: 0; }
+.step-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background-color: #eff6ff;
+  color: #3b82f6;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-text { font-size: 13px; color: #475569; line-height: 1.5; }
+
+.error-card {
+  background-color: white;
+  border: 1px solid #fee2e2;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.error-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: #991b1b;
+}
+
+.error-solution {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+/* 响应式 */
+@media (max-width: 1200px) {
+  .help-grid { grid-template-columns: 1fr; }
+  .project-item { grid-template-columns: 1fr; }
+  .cert-actions { grid-template-columns: 1fr; }
+}
+
 </style>

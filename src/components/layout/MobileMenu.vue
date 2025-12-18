@@ -77,8 +77,7 @@ const navItems = ref([
   { id: 'courses', label: '课程中心', href: '/course-center' },
   { id: 'practice', label: '仿真实训', href: '/practice-center' },
   { id: 'learning', label: '我的学习', href: '/learning-center' },
-  { id: 'teaching', label: '教学管理', href: '#' },
-  { id: 'resources', label: '资源库', href: '#' },
+  
 ])
 
 // 根据路由设置当前激活的导航项

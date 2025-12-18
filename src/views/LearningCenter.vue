@@ -508,6 +508,281 @@
                 </div>
               </div>
             </section>
+
+            <!-- 学习笔记区域 -->
+<section v-if="activeNav === 'notes'" class="learning-notes-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">学习笔记</h2>
+      <p class="section-description">沉淀你的学习要点，支持按课程、标签、关键词快速检索</p>
+    </div>
+    <div class="section-actions">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input
+          type="text"
+          v-model="noteSearch"
+          placeholder="搜索笔记标题/内容/标签..."
+        />
+      </div>
+      <select v-model="noteCourseFilter" class="filter-select">
+        <option value="">全部课程</option>
+        <option v-for="course in enrolledCourses" :key="course.id" :value="course.id">
+          {{ course.name }}
+        </option>
+      </select>
+      <button class="btn btn-primary" @click="createNote">
+        <i class="fas fa-plus"></i>
+        新建笔记
+      </button>
+    </div>
+  </div>
+
+  <div class="notes-layout">
+    <!-- 左侧：笔记列表 -->
+    <div class="notes-list">
+      <div
+        v-for="n in filteredNotes"
+        :key="n.id"
+        class="note-card"
+        :class="{ active: selectedNoteId === n.id }"
+        @click="selectNote(n)"
+      >
+        <div class="note-card-header">
+          <div class="note-title-wrap">
+            <h3 class="note-title">{{ n.title }}</h3>
+            <div class="note-sub">
+              <span class="note-course">{{ n.courseName }}</span>
+              <span class="dot">·</span>
+              <span class="note-time">{{ n.updatedAt }}</span>
+            </div>
+          </div>
+          <span class="note-status" :class="n.isPinned ? 'pinned' : ''" :title="n.isPinned ? '置顶' : ''">
+            <i class="fas fa-thumbtack" v-if="n.isPinned"></i>
+          </span>
+        </div>
+
+        <p class="note-preview">{{ n.preview }}</p>
+
+        <div class="note-tags">
+          <span v-for="t in n.tags" :key="t" class="tag-chip">
+            <i class="fas fa-tag"></i>{{ t }}
+          </span>
+        </div>
+
+        <div class="note-card-actions">
+          <button class="icon-btn" @click.stop="toggleNoteFavorite(n)" :title="n.isFavorite ? '取消收藏' : '收藏'">
+            <i :class="n.isFavorite ? 'fas fa-star' : 'far fa-star'"></i>
+          </button>
+          <button class="icon-btn" @click.stop="pinNote(n)" :title="n.isPinned ? '取消置顶' : '置顶'">
+            <i class="fas fa-thumbtack"></i>
+          </button>
+          <button class="icon-btn danger" @click.stop="deleteNote(n)" title="删除">
+            <i class="far fa-trash-alt"></i>
+          </button>
+        </div>
+      </div>
+
+      <div v-if="filteredNotes.length === 0" class="empty-state mini">
+        <div class="empty-icon"><i class="fas fa-sticky-note"></i></div>
+        <h3 class="empty-title">暂无匹配的笔记</h3>
+        <p class="empty-description">试试更换关键词或课程筛选。</p>
+      </div>
+    </div>
+
+    <!-- 右侧：笔记详情（静态展示，不做富文本） -->
+    <div class="note-detail">
+      <div v-if="currentNote" class="detail-card">
+        <div class="detail-header">
+          <div>
+            <h3 class="detail-title">{{ currentNote.title }}</h3>
+            <div class="detail-meta">
+              <span><i class="fas fa-book"></i> {{ currentNote.courseName }}</span>
+              <span class="dot">·</span>
+              <span><i class="far fa-clock"></i> 更新于 {{ currentNote.updatedAt }}</span>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn btn-outline" @click="exportNote(currentNote)">
+              <i class="fas fa-file-export"></i> 导出
+            </button>
+            <button class="btn btn-primary" @click="editNote(currentNote)">
+              <i class="fas fa-pen"></i> 编辑
+            </button>
+          </div>
+        </div>
+
+        <div class="detail-body">
+          <div class="detail-section">
+            <h4 class="detail-h4">关键要点</h4>
+            <ul class="bullet-list">
+              <li v-for="(p, idx) in currentNote.points" :key="idx">{{ p }}</li>
+            </ul>
+          </div>
+
+          <div class="detail-section">
+            <h4 class="detail-h4">正文</h4>
+            <div class="note-content">
+              <p v-for="(para, idx) in currentNote.content" :key="idx">{{ para }}</p>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h4 class="detail-h4">关联资源</h4>
+            <div class="resource-links">
+              <a v-for="r in currentNote.resources" :key="r.name" href="#" class="resource-link" @click.prevent="openResource(r)">
+                <i :class="r.icon"></i>
+                <span class="resource-name">{{ r.name }}</span>
+                <span class="resource-desc">{{ r.desc }}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div v-else class="empty-state">
+        <div class="empty-icon"><i class="fas fa-book-reader"></i></div>
+        <h3 class="empty-title">请选择一条笔记</h3>
+        <p class="empty-description">左侧选择笔记后，这里展示详情与要点。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 学习讨论区域 -->
+<section v-if="activeNav === 'discussions'" class="learning-discussions-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">学习讨论</h2>
+      <p class="section-description">围绕课程内容提问、交流与答疑（静态示例）</p>
+    </div>
+    <div class="section-actions">
+      <div class="filter-tabs">
+        <button
+          v-for="tab in discussionTabs"
+          :key="tab.id"
+          :class="['tab-btn', { active: activeDiscussionTab === tab.id }]"
+          @click="setDiscussionTab(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+      <select v-model="discussionCourseFilter" class="filter-select">
+        <option value="">全部课程</option>
+        <option v-for="course in enrolledCourses" :key="course.id" :value="course.id">
+          {{ course.name }}
+        </option>
+      </select>
+      <button class="btn btn-primary" @click="createPost">
+        <i class="fas fa-plus"></i>
+        发起讨论
+      </button>
+    </div>
+  </div>
+
+  <div class="discussions-layout">
+    <!-- 左侧：帖子列表 -->
+    <div class="posts-list">
+      <div class="post-card" v-for="p in filteredPosts" :key="p.id">
+        <div class="post-header">
+          <div class="post-badges">
+            <span class="type-badge" :class="getPostTypeClass(p.type)">
+              <i :class="getPostTypeIcon(p.type)"></i>
+              {{ getPostTypeText(p.type) }}
+            </span>
+            <span class="post-course">{{ p.courseName }}</span>
+          </div>
+          <span class="post-status" :class="p.status">
+            {{ getPostStatusText(p.status) }}
+          </span>
+        </div>
+
+        <h3 class="post-title">{{ p.title }}</h3>
+        <p class="post-desc">{{ p.contentPreview }}</p>
+
+        <div class="post-meta">
+          <span class="meta-item"><i class="fas fa-user"></i>{{ p.author }}</span>
+          <span class="meta-item"><i class="far fa-clock"></i>{{ p.time }}</span>
+          <span class="meta-item"><i class="far fa-comment-dots"></i>{{ p.replyCount }} 回复</span>
+          <span class="meta-item"><i class="far fa-eye"></i>{{ p.viewCount }} 浏览</span>
+        </div>
+
+        <div class="post-footer">
+          <div class="post-tags">
+            <span v-for="t in p.tags" :key="t" class="tag-chip small">
+              <i class="fas fa-hashtag"></i>{{ t }}
+            </span>
+          </div>
+          <div class="post-actions">
+            <button class="btn btn-outline" @click="viewPost(p)">
+              <i class="fas fa-eye"></i> 查看
+            </button>
+            <button class="btn btn-primary" @click="replyPost(p)">
+              <i class="fas fa-reply"></i> 回复
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div v-if="filteredPosts.length === 0" class="empty-state">
+        <div class="empty-icon"><i class="fas fa-comments"></i></div>
+        <h3 class="empty-title">暂无讨论内容</h3>
+        <p class="empty-description">换个筛选条件或发起一个新话题吧。</p>
+      </div>
+    </div>
+
+    <!-- 右侧：热门话题 / 讨论概览 -->
+    <aside class="discussion-side">
+      <div class="side-card">
+        <div class="side-card-title">
+          <i class="fas fa-fire"></i> 热门话题
+        </div>
+        <div class="hot-list">
+          <a v-for="h in hotTopics" :key="h.id" href="#" class="hot-item" @click.prevent="openTopic(h)">
+            <div class="hot-main">
+              <div class="hot-title">{{ h.title }}</div>
+              <div class="hot-sub">{{ h.courseName }} · {{ h.time }}</div>
+            </div>
+            <div class="hot-num">{{ h.replyCount }}</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-card-title">
+          <i class="fas fa-chart-bar"></i> 本周讨论概览
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="mini-value">{{ discussionStats.posts }}</div>
+            <div class="mini-label">新话题</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-value">{{ discussionStats.replies }}</div>
+            <div class="mini-label">新增回复</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-value">{{ discussionStats.solved }}</div>
+            <div class="mini-label">已解决</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-card-title">
+          <i class="fas fa-lightbulb"></i> 发帖小贴士
+        </div>
+        <ul class="tips">
+          <li>标题写清楚：软件/章节/现象</li>
+          <li>描述包含：复现步骤 + 截图/日志</li>
+          <li>解决后记得标记“已解决”</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+
           </main>
         </div>
       </div>
@@ -932,6 +1207,288 @@ const learningPlans = ref([
     progress: 100
   }
 ])
+
+// =========================
+// 学习笔记（静态数据）
+// =========================
+const noteSearch = ref('')
+const noteCourseFilter = ref('')
+const selectedNoteId = ref(null)
+
+const notes = ref([
+  {
+    id: 1,
+    title: 'RobotStudio 轨迹规划要点整理',
+    courseId: 1,
+    courseName: '工业机器人仿真与编程',
+    updatedAt: '2024-03-22 20:10',
+    isFavorite: true,
+    isPinned: true,
+    tags: ['轨迹规划', 'RobotStudio', '作业'],
+    preview: '重点记录：目标点定义、速度/加速度、过渡圆弧与碰撞检查...',
+    points: [
+      '目标点用统一命名规则，避免后续路径引用混乱',
+      '先做粗路径，再用 zone/圆弧做平滑',
+      '碰撞检查要覆盖夹具、工件与安全区'
+    ],
+    content: [
+      '1）路径规划：先以关键点（Pick/Place/Approach）搭骨架，保证可达。',
+      '2）速度参数：速度过高会导致仿真抖动，建议先用中速调通后再提高。',
+      '3）常见错误：目标点姿态不一致、工具坐标系未校准导致偏移。'
+    ],
+    resources: [
+      { name: 'RobotStudio 操作教程', desc: '视频 · 12min', icon: 'fas fa-video' },
+      { name: '轨迹规划讲义', desc: 'PDF · 2.4MB', icon: 'fas fa-file-pdf' }
+    ]
+  },
+  {
+    id: 2,
+    title: 'PLC 梯形图：定时器/计数器速记',
+    courseId: 3,
+    courseName: 'PLC编程与应用',
+    updatedAt: '2024-03-21 09:30',
+    isFavorite: false,
+    isPinned: false,
+    tags: ['PLC', '梯形图', '定时器'],
+    preview: 'TON/TOF、上升沿、复位条件写法以及常见调试技巧...',
+    points: [
+      'TON：到时置位；TOF：断电延时',
+      '用上升沿触发避免重复计数',
+      '复位条件独立一行更清晰'
+    ],
+    content: [
+      'TON/TOF 的关键是理解触发条件与输出线圈的关系。',
+      '调试时先用强制变量验证逻辑，再接真实输入。'
+    ],
+    resources: [
+      { name: 'PLC编程实例讲解', desc: 'PPT · 18.7MB', icon: 'fas fa-file-powerpoint' }
+    ]
+  },
+  {
+    id: 3,
+    title: '数字孪生建模：流程与注意事项',
+    courseId: 2,
+    courseName: '数字孪生技术应用',
+    updatedAt: '2024-03-18 15:05',
+    isFavorite: false,
+    isPinned: false,
+    tags: ['数字孪生', '建模', 'Tecnomatix'],
+    preview: '从场景拆解到数据映射：对象层级、事件驱动与指标面板...',
+    points: [
+      '先拆流程：设备-物料-工位-节拍',
+      '指标先定义口径再做可视化',
+      '命名/层级规范决定后期维护成本'
+    ],
+    content: [
+      '建模先做“可跑通”的最小闭环，再逐步增加细节。',
+      '数据映射建议保留原始字段与转换字段，便于追溯。'
+    ],
+    resources: [
+      { name: '建模案例分析', desc: 'PDF · 9.3MB', icon: 'fas fa-file-pdf' }
+    ]
+  }
+])
+
+const filteredNotes = computed(() => {
+  let list = [...notes.value]
+
+  // 课程筛选
+  if (noteCourseFilter.value) {
+    list = list.filter(n => n.courseId == noteCourseFilter.value)
+  }
+
+  // 搜索
+  if (noteSearch.value) {
+    const q = noteSearch.value.toLowerCase()
+    list = list.filter(n =>
+      n.title.toLowerCase().includes(q) ||
+      n.preview.toLowerCase().includes(q) ||
+      n.tags.some(t => t.toLowerCase().includes(q))
+    )
+  }
+
+  // 置顶优先 + 更新时间（简单按字符串展示，不做真实日期排序）
+  list.sort((a, b) => {
+    if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1
+    if (a.isFavorite !== b.isFavorite) return a.isFavorite ? -1 : 1
+    return 0
+  })
+
+  return list
+})
+
+const currentNote = computed(() => {
+  const id = selectedNoteId.value
+  if (!id) return null
+  return notes.value.find(n => n.id === id) || null
+})
+
+const selectNote = (n) => {
+  selectedNoteId.value = n.id
+}
+
+const createNote = () => {
+  alert('新建笔记（静态示例）')
+}
+
+const editNote = (note) => {
+  alert(`编辑笔记（静态示例）：${note.title}`)
+}
+
+const exportNote = (note) => {
+  alert(`导出笔记（静态示例）：${note.title}`)
+}
+
+const openResource = (r) => {
+  alert(`打开资源（静态示例）：${r.name}`)
+}
+
+const toggleNoteFavorite = (n) => {
+  n.isFavorite = !n.isFavorite
+}
+
+const pinNote = (n) => {
+  n.isPinned = !n.isPinned
+}
+
+const deleteNote = (n) => {
+  alert(`删除笔记（静态示例）：${n.title}`)
+}
+
+// =========================
+// 学习讨论（静态数据）
+// =========================
+const activeDiscussionTab = ref('all') // all / qa / share / solved
+const discussionCourseFilter = ref('')
+
+const discussionTabs = ref([
+  { id: 'all', label: '全部' },
+  { id: 'qa', label: '提问' },
+  { id: 'share', label: '经验分享' },
+  { id: 'solved', label: '已解决' }
+])
+
+const posts = ref([
+  {
+    id: 1,
+    type: 'qa',
+    status: 'solved',
+    title: 'RobotStudio 中轨迹过渡不平滑怎么处理？',
+    contentPreview: '我在做轨迹规划作业时，路径拐点处有明显抖动，zone/圆弧怎么设置更合理？',
+    courseId: 1,
+    courseName: '工业机器人仿真与编程',
+    author: '张同学',
+    time: '2024-03-22 18:20',
+    replyCount: 6,
+    viewCount: 128,
+    tags: ['轨迹', '平滑', 'zone']
+  },
+  {
+    id: 2,
+    type: 'qa',
+    status: 'open',
+    title: 'PLC 梯形图计数器复位时机建议？',
+    contentPreview: '计数到 N 后要复位，放在同一网络还是独立网络更清晰？有没有常见坑？',
+    courseId: 3,
+    courseName: 'PLC编程与应用',
+    author: '李同学',
+    time: '2024-03-21 09:10',
+    replyCount: 3,
+    viewCount: 74,
+    tags: ['计数器', '复位', '梯形图']
+  },
+  {
+    id: 3,
+    type: 'share',
+    status: 'open',
+    title: '数字孪生建模：从流程拆解到指标看板的做法分享',
+    contentPreview: '分享一个我做的建模步骤：对象层级、事件驱动、节拍统计，以及指标口径怎么定。',
+    courseId: 2,
+    courseName: '数字孪生技术应用',
+    author: '王同学',
+    time: '2024-03-19 14:35',
+    replyCount: 5,
+    viewCount: 102,
+    tags: ['建模', '指标', '流程']
+  }
+])
+
+const hotTopics = ref([
+  { id: 101, title: 'RobotStudio：碰撞检查范围怎么设置？', courseName: '工业机器人仿真与编程', time: '本周', replyCount: 12 },
+  { id: 102, title: 'PLC：上升沿触发的常见写法', courseName: 'PLC编程与应用', time: '本周', replyCount: 9 },
+  { id: 103, title: '数字孪生：节拍统计口径如何统一', courseName: '数字孪生技术应用', time: '本周', replyCount: 7 }
+])
+
+const discussionStats = ref({
+  posts: 8,
+  replies: 26,
+  solved: 5
+})
+
+const filteredPosts = computed(() => {
+  let list = [...posts.value]
+
+  if (discussionCourseFilter.value) {
+    list = list.filter(p => p.courseId == discussionCourseFilter.value)
+  }
+
+  if (activeDiscussionTab.value === 'qa') {
+    list = list.filter(p => p.type === 'qa')
+  } else if (activeDiscussionTab.value === 'share') {
+    list = list.filter(p => p.type === 'share')
+  } else if (activeDiscussionTab.value === 'solved') {
+    list = list.filter(p => p.status === 'solved')
+  }
+
+  return list
+})
+
+const setDiscussionTab = (tabId) => {
+  activeDiscussionTab.value = tabId
+}
+
+const getPostTypeClass = (type) => {
+  const map = {
+    qa: 'type-quiz',     // 复用你现有 badge 风格（紫）
+    share: 'type-project'
+  }
+  return map[type] || 'type-default'
+}
+
+const getPostTypeIcon = (type) => {
+  const map = {
+    qa: 'fas fa-question-circle',
+    share: 'fas fa-share-alt'
+  }
+  return map[type] || 'fas fa-comment'
+}
+
+const getPostTypeText = (type) => {
+  const map = { qa: '提问', share: '经验分享' }
+  return map[type] || '讨论'
+}
+
+const getPostStatusText = (status) => {
+  const map = { open: '进行中', solved: '已解决' }
+  return map[status] || '未知'
+}
+
+const createPost = () => {
+  alert('发起讨论（静态示例）')
+}
+
+const viewPost = (p) => {
+  alert(`查看讨论（静态示例）：${p.title}`)
+}
+
+const replyPost = (p) => {
+  alert(`回复讨论（静态示例）：${p.title}`)
+}
+
+const openTopic = (h) => {
+  alert(`打开热门话题（静态示例）：${h.title}`)
+}
+
 
 // 计算属性
 const filteredAssignments = computed(() => {
@@ -2606,4 +3163,499 @@ onMounted(() => {
     font-size: 12px;
   }
 }
+
+/* =======================
+   学习笔记
+======================= */
+.learning-notes-section {
+  padding: 30px;
+}
+
+.notes-layout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.note-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+  background-color: #fff;
+}
+
+.note-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0,0,0,.06);
+}
+
+.note-card.active {
+  border-color: #3b82f6;
+  box-shadow: 0 10px 22px rgba(59,130,246,.12);
+}
+
+.note-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.note-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 6px 0;
+  line-height: 1.3;
+}
+
+.note-sub {
+  font-size: 12px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  color: #cbd5e1;
+}
+
+.note-preview {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.6;
+  margin: 0 0 12px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.note-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tag-chip.small {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+.note-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background-color: #fff;
+  color: #64748b;
+  cursor: pointer;
+  transition: all .2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn:hover {
+  background-color: #f8fafc;
+  color: #3b82f6;
+  border-color: #cbd5e1;
+}
+
+.icon-btn.danger:hover {
+  color: #ef4444;
+}
+
+.note-status {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+}
+
+.note-status.pinned {
+  color: #3b82f6;
+}
+
+.note-detail .detail-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #fff;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  background-color: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.detail-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.detail-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-section {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  background-color: #fff;
+}
+
+.detail-h4 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.bullet-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #475569;
+  line-height: 1.8;
+  font-size: 13px;
+}
+
+.note-content p {
+  margin: 0 0 10px 0;
+  color: #475569;
+  line-height: 1.8;
+  font-size: 13px;
+}
+
+.resource-links {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.resource-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  text-decoration: none;
+  color: #475569;
+  transition: all .2s;
+  background-color: #f8fafc;
+}
+
+.resource-link:hover {
+  border-color: #3b82f6;
+  color: #3b82f6;
+  transform: translateY(-1px);
+}
+
+.resource-name {
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.resource-desc {
+  margin-left: auto;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* =======================
+   学习讨论
+======================= */
+.learning-discussions-section {
+  padding: 30px;
+}
+
+.discussions-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+}
+
+.posts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.post-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  background-color: #fff;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.post-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0,0,0,.06);
+}
+
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.post-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.post-course {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.post-status {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  background-color: #f8fafc;
+}
+
+.post-status.solved {
+  background-color: #dcfce7;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.post-title {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+.post-desc {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 14px;
+}
+
+.post-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.post-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* 右侧侧栏 */
+.discussion-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.side-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background-color: #fff;
+  padding: 16px;
+}
+
+.side-card-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.hot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hot-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-decoration: none;
+  padding: 12px 12px;
+  border-radius: 12px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  transition: all .2s;
+}
+
+.hot-item:hover {
+  border-color: #3b82f6;
+  color: #3b82f6;
+  transform: translateY(-1px);
+}
+
+.hot-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+.hot-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.hot-num {
+  min-width: 34px;
+  height: 28px;
+  border-radius: 10px;
+  background-color: #eff6ff;
+  border: 1px solid #dbeafe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1e40af;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.mini-stat {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  background-color: #f8fafc;
+  text-align: center;
+}
+
+.mini-value {
+  font-size: 18px;
+  font-weight: 900;
+  color: #1e293b;
+  line-height: 1.2;
+}
+
+.mini-label {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.tips {
+  margin: 0;
+  padding-left: 18px;
+  color: #475569;
+  line-height: 1.8;
+  font-size: 13px;
+}
+
+/* 空状态（复用你的 empty-state，补一个小尺寸） */
+.empty-state.mini {
+  padding: 30px 16px;
+}
+
+/* 响应式：笔记两栏/讨论侧栏折叠 */
+@media (max-width: 1200px) {
+  .notes-layout {
+    grid-template-columns: 1fr;
+  }
+  .discussions-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>

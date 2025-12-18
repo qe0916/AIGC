@@ -125,8 +125,7 @@ const navItems = ref([
   { id: 'courses', label: '课程中心', icon: 'fas fa-book-open', href: '/course-center', badge: 12 },
   { id: 'practice', label: '仿真实训', icon: 'fas fa-laptop-code', href: '/practice-center', badge: null },
   { id: 'learning', label: '我的学习', icon: 'fas fa-graduation-cap', href: '/learning-center', badge: 3 },
-  { id: 'teaching', label: '教学管理', icon: 'fas fa-chalkboard-teacher', href: '#', badge: 5 },
-  { id: 'resources', label: '资源库', icon: 'fas fa-folder-open', href: '#', badge: null }
+  
 ])
 
 // 计算属性
@@ -136,22 +135,28 @@ const isMobile = computed(() => windowWidth.value <= 768)
 const setActiveNavByRoute = () => {
   const path = route.path
   
+  // 使用更精确的匹配逻辑
+  console.log('路由变化:', path) // 调试用
+  
   // 根据路径匹配对应的导航项
   if (path === '/' || path === '/home') {
     activeNav.value = 'home'
-  } else if (path.startsWith('/course')) {
+  } else if (path.startsWith('/course') || path.includes('course')) {
     activeNav.value = 'courses'
-  } else if (path.startsWith('/practice')) {
-    activeNav.value = 'practice' // 添加仿真实训的路由识别
+  } else if (path.startsWith('/practice') || path.includes('practice')) {
+    activeNav.value = 'practice'
+  } else if (path.startsWith('/learning') || path.includes('learning')) {
+    activeNav.value = 'learning'
   } else {
     // 如果没有匹配到，尝试从navItems中查找
     const matchedItem = navItems.value.find(item => 
-      item.href !== '#' && path.startsWith(item.href)
+      item.href !== '#' && path.startsWith(item.href.replace('/#', ''))
     )
     if (matchedItem) {
       activeNav.value = matchedItem.id
     }
   }
+  console.log('设置 activeNav:', activeNav.value) // 调试用
 }
 
 // 监听路由变化

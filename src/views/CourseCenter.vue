@@ -540,6 +540,402 @@
                   </div>
                 </div>
               </section>
+
+              <!-- 作业考试区域 -->
+<section v-if="activeNav === 'assignments'" class="course-assignments-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">作业考试</h2>
+      <p class="section-description">查看教师发布的作业任务与考试任务，记录完成情况与成绩（静态示例）</p>
+    </div>
+    <div class="section-actions">
+      <div class="filter-tabs">
+        <button
+          v-for="tab in assignmentTabs"
+          :key="tab.id"
+          :class="['tab-btn', { active: activeAssignmentTab === tab.id }]"
+          @click="setAssignmentTab(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+
+      <select v-model="assignmentTypeFilter" class="filter-select">
+        <option value="">全部类型</option>
+        <option value="homework">作业</option>
+        <option value="exam">考试</option>
+      </select>
+
+      <select v-model="assignmentStatusFilter" class="filter-select">
+        <option value="">全部状态</option>
+        <option value="not_started">未开始</option>
+        <option value="ongoing">进行中</option>
+        <option value="submitted">已提交</option>
+        <option value="graded">已评分</option>
+        <option value="expired">已截止</option>
+      </select>
+
+      <button class="btn btn-outline" @click="refreshAssignments">
+        <i class="fas fa-sync-alt"></i>
+        刷新
+      </button>
+    </div>
+  </div>
+
+  <!-- 概览卡片 -->
+  <div class="assignment-overview">
+    <div class="overview-card">
+      <div class="overview-icon icon-blue"><i class="fas fa-clipboard-list"></i></div>
+      <div class="overview-info">
+        <div class="overview-value">{{ assignmentOverview.total }}</div>
+        <div class="overview-label">全部任务</div>
+      </div>
+    </div>
+    <div class="overview-card">
+      <div class="overview-icon icon-orange"><i class="fas fa-hourglass-half"></i></div>
+      <div class="overview-info">
+        <div class="overview-value">{{ assignmentOverview.ongoing }}</div>
+        <div class="overview-label">进行中</div>
+      </div>
+    </div>
+    <div class="overview-card">
+      <div class="overview-icon icon-green"><i class="fas fa-check-circle"></i></div>
+      <div class="overview-info">
+        <div class="overview-value">{{ assignmentOverview.graded }}</div>
+        <div class="overview-label">已评分</div>
+      </div>
+    </div>
+    <div class="overview-card">
+      <div class="overview-icon icon-red"><i class="fas fa-exclamation-circle"></i></div>
+      <div class="overview-info">
+        <div class="overview-value">{{ assignmentOverview.expiringSoon }}</div>
+        <div class="overview-label">临近截止</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 列表 -->
+  <div class="assignment-list">
+    <div v-for="a in filteredAssignments" :key="a.id" class="assignment-card">
+      <div class="assignment-left">
+        <div class="assignment-type" :class="a.type">
+          <i :class="a.type === 'homework' ? 'fas fa-tasks' : 'fas fa-pen-nib'"></i>
+          {{ a.type === 'homework' ? '作业' : '考试' }}
+        </div>
+
+        <div class="assignment-main">
+          <h3 class="assignment-title">{{ a.title }}</h3>
+          <p class="assignment-desc">{{ a.desc }}</p>
+
+          <div class="assignment-meta">
+            <span class="meta-item"><i class="far fa-calendar"></i> 发布：{{ a.publishAt }}</span>
+            <span class="meta-item"><i class="fas fa-stopwatch"></i> 截止：{{ a.deadline }}</span>
+            <span class="meta-item"><i class="fas fa-layer-group"></i> 权重：{{ a.weight }}%</span>
+            <span class="meta-item"><i class="far fa-file-alt"></i> 提交：{{ a.submitType }}</span>
+          </div>
+
+          <div class="assignment-tags">
+            <span v-for="t in a.tags" :key="t" class="tag-chip small">
+              <i class="fas fa-tag"></i>{{ t }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="assignment-right">
+        <div class="assignment-status" :class="a.status">
+          {{ getAssignmentStatusText(a.status) }}
+        </div>
+
+        <div class="score-box" v-if="a.status === 'graded'">
+          <div class="score-value">{{ a.score }}</div>
+          <div class="score-label">得分 / {{ a.fullScore }}</div>
+        </div>
+
+        <div class="score-box pending" v-else>
+          <div class="score-value">--</div>
+          <div class="score-label">暂无成绩</div>
+        </div>
+
+        <div class="assignment-actions">
+          <button class="btn btn-outline" @click="viewAssignment(a)">
+            <i class="fas fa-eye"></i> 查看
+          </button>
+          <button class="btn btn-primary" @click="doAssignmentAction(a)">
+            <i class="fas fa-paper-plane"></i>
+            {{ getAssignmentActionText(a.status) }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="filteredAssignments.length === 0" class="empty-state">
+      <div class="empty-icon"><i class="fas fa-tasks"></i></div>
+      <h3 class="empty-title">暂无匹配任务</h3>
+      <p class="empty-description">请调整类型/状态筛选后再试。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 课程评论区域 -->
+<section v-if="activeNav === 'comments'" class="course-comments-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">课程评论</h2>
+      <p class="section-description">发表评论或提问，与老师同学交流（静态示例）</p>
+    </div>
+    <div class="section-actions">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input v-model="commentSearch" type="text" placeholder="搜索评论内容/用户名/标签..." />
+      </div>
+
+      <select v-model="commentFilter" class="filter-select">
+        <option value="all">全部</option>
+        <option value="review">评价</option>
+        <option value="question">提问</option>
+        <option value="answered">已回复</option>
+      </select>
+
+      <button class="btn btn-primary" @click="openCommentComposer">
+        <i class="fas fa-plus"></i>
+        发表
+      </button>
+    </div>
+  </div>
+
+  <!-- 评分概览 -->
+  <div class="comment-overview">
+    <div class="rating-card">
+      <div class="rating-left">
+        <div class="rating-score">{{ ratingOverview.avg }}</div>
+        <div class="rating-stars">
+          <i v-for="i in 5" :key="i" :class="i <= Math.round(ratingOverview.avg) ? 'fas fa-star' : 'far fa-star'"></i>
+        </div>
+        <div class="rating-meta">
+          共 {{ ratingOverview.total }} 条 · 好评率 {{ ratingOverview.goodRate }}%
+        </div>
+      </div>
+      <div class="rating-right">
+        <div class="bar-row" v-for="row in ratingOverview.distribution" :key="row.star">
+          <span class="bar-label">{{ row.star }}星</span>
+          <div class="bar">
+            <div class="bar-fill" :style="{ width: row.percent + '%' }"></div>
+          </div>
+          <span class="bar-percent">{{ row.percent }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="qa-tip-card">
+      <div class="qa-tip-title"><i class="fas fa-lightbulb"></i> 提问建议</div>
+      <ul class="tips">
+        <li>描述包含：章节/现象/复现步骤</li>
+        <li>可附：截图/日志/关键参数</li>
+        <li>解决后可标记“已解决”</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 评论列表 -->
+  <div class="comment-list">
+    <div v-for="c in filteredComments" :key="c.id" class="comment-card">
+      <div class="comment-avatar">
+        <img :src="c.avatar" :alt="c.user" />
+      </div>
+
+      <div class="comment-body">
+        <div class="comment-header">
+          <div class="comment-user">
+            <span class="user-name">{{ c.user }}</span>
+            <span class="user-badge" v-if="c.role">{{ c.role }}</span>
+            <span class="dot">·</span>
+            <span class="comment-time">{{ c.time }}</span>
+          </div>
+
+          <div class="comment-type" :class="c.type">
+            <i :class="c.type === 'review' ? 'fas fa-star' : 'fas fa-question-circle'"></i>
+            {{ c.type === 'review' ? '评价' : '提问' }}
+          </div>
+        </div>
+
+        <div class="comment-rating" v-if="c.type === 'review'">
+          <i v-for="i in 5" :key="i" :class="i <= c.star ? 'fas fa-star' : 'far fa-star'"></i>
+          <span class="rating-text">{{ c.star }}.0</span>
+        </div>
+
+        <p class="comment-content">{{ c.content }}</p>
+
+        <div class="comment-tags">
+          <span v-for="t in c.tags" :key="t" class="tag-chip small">
+            <i class="fas fa-hashtag"></i>{{ t }}
+          </span>
+        </div>
+
+        <!-- 回复区（静态） -->
+        <div v-if="c.reply" class="comment-reply">
+          <div class="reply-title"><i class="fas fa-reply"></i> 回复</div>
+          <div class="reply-box">
+            <div class="reply-meta">
+              <span class="reply-user">{{ c.reply.user }}</span>
+              <span class="dot">·</span>
+              <span class="reply-time">{{ c.reply.time }}</span>
+            </div>
+            <div class="reply-content">{{ c.reply.content }}</div>
+          </div>
+        </div>
+
+        <div class="comment-actions">
+          <button class="btn btn-outline" @click="likeComment(c)">
+            <i class="far fa-thumbs-up"></i> 赞同 ({{ c.likes }})
+          </button>
+          <button class="btn btn-outline" @click="replyComment(c)">
+            <i class="far fa-comment-dots"></i> 回复
+          </button>
+          <button class="btn btn-primary" v-if="c.type === 'question'" @click="markSolved(c)">
+            <i class="fas fa-check"></i> 标记解决
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="filteredComments.length === 0" class="empty-state">
+      <div class="empty-icon"><i class="fas fa-comments"></i></div>
+      <h3 class="empty-title">暂无匹配评论</h3>
+      <p class="empty-description">请调整筛选条件或关键词。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 数据统计区域 -->
+<section v-if="activeNav === 'statistics'" class="course-statistics-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">数据统计</h2>
+      <p class="section-description">学习行为与成绩概览，帮助了解学习情况（静态示例）</p>
+    </div>
+    <div class="section-actions">
+      <select v-model="statsRange" class="filter-select">
+        <option value="7">近 7 天</option>
+        <option value="30">近 30 天</option>
+        <option value="90">近 90 天</option>
+      </select>
+      <button class="btn btn-outline" @click="exportStats">
+        <i class="fas fa-file-export"></i>
+        导出
+      </button>
+    </div>
+  </div>
+
+  <!-- 顶部指标 -->
+  <div class="stats-kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon icon-blue"><i class="fas fa-user-graduate"></i></div>
+      <div class="kpi-main">
+        <div class="kpi-value">{{ statsKpi.learners }}</div>
+        <div class="kpi-label">学习人数</div>
+      </div>
+      <div class="kpi-trend up"><i class="fas fa-arrow-up"></i> {{ statsKpi.learnersTrend }}%</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon icon-green"><i class="fas fa-chart-line"></i></div>
+      <div class="kpi-main">
+        <div class="kpi-value">{{ statsKpi.avgProgress }}%</div>
+        <div class="kpi-label">平均进度</div>
+      </div>
+      <div class="kpi-trend up"><i class="fas fa-arrow-up"></i> {{ statsKpi.progressTrend }}%</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon icon-orange"><i class="fas fa-award"></i></div>
+      <div class="kpi-main">
+        <div class="kpi-value">{{ statsKpi.avgScore }}</div>
+        <div class="kpi-label">平均成绩</div>
+      </div>
+      <div class="kpi-trend down"><i class="fas fa-arrow-down"></i> {{ statsKpi.scoreTrend }}%</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon icon-purple"><i class="fas fa-stopwatch"></i></div>
+      <div class="kpi-main">
+        <div class="kpi-value">{{ statsKpi.studyHours }}</div>
+        <div class="kpi-label">学习时长（小时）</div>
+      </div>
+      <div class="kpi-trend up"><i class="fas fa-arrow-up"></i> {{ statsKpi.hoursTrend }}%</div>
+    </div>
+  </div>
+
+  <!-- 中间：学习节奏 + 能力画像（静态条形/进度） -->
+  <div class="stats-mid-grid">
+    <div class="stats-card">
+      <div class="stats-card-title"><i class="fas fa-calendar-week"></i> 学习节奏</div>
+      <div class="week-bars">
+        <div v-for="d in weeklyStudy" :key="d.day" class="week-bar-item">
+          <div class="wb-top">
+            <span class="wb-day">{{ d.day }}</span>
+            <span class="wb-val">{{ d.minutes }} min</span>
+          </div>
+          <div class="wb-bar">
+            <div class="wb-fill" :style="{ width: d.percent + '%' }"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-card">
+      <div class="stats-card-title"><i class="fas fa-bullseye"></i> 能力画像</div>
+      <div class="skill-list">
+        <div v-for="s in skillRadar" :key="s.name" class="skill-item">
+          <div class="skill-head">
+            <span class="skill-name">{{ s.name }}</span>
+            <span class="skill-score">{{ s.score }}/100</span>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-fill" :style="{ width: s.score + '%' }"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部：成绩分布 + 热门资源（静态） -->
+  <div class="stats-bottom-grid">
+    <div class="stats-card">
+      <div class="stats-card-title"><i class="fas fa-chart-pie"></i> 成绩分布</div>
+      <div class="dist-list">
+        <div v-for="g in scoreDistribution" :key="g.range" class="dist-item">
+          <div class="dist-left">
+            <span class="dist-range">{{ g.range }}</span>
+            <span class="dist-count">{{ g.count }} 人</span>
+          </div>
+          <div class="dist-bar">
+            <div class="dist-fill" :style="{ width: g.percent + '%' }"></div>
+          </div>
+          <div class="dist-percent">{{ g.percent }}%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-card">
+      <div class="stats-card-title"><i class="fas fa-fire"></i> 热门资源</div>
+      <div class="hot-resource-list">
+        <div v-for="r in hotResources" :key="r.id" class="hot-resource-item">
+          <div class="hot-resource-icon"><i :class="r.icon"></i></div>
+          <div class="hot-resource-info">
+            <div class="hot-resource-title">{{ r.title }}</div>
+            <div class="hot-resource-meta">{{ r.type }} · {{ r.views }} 次查看</div>
+          </div>
+          <button class="btn btn-outline" @click="openHotResource(r)">
+            <i class="fas fa-eye"></i> 查看
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
             </main>
           </div>
         </div>
@@ -1005,6 +1401,352 @@ const relatedCourses = ref([
     rating: 4.6
   }
 ])
+
+// =========================
+// 作业考试（静态）
+// =========================
+const activeAssignmentTab = ref('all') // all / todo / done
+const assignmentTypeFilter = ref('')
+const assignmentStatusFilter = ref('')
+
+const assignmentTabs = ref([
+  { id: 'all', label: '全部' },
+  { id: 'todo', label: '待完成' },
+  { id: 'done', label: '已完成' }
+])
+
+const assignments = ref([
+  {
+    id: 1,
+    type: 'homework',
+    status: 'ongoing',
+    title: '作业 1：机器人基本操作与安全规范',
+    desc: '完成示教器基础操作，提交操作过程截图与关键步骤说明。',
+    publishAt: '2024-03-10',
+    deadline: '2024-03-24 23:59',
+    weight: 15,
+    submitType: '文档 + 截图',
+    tags: ['安全', '示教器', '入门'],
+    score: null,
+    fullScore: 100
+  },
+  {
+    id: 2,
+    type: 'exam',
+    status: 'graded',
+    title: '阶段测验：轨迹规划基础',
+    desc: '覆盖目标点、速度参数、过渡区设置与碰撞检查基础知识。',
+    publishAt: '2024-03-12',
+    deadline: '2024-03-18 21:00',
+    weight: 20,
+    submitType: '在线答题',
+    tags: ['轨迹规划', '测验'],
+    score: 86,
+    fullScore: 100
+  },
+  {
+    id: 3,
+    type: 'homework',
+    status: 'submitted',
+    title: '作业 2：轨迹平滑与节拍优化',
+    desc: '完成一条 Pick&Place 轨迹并进行平滑优化，提交仿真文件与说明。',
+    publishAt: '2024-03-15',
+    deadline: '2024-03-28 23:59',
+    weight: 25,
+    submitType: '文件 + 说明',
+    tags: ['平滑', '节拍', '优化'],
+    score: null,
+    fullScore: 100
+  },
+  {
+    id: 4,
+    type: 'exam',
+    status: 'not_started',
+    title: '期中考试：工作站搭建与系统集成（模拟）',
+    desc: '静态示例：考察工作站布局、工具/工件坐标、I/O 逻辑理解。',
+    publishAt: '2024-03-20',
+    deadline: '2024-04-02 20:00',
+    weight: 40,
+    submitType: '在线答题',
+    tags: ['工作站', '系统集成'],
+    score: null,
+    fullScore: 100
+  }
+])
+
+const assignmentOverview = computed(() => {
+  const total = assignments.value.length
+  const ongoing = assignments.value.filter(a => a.status === 'ongoing').length
+  const graded = assignments.value.filter(a => a.status === 'graded').length
+  // 简单静态：用 not_started + ongoing 里的一部分当“临近截止”
+  const expiringSoon = assignments.value.filter(a => ['ongoing', 'not_started'].includes(a.status)).length >= 2 ? 2 : 1
+  return { total, ongoing, graded, expiringSoon }
+})
+
+const filteredAssignments = computed(() => {
+  let list = [...assignments.value]
+
+  // tab
+  if (activeAssignmentTab.value === 'todo') {
+    list = list.filter(a => !['graded'].includes(a.status))
+  } else if (activeAssignmentTab.value === 'done') {
+    list = list.filter(a => ['submitted', 'graded'].includes(a.status))
+  }
+
+  // type
+  if (assignmentTypeFilter.value) {
+    list = list.filter(a => a.type === assignmentTypeFilter.value)
+  }
+
+  // status
+  if (assignmentStatusFilter.value) {
+    list = list.filter(a => a.status === assignmentStatusFilter.value)
+  }
+
+  // 排序：进行中/未开始在前
+  const order = { ongoing: 1, not_started: 2, submitted: 3, graded: 4, expired: 5 }
+  list.sort((a, b) => (order[a.status] || 99) - (order[b.status] || 99))
+
+  return list
+})
+
+const setAssignmentTab = (tabId) => {
+  activeAssignmentTab.value = tabId
+}
+
+const getAssignmentStatusText = (status) => {
+  const map = {
+    not_started: '未开始',
+    ongoing: '进行中',
+    submitted: '已提交',
+    graded: '已评分',
+    expired: '已截止'
+  }
+  return map[status] || '未知'
+}
+
+const getAssignmentActionText = (status) => {
+  if (status === 'not_started') return '开始'
+  if (status === 'ongoing') return '提交'
+  if (status === 'submitted') return '查看提交'
+  if (status === 'graded') return '查看详情'
+  return '查看'
+}
+
+const refreshAssignments = () => {
+  alert('刷新作业/考试列表（静态示例）')
+}
+
+const viewAssignment = (a) => {
+  alert(`查看任务（静态示例）：${a.title}`)
+}
+
+const doAssignmentAction = (a) => {
+  alert(`操作（静态示例）：${getAssignmentActionText(a.status)} - ${a.title}`)
+}
+
+// =========================
+// 课程评论（静态）
+// =========================
+const commentSearch = ref('')
+const commentFilter = ref('all') // all / review / question / answered
+
+const ratingOverview = ref({
+  avg: 4.8,
+  total: 15,
+  goodRate: 92,
+  distribution: [
+    { star: 5, percent: 78 },
+    { star: 4, percent: 16 },
+    { star: 3, percent: 4 },
+    { star: 2, percent: 1 },
+    { star: 1, percent: 1 }
+  ]
+})
+
+const comments = ref([
+  {
+    id: 1,
+    type: 'review',
+    user: '张同学',
+    role: '学生',
+    avatar: 'https://randomuser.me/api/portraits/men/22.jpg',
+    time: '2024-03-22 19:10',
+    star: 5,
+    content: '课程节奏很清晰，实训案例贴近工程实际，RobotStudio 的讲解很细。',
+    tags: ['案例', '实训', '清晰'],
+    likes: 12,
+    reply: {
+      user: '张教授',
+      time: '2024-03-22 20:05',
+      content: '谢谢反馈！后续会继续补充更多行业案例与常见错误排查。'
+    }
+  },
+  {
+    id: 2,
+    type: 'question',
+    user: '李同学',
+    role: '学生',
+    avatar: 'https://randomuser.me/api/portraits/women/18.jpg',
+    time: '2024-03-21 10:02',
+    star: null,
+    content: '轨迹拐点处抖动明显，zone/圆弧参数该怎么设置比较合理？',
+    tags: ['轨迹', '平滑', 'zone'],
+    likes: 6,
+    reply: {
+      user: '李副教授',
+      time: '2024-03-21 11:20',
+      content: '先确保关键点姿态一致，再逐步增大 zone 值观察轨迹过渡效果，避免过大导致越界。'
+    }
+  },
+  {
+    id: 3,
+    type: 'review',
+    user: '王同学',
+    role: '学生',
+    avatar: 'https://randomuser.me/api/portraits/men/45.jpg',
+    time: '2024-03-18 16:30',
+    star: 4,
+    content: '内容很实用，建议增加更多“碰撞检查”案例与常见坑的汇总。',
+    tags: ['建议', '碰撞检查'],
+    likes: 8,
+    reply: null
+  }
+])
+
+const filteredComments = computed(() => {
+  let list = [...comments.value]
+
+  // filter
+  if (commentFilter.value === 'review') list = list.filter(c => c.type === 'review')
+  if (commentFilter.value === 'question') list = list.filter(c => c.type === 'question')
+  if (commentFilter.value === 'answered') list = list.filter(c => !!c.reply)
+
+  // search
+  if (commentSearch.value) {
+    const q = commentSearch.value.toLowerCase()
+    list = list.filter(c =>
+      c.content.toLowerCase().includes(q) ||
+      c.user.toLowerCase().includes(q) ||
+      c.tags.some(t => t.toLowerCase().includes(q))
+    )
+  }
+
+  // 简单排序：有回复优先 + 点赞高优先
+  list.sort((a, b) => {
+    if (!!a.reply !== !!b.reply) return a.reply ? -1 : 1
+    return (b.likes || 0) - (a.likes || 0)
+  })
+
+  return list
+})
+
+const openCommentComposer = () => {
+  alert('发表评论/提问（静态示例）')
+}
+
+const likeComment = (c) => {
+  c.likes++
+}
+
+const replyComment = (c) => {
+  alert(`回复（静态示例）：${c.user}`)
+}
+
+const markSolved = (c) => {
+  alert('标记解决（静态示例）')
+}
+
+// =========================
+// 数据统计（静态）
+// =========================
+const statsRange = ref('30')
+
+const statsKpi = computed(() => {
+  // 不同区间给一点不同数据（纯展示）
+  if (statsRange.value === '7') {
+    return { learners: 86, learnersTrend: 6, avgProgress: 42, progressTrend: 4, avgScore: 84, scoreTrend: 1, studyHours: 268, hoursTrend: 8 }
+  }
+  if (statsRange.value === '90') {
+    return { learners: 356, learnersTrend: 12, avgProgress: 67, progressTrend: 9, avgScore: 86, scoreTrend: 2, studyHours: 1830, hoursTrend: 15 }
+  }
+  return { learners: 256, learnersTrend: 9, avgProgress: 65, progressTrend: 6, avgScore: 85, scoreTrend: 3, studyHours: 980, hoursTrend: 11 }
+})
+
+const weeklyStudy = computed(() => {
+  const base = statsRange.value === '7' ? [40, 55, 35, 60, 45, 70, 50] : [30, 46, 38, 52, 44, 58, 41]
+  const max = Math.max(...base)
+  const days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+  return base.map((m, i) => ({
+    day: days[i],
+    minutes: m,
+    percent: Math.round((m / max) * 100)
+  }))
+})
+
+const skillRadar = computed(() => {
+  // 静态画像
+  if (statsRange.value === '7') {
+    return [
+      { name: '基础操作', score: 72 },
+      { name: '轨迹规划', score: 66 },
+      { name: '工作站搭建', score: 58 },
+      { name: '碰撞检查', score: 61 },
+      { name: '编程调试', score: 63 }
+    ]
+  }
+  if (statsRange.value === '90') {
+    return [
+      { name: '基础操作', score: 86 },
+      { name: '轨迹规划', score: 82 },
+      { name: '工作站搭建', score: 78 },
+      { name: '碰撞检查', score: 80 },
+      { name: '编程调试', score: 79 }
+    ]
+  }
+  return [
+    { name: '基础操作', score: 80 },
+    { name: '轨迹规划', score: 76 },
+    { name: '工作站搭建', score: 70 },
+    { name: '碰撞检查', score: 73 },
+    { name: '编程调试', score: 72 }
+  ]
+})
+
+const scoreDistribution = computed(() => {
+  // 静态分布
+  const dist = statsRange.value === '7'
+    ? [
+        { range: '90-100', count: 18, percent: 21 },
+        { range: '80-89', count: 34, percent: 40 },
+        { range: '70-79', count: 22, percent: 26 },
+        { range: '60-69', count: 9, percent: 11 },
+        { range: '<60', count: 3, percent: 2 }
+      ]
+    : [
+        { range: '90-100', count: 72, percent: 28 },
+        { range: '80-89', count: 118, percent: 46 },
+        { range: '70-79', count: 48, percent: 19 },
+        { range: '60-69', count: 14, percent: 6 },
+        { range: '<60', count: 4, percent: 1 }
+      ]
+  return dist
+})
+
+const hotResources = ref([
+  { id: 1, title: 'RobotStudio操作手册', type: 'PDF', views: 824, icon: 'fas fa-file-pdf' },
+  { id: 2, title: '编程实例视频教程', type: 'MP4', views: 690, icon: 'fas fa-file-video' },
+  { id: 3, title: '实验指导书', type: 'DOC', views: 502, icon: 'fas fa-file-word' }
+])
+
+const exportStats = () => {
+  alert('导出统计数据（静态示例）')
+}
+
+const openHotResource = (r) => {
+  alert(`打开热门资源（静态示例）：${r.title}`)
+}
+
 
 // 计算属性
 const filteredCourses = computed(() => {
@@ -2967,4 +3709,811 @@ const handleNavClick = (item) => {
     width: 100%;
   }
 }
+
+/* =======================
+   公共：tabs / search（复用你已有btn体系）
+======================= */
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 6px;
+  border-radius: 10px;
+}
+
+.tab-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.tab-btn:hover {
+  background-color: #f1f5f9;
+  color: #3b82f6;
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, .25);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-width: 260px;
+}
+
+.search-box i {
+  color: #94a3b8;
+}
+
+.search-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  color: #334155;
+}
+
+/* =======================
+   作业考试
+======================= */
+.course-assignments-section {
+  padding: 30px;
+}
+
+.assignment-overview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 16px 0 22px;
+}
+
+.overview-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.overview-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.icon-blue { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+.icon-green { background: linear-gradient(135deg, #10b981, #34d399); }
+.icon-orange { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+.icon-red { background: linear-gradient(135deg, #ef4444, #fb7185); }
+.icon-purple { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+
+.overview-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.1;
+}
+
+.overview-label {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.assignment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.assignment-card {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 18px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  transition: all .2s;
+}
+
+.assignment-card:hover {
+  border-color: #3b82f6;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0,0,0,.06);
+}
+
+.assignment-left {
+  display: flex;
+  gap: 16px;
+}
+
+.assignment-type {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.assignment-type.homework { background: linear-gradient(135deg, #3b82f6, #8b5cf6); }
+.assignment-type.exam { background: linear-gradient(135deg, #10b981, #34d399); }
+
+.assignment-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.assignment-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.assignment-desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.assignment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 10px;
+}
+
+.assignment-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-chip.small {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+.assignment-right {
+  background-color: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.assignment-status {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  background-color: #f8fafc;
+  width: fit-content;
+}
+
+.assignment-status.ongoing { background-color: #eff6ff; border-color: #dbeafe; color: #1e40af; }
+.assignment-status.not_started { background-color: #f1f5f9; border-color: #e2e8f0; color: #334155; }
+.assignment-status.submitted { background-color: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+.assignment-status.graded { background-color: #dcfce7; border-color: #bbf7d0; color: #166534; }
+.assignment-status.expired { background-color: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+.score-box {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  background-color: #f8fafc;
+}
+
+.score-box.pending {
+  background-color: #f1f5f9;
+}
+
+.score-value {
+  font-size: 22px;
+  font-weight: 900;
+  color: #1e293b;
+  line-height: 1.1;
+}
+
+.score-label {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.assignment-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.assignment-actions .btn {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+/* =======================
+   课程评论
+======================= */
+.course-comments-section {
+  padding: 30px;
+}
+
+.comment-overview {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+  margin: 16px 0 22px;
+}
+
+.rating-card {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 16px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.rating-score {
+  font-size: 36px;
+  font-weight: 900;
+  color: #1e293b;
+  line-height: 1;
+}
+
+.rating-stars {
+  margin-top: 10px;
+  color: #f59e0b;
+  display: flex;
+  gap: 6px;
+}
+
+.rating-meta {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 46px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.bar {
+  height: 10px;
+  background-color: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  border-radius: 999px;
+}
+
+.bar-label, .bar-percent {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.qa-tip-card {
+  background-color: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.qa-tip-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.comment-card {
+  display: flex;
+  gap: 14px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  transition: all .2s;
+}
+
+.comment-card:hover {
+  border-color: #3b82f6;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0,0,0,.06);
+}
+
+.comment-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.comment-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.comment-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.user-name {
+  font-weight: 900;
+  color: #1e293b;
+}
+
+.user-badge {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #1e40af;
+  font-weight: 800;
+}
+
+.comment-time {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.comment-type {
+  font-size: 12px;
+  font-weight: 900;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background-color: #fff;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comment-type.review { background-color: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+.comment-type.question { background-color: #eff6ff; border-color: #dbeafe; color: #1e40af; }
+
+.comment-rating {
+  color: #f59e0b;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.rating-text {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 800;
+}
+
+.comment-content {
+  margin: 0 0 10px;
+  color: #475569;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.comment-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.comment-reply {
+  margin-top: 10px;
+  border-left: 4px solid #3b82f6;
+  padding-left: 12px;
+}
+
+.reply-title {
+  font-size: 12px;
+  color: #3b82f6;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.reply-box {
+  background-color: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.reply-meta {
+  font-size: 12px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.reply-user {
+  font-weight: 900;
+  color: #1e293b;
+}
+
+.reply-content {
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.7;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* =======================
+   数据统计
+======================= */
+.course-statistics-section {
+  padding: 30px;
+}
+
+.stats-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 16px 0 22px;
+}
+
+.kpi-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.kpi-main {
+  flex: 1;
+}
+
+.kpi-value {
+  font-size: 22px;
+  font-weight: 900;
+  color: #1e293b;
+  line-height: 1.1;
+}
+
+.kpi-label {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.kpi-trend {
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background-color: #fff;
+}
+
+.kpi-trend.up { color: #166534; background-color: #dcfce7; border-color: #bbf7d0; }
+.kpi-trend.down { color: #991b1b; background-color: #fef2f2; border-color: #fecaca; }
+
+.stats-mid-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.stats-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.stats-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.stats-card-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.week-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.week-bar-item .wb-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.wb-bar {
+  height: 10px;
+  background-color: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.wb-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  border-radius: 999px;
+}
+
+.skill-item {
+  margin-bottom: 12px;
+}
+
+.skill-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.skill-name {
+  font-weight: 900;
+  color: #334155;
+}
+
+.skill-bar {
+  height: 10px;
+  background-color: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.skill-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  border-radius: 999px;
+}
+
+.dist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dist-item {
+  display: grid;
+  grid-template-columns: 120px 1fr 50px;
+  gap: 10px;
+  align-items: center;
+}
+
+.dist-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dist-range {
+  font-weight: 900;
+  color: #334155;
+  font-size: 12px;
+}
+
+.dist-count {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.dist-bar {
+  height: 10px;
+  background-color: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.dist-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  border-radius: 999px;
+}
+
+.dist-percent {
+  font-size: 12px;
+  color: #64748b;
+  text-align: right;
+  font-weight: 800;
+}
+
+.hot-resource-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hot-resource-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.hot-resource-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hot-resource-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.hot-resource-title {
+  font-weight: 900;
+  color: #1e293b;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.hot-resource-meta {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* =======================
+   响应式
+======================= */
+@media (max-width: 1200px) {
+  .assignment-overview,
+  .stats-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .assignment-card {
+    grid-template-columns: 1fr;
+  }
+  .comment-overview {
+    grid-template-columns: 1fr;
+  }
+  .stats-mid-grid,
+  .stats-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .search-box {
+    min-width: 100%;
+  }
+  .assignment-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .rating-card {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
