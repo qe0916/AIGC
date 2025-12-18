@@ -3,7 +3,7 @@
     <Sidebar />
     <div class="main-content">
       <div class="page-header">
-        <h2>灵感生成</h2>
+        <h2>视频制作</h2>
         <div class="header-controls">
           <el-select v-model="styleSelect" placeholder="选择风格">
             <el-option label="风格1" value="style1" />
@@ -29,21 +29,21 @@
       <div class="main-content-area">
         <div class="left-panel">
           <div class="input-section">
-            <h3>创建需求</h3>
+            <h3>视频描述</h3>
             <el-input 
-              v-model="inspirationText" 
+              v-model="videoText" 
               type="textarea" 
-              placeholder="请描述你想要的图片内容，或用英文单词生成提示词"
+              placeholder="描述您想生成的视频内容，或者是您的灵感创意关键词"
               :rows="4"
             ></el-input>
             <div class="tags-container">
-              <el-tag type="success" effect="light" @click="getInspiration">灵感参考</el-tag>
-              <el-tag type="info" effect="light" @click="startVoiceInput">语音输入</el-tag>
+              <el-tag type="success" effect="light">视频参考</el-tag>
+              <el-tag type="info" effect="light">语音输入</el-tag>
             </div>
           </div>
           
           <div class="upload-section">
-            <h3>上传参考图</h3>
+            <h3>上传参考素材</h3>
             <div class="upload-container">
               <el-upload
                 class="upload-demo"
@@ -55,40 +55,34 @@
                 :on-error="handleUploadError"
               >
                 <i class="el-icon-upload"></i>
-                <div class="el-upload__text">上传参考图 (8张内)</div>
+                <div class="el-upload__text">上传参考图片或视频</div>
                 <div class="el-upload__tip">从历史创作选择</div>
               </el-upload>
             </div>
           </div>
           
           <div class="parameters-section">
-            <h3>标签</h3>
-            <div class="tags-container">
-              <el-tag :type="selectedTags.includes('drone') ? 'primary' : 'info'" @click="toggleTag('drone')">无人机</el-tag>
-              <el-tag :type="selectedTags.includes('mechanical') ? 'primary' : 'info'" @click="toggleTag('mechanical')">机械</el-tag>
-              <el-tag :type="selectedTags.includes('ai_hand') ? 'primary' : 'info'" @click="toggleTag('ai_hand')">人工智能手绘</el-tag>
-            </div>
-            <div class="tags-container">
-              <el-button type="default" size="small" icon="el-icon-refresh" @click="refreshTags">刷新</el-button>
-            </div>
+            <h3>视频时长</h3>
+            <el-slider v-model="videoDuration" :min="1" :max="60" show-input />
             
-            <h3>历史创作参考</h3>
-            <el-slider v-model="historyReference" :min="0" :max="100" show-input />
-            
-            <h3>图片参考</h3>
-            <el-slider v-model="imageReference" :min="0" :max="100" show-input />
+            <h3>分辨率</h3>
+            <div class="aspect-ratio-buttons">
+              <el-button type="primary" size="small" :class="{ 'active': resolution === '720p' }" @click="handleResolutionChange('720p')">720p</el-button>
+              <el-button type="primary" size="small" :class="{ 'active': resolution === '1080p' }" @click="handleResolutionChange('1080p')">1080p</el-button>
+              <el-button type="primary" size="small" :class="{ 'active': resolution === '4k' }" @click="handleResolutionChange('4k')">4K</el-button>
+            </div>
           </div>
           
           <div class="generate-section">
             <div class="consumption-info">
-              <el-tag type="warning">消耗: 2</el-tag>
+              <el-tag type="warning">消耗: 5</el-tag>
             </div>
             <el-button type="success" size="large" style="width: 100%;" @click="startGenerate" :loading="isGenerating">{{ isGenerating ? '生成中...' : '立即生成' }}</el-button>
           </div>
         </div>
         
         <div class="right-panel">
-          <!-- 右侧内容区域 -->
+          <!-- 右侧内容区域，目前为空 -->
         </div>
       </div>
     </div>
@@ -102,11 +96,10 @@ import { ref } from 'vue'
 const styleSelect = ref('')
 const modelSelect = ref('')
 const activeTab = ref('all')
-const inspirationText = ref('')
+const videoText = ref('')
 const fileList = ref([])
-const selectedTags = ref([])
-const historyReference = ref(50)
-const imageReference = ref(50)
+const videoDuration = ref(10)
+const resolution = ref('1080p')
 
 // 是否正在生成
 const isGenerating = ref(false)
@@ -123,39 +116,15 @@ const handleUploadError = (error, file, fileList) => {
   // 这里可以添加文件上传失败后的逻辑
 }
 
-// 切换标签
-const toggleTag = (tag) => {
-  const index = selectedTags.value.indexOf(tag)
-  if (index === -1) {
-    selectedTags.value.push(tag)
-  } else {
-    selectedTags.value.splice(index, 1)
-  }
-  console.log('选择的标签:', selectedTags.value)
-}
-
-// 刷新标签
-const refreshTags = () => {
-  // 这里可以添加刷新标签的逻辑
-  console.log('刷新标签')
-}
-
-// 获取灵感参考
-const getInspiration = () => {
-  // 这里可以添加获取灵感参考的逻辑
-  inspirationText.value = '示例灵感：未来科技城市，无人机在空中穿梭，机械装置与自然环境融合'
-  console.log('获取灵感参考')
-}
-
-// 开始语音输入
-const startVoiceInput = () => {
-  // 这里可以添加语音输入的逻辑
-  console.log('开始语音输入')
+// 切换分辨率
+const handleResolutionChange = (res) => {
+  resolution.value = res
+  console.log('分辨率:', res)
 }
 
 // 开始生成
 const startGenerate = () => {
-  if (!inspirationText.value.trim()) {
+  if (!videoText.value.trim()) {
     // 可以添加提示信息
     return
   }
@@ -164,11 +133,10 @@ const startGenerate = () => {
   console.log('开始生成:', {
     style: styleSelect.value,
     model: modelSelect.value,
-    text: inspirationText.value,
+    text: videoText.value,
     files: fileList.value,
-    tags: selectedTags.value,
-    historyReference: historyReference.value,
-    imageReference: imageReference.value
+    duration: videoDuration.value,
+    resolution: resolution.value
   })
   
   // 模拟生成过程
@@ -243,17 +211,14 @@ const startGenerate = () => {
   margin-bottom: 10px;
   font-size: 14px;
 }
-.tags-container {
-  margin-top: 10px;
+.aspect-ratio-buttons {
   display: flex;
   gap: 10px;
-  flex-wrap: wrap;
-}
-.tags-container .el-tag {
-  cursor: pointer;
-}
-.tags-container .el-button {
   margin-top: 10px;
+}
+.aspect-ratio-buttons .active {
+  background-color: #67c23a;
+  border-color: #67c23a;
 }
 .generate-section {
   display: flex;

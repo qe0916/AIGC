@@ -125,9 +125,35 @@ const routeToMenuMap = {
   '/fashion/detail': '1-2',
   '/fashion/tryon': '1-3',
   '/fashion/marketing': '1-4',
-  '/interior/inspiration':'2-1',
   
-  // 其他页面可按需补充：如 '/interior/inspiration': '2-1'
+  // 室内设计
+  '/interior/inspiration': '2-1',
+  '/interior/render': '2-2',
+  '/interior/walkthrough': '2-3',
+  '/interior/iteration': '2-4',
+  '/interior/copy-design': '2-5',
+  
+  // 产品设计
+  '/product/function': '3-1',
+  '/product/inspiration': '3-2',
+  '/product/detail': '3-3',
+  '/product/3d-modeling': '3-4',
+  
+  // 数字媒体
+  '/digital-media/topic-planning': '4-1',
+  '/digital-media/image-generation': '4-2',
+  '/digital-media/video-production': '4-3',
+  '/digital-media/music-generation': '4-4',
+  '/digital-media/sound-effect': '4-5',
+  '/digital-media/video-editing': '4-6',
+  
+  // 影视制作
+  '/film-production/script-creation': '5-1',
+  '/film-production/storyboard-generation': '5-2',
+  '/film-production/video-production': '5-3',
+  '/film-production/music-generation': '5-4',
+  '/film-production/sound-effect': '5-5',
+  '/film-production/video-editing': '5-6'
 }
 
 // 4. 保留你原有的跳转逻辑（可按需扩展）
@@ -137,10 +163,35 @@ const handleSubjectClick = (index) => {
   if (index === '1-2') router.push('/fashion/detail')     
   if (index === '1-3') router.push('/fashion/tryon')      
   if (index === '1-4') router.push('/fashion/marketing') 
+  
+  // 室内设计（2-*）
   if (index === '2-1') router.push('/interior/inspiration') 
+  if (index === '2-2') router.push('/interior/render')     
+  if (index === '2-3') router.push('/interior/walkthrough')      
+  if (index === '2-4') router.push('/interior/iteration') 
+  if (index === '2-5') router.push('/interior/copy-design') 
   
+  // 产品设计（3-*）
+  if (index === '3-1') router.push('/product/function') 
+  if (index === '3-2') router.push('/product/inspiration')     
+  if (index === '3-3') router.push('/product/detail')      
+  if (index === '3-4') router.push('/product/3d-modeling') 
   
-  // 其他学科可按需补充：如 if (index === '2-1') router.push('/interior/inspiration')
+  // 数字媒体（4-*）
+  if (index === '4-1') router.push('/digital-media/topic-planning') 
+  if (index === '4-2') router.push('/digital-media/image-generation')     
+  if (index === '4-3') router.push('/digital-media/video-production')      
+  if (index === '4-4') router.push('/digital-media/music-generation') 
+  if (index === '4-5') router.push('/digital-media/sound-effect') 
+  if (index === '4-6') router.push('/digital-media/video-editing') 
+  
+  // 影视制作（5-*）
+  if (index === '5-1') router.push('/film-production/script-creation') 
+  if (index === '5-2') router.push('/film-production/storyboard-generation')     
+  if (index === '5-3') router.push('/film-production/video-production')      
+  if (index === '5-4') router.push('/film-production/music-generation') 
+  if (index === '5-5') router.push('/film-production/sound-effect') 
+  if (index === '5-6') router.push('/film-production/video-editing') 
 }
 
 // 5. 监听子菜单展开 - 记录展开的主菜单key
