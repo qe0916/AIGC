@@ -375,7 +375,7 @@ const courses = ref([
     id: '1',
     name: 'AI 绘画实战进阶课程',
     type: 'video',
-    coverImage: 'https://picsum.photos/800/400?random=1',
+    coverImage: '/src/assets/images/teacher/course-cover1.png',
     teacher: '李老师',
     studentCount: 120,
     rating: 4.8,
@@ -408,8 +408,8 @@ const courses = ref([
       { id: 2, title: 'Prompt 指令优化作业', chapter: '第一章：AI 绘画工具基础', deadline: '2025-12-10 23:59', status: 'ended', submitCount: 115 }
     ],
     examList: [
-      { id: 1, title: 'AI 绘画中期实操考试', type: 'mid', time: '2025-12-25 14:00-16:00', duration: '120 分钟', participantCount: 118 },
-      { id: 2, title: 'AI 绘画结课创作考试', type: 'final', time: '2026-01-10 09:00-12:00', duration: '180 分钟', participantCount: 115 }
+      { id: 1, title: 'AI 绘画中期实操考试', type: 'mid', time: '2025-11-05 14:00-16:00', duration: '120 分钟', participantCount: 118 },
+      { id: 2, title: 'AI 绘画结课创作考试', type: 'final', time: '2025-12-15 09:00-12:00', duration: '180 分钟', participantCount: 115 }
     ],
     resourceStats: [
       { id: 1, name: 'Midjourney指令手册.pdf', type: 'document', size: '2.8 MB', viewCount: 210, downloadCount: 185, lastViewTime: '2025-12-15 09:30' },
@@ -420,7 +420,7 @@ const courses = ref([
     id: '2',
     name: '数字媒体交互设计',
     type: 'video',
-    coverImage: 'https://picsum.photos/800/400?random=2',
+    coverImage: '/src/assets/images/teacher/course-cover2.png',
     teacher: '张老师',
     studentCount: 95,
     rating: 4.7,
@@ -453,8 +453,8 @@ const courses = ref([
       { id: 4, title: 'Figma 原型设计作业', chapter: '第二章：原型与动效制作', deadline: '2025-12-30 23:59', status: 'ongoing', submitCount: 72 }
     ],
     examList: [
-      { id: 3, title: '交互设计中期考试', type: 'mid', time: '2025-12-28 14:00-16:00', duration: '120 分钟', participantCount: 92 },
-      { id: 4, title: '交互设计结课项目', type: 'final', time: '2026-01-15 09:00-12:00', duration: '180 分钟', participantCount: 95 }
+      { id: 3, title: '交互设计中期考试', type: 'mid', time: '2025-11-18 14:00-16:00', duration: '120 分钟', participantCount: 92 },
+      { id: 4, title: '交互设计结课项目', type: 'final', time: '2025-12-17 09:00-12:00', duration: '180 分钟', participantCount: 95 }
     ],
     resourceStats: [
       { id: 3, name: '交互设计规范手册.pdf', type: 'document', size: '3.5 MB', viewCount: 180, downloadCount: 150, lastViewTime: '2025-12-16 10:10' },
@@ -465,7 +465,7 @@ const courses = ref([
     id: '3',
     name: 'Unity 游戏场景开发',
     type: 'simulation',
-    coverImage: 'https://picsum.photos/800/400?random=3',
+    coverImage: '/src/assets/images/teacher/course-cover3.png',
     teacher: '李老师',
     studentCount: 80,
     rating: 4.9,
@@ -498,8 +498,8 @@ const courses = ref([
       { id: 6, title: '灯光与材质优化作业', chapter: '第二章：场景高级开发', deadline: '2026-01-05 23:59', status: 'ongoing', submitCount: 68 }
     ],
     examList: [
-      { id: 5, title: 'Unity 基础实操考试', type: 'mid', time: '2025-12-30 14:00-16:00', duration: '120 分钟', participantCount: 78 },
-      { id: 6, title: 'Unity 场景开发结课项目', type: 'final', time: '2026-01-20 09:00-12:00', duration: '180 分钟', participantCount: 80 }
+      { id: 5, title: 'Unity 基础实操考试', type: 'mid', time: '2025-10-30 14:00-16:00', duration: '120 分钟', participantCount: 78 },
+      { id: 6, title: 'Unity 场景开发结课项目', type: 'final', time: '2025-12-10 09:00-12:00', duration: '180 分钟', participantCount: 80 }
     ],
     resourceStats: [
       { id: 5, name: 'Unity材质库.zip', type: 'document', size: '12.8 MB', viewCount: 150, downloadCount: 130, lastViewTime: '2025-12-17 11:20' },
@@ -510,7 +510,7 @@ const courses = ref([
     id: '4',
     name: '数字媒体后期特效',
     type: 'video',
-    coverImage: 'https://picsum.photos/800/400?random=4',
+    coverImage: '/src/assets/images/teacher/course-cover4.png',
     teacher: '王老师',
     studentCount: 105,
     rating: 4.6,
@@ -543,8 +543,8 @@ const courses = ref([
       { id: 8, title: 'AE 特效合成作业', chapter: '第二章：After Effects 特效', deadline: '2026-01-08 23:59', status: 'ongoing', submitCount: 92 }
     ],
     examList: [
-      { id: 7, title: '后期基础中期考试', type: 'mid', time: '2026-01-05 14:00-16:00', duration: '120 分钟', participantCount: 102 },
-      { id: 8, title: '后期特效结课作品', type: 'final', time: '2026-01-25 09:00-12:00', duration: '180 分钟', participantCount: 105 }
+      { id: 7, title: '后期基础中期考试', type: 'mid', time: '2025-10-05 14:00-16:00', duration: '120 分钟', participantCount: 102 },
+      { id: 8, title: '后期特效结课作品', type: 'final', time: '2025-11-25 09:00-12:00', duration: '180 分钟', participantCount: 105 }
     ],
     resourceStats: [
       { id: 7, name: '后期特效素材包.zip', type: 'document', size: '25.6 MB', viewCount: 190, downloadCount: 175, lastViewTime: '2025-12-18 10:40' },
@@ -555,7 +555,7 @@ const courses = ref([
     id: '5',
     name: '3D 建模与渲染',
     type: 'simulation',
-    coverImage: 'https://picsum.photos/800/400?random=5',
+    coverImage: '/src/assets/images/teacher/course-cover5.png',
     teacher: '李老师',
     studentCount: 75,
     rating: 4.5,
@@ -588,8 +588,8 @@ const courses = ref([
       { id: 10, title: '渲染作品作业', chapter: '第二章：渲染与动画', deadline: '2025-11-25 23:59', status: 'ended', submitCount: 70 }
     ],
     examList: [
-      { id: 9, title: '3D 建模中期考试', type: 'mid', time: '2025-11-20 14:00-16:00', duration: '120 分钟', participantCount: 75 },
-      { id: 10, title: '3D 建模结课作品', type: 'final', time: '2025-12-05 09:00-12:00', duration: '180 分钟', participantCount: 75 }
+      { id: 9, title: '3D 建模中期考试', type: 'mid', time: '2025-10-10 14:00-16:00', duration: '120 分钟', participantCount: 75 },
+      { id: 10, title: '3D 建模结课作品', type: 'final', time: '2025-11-15 09:00-12:00', duration: '180 分钟', participantCount: 75 }
     ],
     resourceStats: [
       { id: 9, name: 'Blender建模教程.pdf', type: 'document', size: '4.2 MB', viewCount: 160, downloadCount: 145, lastViewTime: '2025-11-12 09:20' },
