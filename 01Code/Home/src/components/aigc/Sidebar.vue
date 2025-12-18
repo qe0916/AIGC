@@ -125,9 +125,33 @@ const routeToMenuMap = {
   '/fashion/detail': '1-2',
   '/fashion/tryon': '1-3',
   '/fashion/marketing': '1-4',
-  '/interior/inspiration':'2-1',
-  
-  // 其他页面可按需补充：如 '/interior/inspiration': '2-1'
+  // 室内设计
+  '/interior/inspiration': '2-1',
+  '/interior/render-view': '2-2',
+  '/interior/walkthrough': '2-3',
+  '/interior/quick-iteration': '2-4',
+  '/interior/copy-design': '2-5',
+  // 产品设计
+  '/product/function': '3-1',
+  '/product/inspiration': '3-2',
+  '/product/detail': '3-3',
+  '/product/3d-modeling': '3-4',
+  // 数字媒体
+  '/digital-media/topic-planning': '4-1',
+  '/digital-media/image-generation': '4-2',
+  '/digital-media/video-production': '4-3',
+  '/digital-media/music-generation': '4-4',
+  '/digital-media/sound-effect': '4-5',
+  '/digital-media/video-editing': '4-6',
+  // 影视制作
+  '/short-video/script-creation': '5-1',
+  '/short-video/storyboard': '5-2',
+  '/short-video/video-production': '5-3',
+  '/short-video/music-generation': '5-4',
+  '/short-video/sound-effect': '5-5',
+  '/short-video/video-editing': '5-6',
+  // AIGC首页
+  '/aigc-home': ''
 }
 
 // 4. 保留你原有的跳转逻辑（可按需扩展）
@@ -137,10 +161,77 @@ const handleSubjectClick = (index) => {
   if (index === '1-2') router.push('/fashion/detail')     
   if (index === '1-3') router.push('/fashion/tryon')      
   if (index === '1-4') router.push('/fashion/marketing') 
+  
+  // 室内设计（2-*）
   if (index === '2-1') router.push('/interior/inspiration') 
+  if (index === '2-2') router.push('/interior/render-view') 
+  if (index === '2-3') router.push('/interior/walkthrough') 
+  if (index === '2-4') router.push('/interior/quick-iteration') 
+  if (index === '2-5') router.push('/interior/copy-design') 
   
+  // 产品设计（3-*）
+  if (index === '3-1') router.push('/product/function') 
+  if (index === '3-2') router.push('/product/inspiration') 
+  if (index === '3-3') router.push('/product/detail') 
+  if (index === '3-4') router.push('/product/3d-modeling') 
   
-  // 其他学科可按需补充：如 if (index === '2-1') router.push('/interior/inspiration')
+  // 数字媒体（4-*）
+  if (index === '4-1') router.push('/digital-media/topic-planning') 
+  if (index === '4-2') router.push('/digital-media/image-generation') 
+  if (index === '4-3') router.push('/digital-media/video-production') 
+  if (index === '4-4') router.push('/digital-media/music-generation') 
+  if (index === '4-5') router.push('/digital-media/sound-effect') 
+  if (index === '4-6') router.push('/digital-media/video-editing') 
+  
+  // 影视制作（5-*）
+  if (index === '5-1') router.push('/short-video/script-creation') 
+  if (index === '5-2') router.push('/short-video/storyboard') 
+  if (index === '5-3') router.push('/short-video/video-production') 
+  if (index === '5-4') router.push('/short-video/music-generation') 
+  if (index === '5-5') router.push('/short-video/sound-effect') 
+  if (index === '5-6') router.push('/short-video/video-editing') 
+  
+  // 电子商务（6-*）
+  if (index === '6-1') router.push('/digital-media/image-generation') 
+  if (index === '6-2') router.push('/digital-media/video-production') 
+  if (index === '6-3') router.push('/fashion/marketing') 
+  
+  // 视觉传达（7-*）
+  if (index === '7-1') router.push('/fashion/marketing') 
+  if (index === '7-2') router.push('/digital-media/image-generation') 
+  if (index === '7-3') router.push('/digital-media/image-generation') 
+  if (index === '7-4') router.push('/digital-media/video-production') 
+  if (index === '7-5') router.push('/digital-media/image-generation') 
+  
+  // 动漫制作（8-*）
+  if (index === '8-1') router.push('/short-video/script-creation') 
+  if (index === '8-2') router.push('/digital-media/image-generation') 
+  if (index === '8-3') router.push('/digital-media/video-production') 
+  if (index === '8-4') router.push('/digital-media/music-generation') 
+  if (index === '8-5') router.push('/digital-media/sound-effect') 
+  if (index === '8-6') router.push('/digital-media/video-editing') 
+  
+  // 游戏艺术（9-*）
+  if (index === '9-1') router.push('/short-video/script-creation') 
+  if (index === '9-2') router.push('/digital-media/image-generation') 
+  if (index === '9-3') router.push('/digital-media/image-generation') 
+  if (index === '9-4') router.push('/digital-media/image-generation') 
+  if (index === '9-5') router.push('/digital-media/image-generation') 
+  
+  // 陶瓷艺术（10-*）
+  if (index === '10-1') router.push('/fashion/inspiration') 
+  if (index === '10-2') router.push('/fashion/detail') 
+  if (index === '10-3') router.push('/product/3d-modeling') 
+  if (index === '10-4') router.push('/fashion/marketing') 
+  
+  // 珠宝设计（11-*）
+  if (index === '11-1') router.push('/fashion/inspiration') 
+  if (index === '11-2') router.push('/fashion/detail') 
+  if (index === '11-3') router.push('/product/3d-modeling') 
+  if (index === '11-4') router.push('/fashion/marketing') 
+  
+  // 其他（12-*）
+  if (index === '12-1') router.push('/fashion/inspiration') 
 }
 
 // 5. 监听子菜单展开 - 记录展开的主菜单key
