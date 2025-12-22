@@ -14,7 +14,7 @@
                     <div class="p-6">
                         <!-- 作品类型选择 -->
                         <div class="mb-6">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">选择发布类型</label>
+                            <label class="block text-base font-medium text-gray-700 mb-2">选择发布类型</label>
                             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                                 <button 
                                     v-for="type in publishTypes" 
@@ -25,7 +25,7 @@
                                         : 'border border-gray-200 rounded-lg p-3 text-center hover:border-blue-300 hover:bg-blue-50'"
                                 >
                                     <div class="text-2xl mb-1">{{ type.icon }}</div>
-                                    <div class="text-sm font-medium text-gray-700">{{ type.label }}</div>
+                                    <div class="text-base font-medium text-gray-700">{{ type.label }}</div>
                                 </button>
                             </div>
                         </div>
@@ -34,7 +34,7 @@
                         <form @submit.prevent="handleSubmit">
                             <!-- 作品标题 -->
                             <div class="mb-4">
-                                <label for="title" class="block text-sm font-medium text-gray-700 mb-1">作品标题</label>
+                                <label for="title" class="block text-base font-medium text-gray-700 mb-1">作品标题</label>
                                 <input 
                                     type="text" 
                                     id="title" 
@@ -47,7 +47,7 @@
                             
                             <!-- 作品描述 -->
                             <div class="mb-4">
-                                <label for="description" class="block text-sm font-medium text-gray-700 mb-1">作品描述</label>
+                                <label for="description" class="block text-base font-medium text-gray-700 mb-1">作品描述</label>
                                 <textarea 
                                     id="description" 
                                     v-model="form.description"
@@ -59,7 +59,7 @@
                             
                             <!-- 作品分类 -->
                             <div class="mb-4">
-                                <label for="category" class="block text-sm font-medium text-gray-700 mb-1">作品分类</label>
+                                <label for="category" class="block text-base font-medium text-gray-700 mb-1">作品分类</label>
                                 <select 
                                     id="category" 
                                     v-model="form.category"
@@ -76,12 +76,12 @@
                             
                             <!-- 标签 -->
                             <div class="mb-4">
-                                <label class="block text-sm font-medium text-gray-700 mb-1">标签</label>
+                                <label class="block text-base font-medium text-gray-700 mb-1">标签</label>
                                 <div class="flex flex-wrap gap-2 mb-2">
                                     <span 
                                         v-for="tag in form.tags" 
                                         :key="tag"
-                                        class="px-2 py-1 bg-gray-100 rounded-full text-xs flex items-center gap-1"
+                                        class="px-2 py-1 bg-gray-100 rounded-full text-sm flex items-center gap-1"
                                     >
                                         {{ tag }}
                                         <button 
@@ -113,7 +113,7 @@
                             
                             <!-- 文件上传 -->
                             <div class="mb-6">
-                                <label class="block text-sm font-medium text-gray-700 mb-2">上传作品</label>
+                                <label class="block text-base font-medium text-gray-700 mb-2">上传作品</label>
                                 <div 
                                     class="border-2 border-dashed border-gray-200 rounded-lg p-8 text-center hover:border-blue-500 transition-colors"
                                     @drop="handleDrop"
@@ -129,7 +129,7 @@
                                         class="hidden"
                                     >
                                     <div class="text-gray-400 mb-2">📁</div>
-                                    <p class="text-sm text-gray-500 mb-3">拖拽文件到此处或</p>
+                                    <p class="text-base text-gray-500 mb-3">拖拽文件到此处或</p>
                                     <button 
                                         type="button" 
                                         @click="fileInput.click()"
@@ -137,7 +137,7 @@
                                     >
                                         选择文件
                                     </button>
-                                    <p class="text-xs text-gray-400 mt-2">支持{{ getSupportTypesText() }}</p>
+                                    <p class="text-sm text-gray-400 mt-2">支持{{ getSupportTypesText() }}</p>
                                 </div>
                                 
                                 <!-- 上传的文件列表 -->
@@ -151,8 +151,8 @@
                                             {{ file.name.split('.').pop().toUpperCase() }}
                                         </div>
                                         <div class="flex-1 min-w-0">
-                                            <p class="text-sm text-gray-800 truncate">{{ file.name }}</p>
-                                            <p class="text-xs text-gray-500">{{ formatFileSize(file.size) }}</p>
+                                            <p class="text-base text-gray-800 truncate">{{ file.name }}</p>
+                                            <p class="text-sm text-gray-500">{{ formatFileSize(file.size) }}</p>
                                         </div>
                                         <button 
                                             type="button" 
@@ -167,7 +167,7 @@
                             
                             <!-- 权限设置 -->
                             <div class="mb-6">
-                                <label class="block text-sm font-medium text-gray-700 mb-2">权限设置</label>
+                                <label class="block text-base font-medium text-gray-700 mb-2">权限设置</label>
                                 <div class="flex items-center gap-4">
                                     <label class="flex items-center gap-2">
                                         <input 
@@ -176,7 +176,7 @@
                                             value="public"
                                             class="text-blue-500"
                                         >
-                                        <span class="text-sm text-gray-700">公开</span>
+                                        <span class="text-base text-gray-700">公开</span>
                                     </label>
                                     <label class="flex items-center gap-2">
                                         <input 
@@ -185,7 +185,7 @@
                                             value="private"
                                             class="text-blue-500"
                                         >
-                                        <span class="text-sm text-gray-700">私有</span>
+                                        <span class="text-base text-gray-700">私有</span>
                                     </label>
                                     <label class="flex items-center gap-2">
                                         <input 
@@ -194,7 +194,7 @@
                                             value="protected"
                                             class="text-blue-500"
                                         >
-                                        <span class="text-sm text-gray-700">仅关注者可见</span>
+                                        <span class="text-base text-gray-700">仅关注者可见</span>
                                     </label>
                                 </div>
                             </div>

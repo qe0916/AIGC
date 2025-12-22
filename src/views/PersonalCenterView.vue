@@ -1,18 +1,20 @@
 <template>
     <MainLayout>
-        <div class="personal-center container mx-auto px-4 max-w-4xl">
+        <div class="personal-center container mx-auto px-4 max-w-6xl">
             <!-- 顶部用户信息栏 -->
             <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg shadow-sm p-6 mb-6">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div class="flex items-center gap-4">
+                        <!-- 静态头像 -->
                         <div
                             class="w-16 h-16 rounded-full bg-white/20 border border-white/30 flex items-center justify-center overflow-hidden">
-                            <span class="text-white text-lg">头像</span>
+                            <img src="@/assets/images/touxiang.png" alt="用户头像" class="w-full h-full object-cover">
                         </div>
                         <div>
-                            <h3 class="text-xl font-semibold">用户名</h3>
-                            <p class="text-white/80 text-sm">ID: 4145010959597226</p>
-                            <span class="inline-block px-2 py-0.5 bg-white/20 text-white text-xs rounded mt-1">学生</span>
+                            <h3 class="text-xl font-semibold">棣棣道道</h3>
+                            <p class="text-white/80 text-base">ID: 4145010959597226</p>
+                            <span
+                                class="inline-block px-2 py-0.5 bg-white/20 text-white text-base rounded mt-1">学生</span>
                         </div>
                     </div>
                     <div class="flex gap-6 text-center">
@@ -35,13 +37,17 @@
                     </div>
                 </div>
             </div>
-
-            <!-- 标签页切换（绑定点击事件） -->
+            <!-- 标签页切换：新增“待考作业”，并将原“数据概览”对应内容改为“待考考试” -->
             <div class="border-b border-gray-200 mb-6">
-                <ul class="flex gap-8 text-sm">
-                    <li @click="activeTab = 'data'"
-                        :class="activeTab === 'data' ? 'pb-2 border-b-2 border-blue-600 text-blue-600 font-medium' : 'pb-2 text-gray-500 hover:text-blue-600'"
-                        class="cursor-pointer">数据概览</li>
+                <ul class="flex gap-8 text-base">
+                    <!-- 原“数据概览”改为“待考考试” -->
+                    <li @click="activeTab = 'exam'"
+                        :class="activeTab === 'exam' ? 'pb-2 border-b-2 border-blue-600 text-blue-600 font-medium' : 'pb-2 text-gray-500 hover:text-blue-600'"
+                        class="cursor-pointer">待考考试</li>
+                    <!-- 新增“待考作业”标签 -->
+                    <li @click="activeTab = 'assignment'"
+                        :class="activeTab === 'assignment' ? 'pb-2 border-b-2 border-blue-600 text-blue-600 font-medium' : 'pb-2 text-gray-500 hover:text-blue-600'"
+                        class="cursor-pointer">待考作业</li>
                     <li @click="activeTab = 'course'"
                         :class="activeTab === 'course' ? 'pb-2 border-b-2 border-blue-600 text-blue-600 font-medium' : 'pb-2 text-gray-500 hover:text-blue-600'"
                         class="cursor-pointer">我的课堂</li>
@@ -57,226 +63,37 @@
                 </ul>
             </div>
 
-            <!-- 内容区域：根据活跃标签切换 -->
+            <!-- 内容区域：替换为待考考试、待考作业组件 -->
             <div class="bg-white rounded-lg shadow-sm border p-6">
-                <!-- 1. 数据概览 -->
-                <div v-if="activeTab === 'data'">
-                    <h4 class="font-medium text-gray-800 mb-4">数据概览</h4>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div class="p-3 border border-gray-100 rounded flex items-center justify-between">
-                            <span class="text-gray-500 text-sm flex items-center gap-2">
-                                <span class="text-blue-500">📝</span>待考作业
-                            </span>
-                            <p class="text-gray-800 font-medium">0</p>
-                        </div>
-                        <div class="p-3 border border-gray-100 rounded flex items-center justify-between">
-                            <span class="text-gray-500 text-sm flex items-center gap-2">
-                                <span class="text-purple-500">📚</span>待考考试
-                            </span>
-                            <p class="text-gray-800 font-medium">0</p>
-                        </div>
-                        <div class="p-3 border border-gray-100 rounded flex items-center justify-between">
-                            <span class="text-gray-500 text-sm flex items-center gap-2">
-                                <span class="text-green-500">🎨</span>发布作品
-                            </span>
-                            <p class="text-gray-800 font-medium">2</p>
-                        </div>
-                        <div class="p-3 border border-gray-100 rounded flex items-center justify-between">
-                            <span class="text-gray-500 text-sm flex items-center gap-2">
-                                <span class="text-orange-500">🤖</span>发布模型
-                            </span>
-                            <p class="text-gray-800 font-medium">0</p>
-                        </div>
-                        <div class="p-3 border border-gray-100 rounded flex items-center justify-between">
-                            <span class="text-gray-500 text-sm flex items-center gap-2">
-                                <span class="text-red-500">🔧</span>发布工作流
-                            </span>
-                            <p class="text-gray-800 font-medium">0</p>
-                        </div>
-                        <div class="p-3 border border-gray-100 rounded flex items-center justify-between">
-                            <span class="text-gray-500 text-sm flex items-center gap-2">
-                                <span class="text-yellow-500">📓</span>发布笔记
-                            </span>
-                            <p class="text-gray-800 font-medium">0</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. 我的课堂 -->
-                <div v-if="activeTab === 'course'">
-                    <div class="flex justify-between items-center mb-4">
-                        <h4 class="font-medium text-gray-800">我的课堂</h4>
-                        <!-- 排序下拉 -->
-                        <select class="border border-gray-200 rounded px-2 py-1 text-sm">
-                            <option>最新排序</option>
-                            <option>最热排序</option>
-                        </select>
-                    </div>
-                    <!-- 课程占位 -->
-                    <div class="text-gray-500 text-center py-8 border border-dashed border-gray-200 rounded">
-                        暂无参与的课程
-                    </div>
-                </div>
-
-                <!-- 3. 我的发布 -->
-                <div v-if="activeTab === 'publish'">
-                    <MyPublish />
-                </div>
-
-                <!-- 4. 我的创作 -->
-                <div v-if="activeTab === 'create'">
-                    <!-- 创作子导航 + 右侧按钮 -->
-                    <div class="flex justify-between items-center mb-4">
-                        <div class="flex gap-3 text-sm">
-                            <!-- 作品分支：根据activeCreateBranch判断活跃状态 -->
-                            <span @click="switchCreateBranch('create-work')"
-                                :class="activeCreateBranch === 'create-work' ? 'px-2 py-1 bg-blue-100 text-blue-600 rounded cursor-pointer' : 'px-2 py-1 text-gray-500 hover:bg-gray-100 rounded cursor-pointer'">作品</span>
-                            <!-- 模型分支 -->
-                            <span @click="switchCreateBranch('create-model')"
-                                :class="activeCreateBranch === 'create-model' ? 'px-2 py-1 bg-blue-100 text-blue-600 rounded cursor-pointer' : 'px-2 py-1 text-gray-500 hover:bg-gray-100 rounded cursor-pointer'">模型</span>
-                            <!-- 工作流分支 -->
-                            <span @click="switchCreateBranch('create-workflow')"
-                                :class="activeCreateBranch === 'create-workflow' ? 'px-2 py-1 bg-blue-100 text-blue-600 rounded cursor-pointer' : 'px-2 py-1 text-gray-500 hover:bg-gray-100 rounded cursor-pointer'">工作流</span>
-                            <!-- 笔记分支 -->
-                            <span @click="switchCreateBranch('create-note')"
-                                :class="activeCreateBranch === 'create-note' ? 'px-2 py-1 bg-blue-100 text-blue-600 rounded cursor-pointer' : 'px-2 py-1 text-gray-500 hover:bg-gray-100 rounded cursor-pointer'">笔记</span>
-                        </div>
-                        <div class="flex gap-2">
-                            <!-- 去创作按钮（带悬浮菜单） -->
-                            <div class="relative group">
-                                <button
-                                    class="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition-colors">
-                                    去创作
-                                </button>
-                                <!-- 悬浮菜单 -->
-                                <div
-                                    class="absolute top-full right-0 mt-1 w-40 bg-white rounded shadow-md border py-1 hidden group-hover:block z-50">
-                                    <div @click="goToPage('ai-tool')"
-                                        class="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">作品
-                                    </div>
-                                    <div @click="goToPage('lora-train')"
-                                        class="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">模型
-                                    </div>
-                                    <div @click="goToPage('comfyui')"
-                                        class="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">工作流
-                                    </div>
-                                    <div @click="goToPage('note-create')"
-                                        class="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">笔记
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- 历史上传按钮（触发弹窗） -->
-                            <button @click="showHistoryModal = true"
-                                class="px-3 py-1 bg-gray-100 text-gray-700 rounded text-sm hover:bg-gray-200 transition-colors">
-                                历史上传
-                            </button>
-                        </div>
-                    </div>
-                    <!-- 创作子内容占位（根据分支显示） -->
-                    <div class="border border-dashed border-gray-200 rounded p-8 text-center text-gray-500 mb-4">
-                        <div v-if="activeCreateBranch === 'create-work'">
-                            作品详情页（占位）
-                        </div>
-                        <div v-if="activeCreateBranch === 'create-model'">
-                            模型详情页（占位）
-                        </div>
-                        <div v-if="activeCreateBranch === 'create-workflow'">
-                            工作流详情页（占位）
-                        </div>
-                        <div v-if="activeCreateBranch === 'create-note'">
-                            笔记详情页（占位）
-                        </div>
-                    </div>
-                    <!-- 创作内容占位 -->
-                    <div class="text-gray-500 text-center py-8 border border-dashed border-gray-200 rounded">
-                        暂无创作内容
-                    </div>
-                </div>
-
-                <!-- 5. 我的收藏 -->
-                <div v-if="activeTab === 'collect'">
-                    <!-- 收藏分类标签 -->
-                    <div class="flex gap-3 mb-4 text-sm">
-                        <!-- 全部收藏 -->
-                        <span @click="switchCollectBranch('all')"
-                            :class="activeCollectBranch === 'all' ? 'px-2 py-1 bg-blue-100 text-blue-600 rounded cursor-pointer' : 'px-2 py-1 text-gray-500 hover:bg-gray-100 rounded cursor-pointer'">全部收藏</span>
-                        <!-- 课程收藏 -->
-                        <span @click="switchCollectBranch('course')"
-                            :class="activeCollectBranch === 'course' ? 'px-2 py-1 bg-blue-100 text-blue-600 rounded cursor-pointer' : 'px-2 py-1 text-gray-500 hover:bg-gray-100 rounded cursor-pointer'">课程</span>
-                        <!-- 资源收藏 -->
-                        <span @click="switchCollectBranch('resource')"
-                            :class="activeCollectBranch === 'resource' ? 'px-2 py-1 bg-blue-100 text-blue-600 rounded cursor-pointer' : 'px-2 py-1 text-gray-500 hover:bg-gray-100 rounded cursor-pointer'">资源</span>
-                        <!-- 作品收藏 -->
-                        <span @click="switchCollectBranch('work')"
-                            :class="activeCollectBranch === 'work' ? 'px-2 py-1 bg-blue-100 text-blue-600 rounded cursor-pointer' : 'px-2 py-1 text-gray-500 hover:bg-gray-100 rounded cursor-pointer'">作品</span>
-                    </div>
-                    <!-- 收藏项列表（根据分支显示） -->
-                    <div class="space-y-4">
-                        <!-- 全部收藏 -->
-                        <div v-if="activeCollectBranch === 'all'">
-                            <div v-for="item in collectList" :key="item.id"
-                                class="p-3 border border-gray-100 rounded flex justify-between items-center">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 bg-gray-100 rounded flex items-center justify-center">
-                                        <span class="text-gray-500">{{ item.icon }}</span>
-                                    </div>
-                                    <div>
-                                        <p class="text-gray-800 text-sm font-medium">{{ item.name }}</p>
-                                        <p class="text-gray-500 text-xs">收藏于 {{ item.collectTime }}</p>
-                                    </div>
-                                </div>
-                                <button @click="cancelCollect(item.id)"
-                                    class="text-red-500 text-sm hover:text-red-600 transition-colors">
-                                    取消收藏
-                                </button>
-                            </div>
-                            <div v-if="collectList.length === 0"
-                                class="text-gray-500 text-center py-8 border border-dashed border-gray-200 rounded">
-                                暂无收藏内容
-                            </div>
-                        </div>
-                        <!-- 课程收藏占位 -->
-                        <div v-if="activeCollectBranch === 'course'"
-                            class="text-gray-500 text-center py-8 border border-dashed border-gray-200 rounded">
-                            课程收藏列表（占位）
-                        </div>
-                        <!-- 资源收藏占位 -->
-                        <div v-if="activeCollectBranch === 'resource'"
-                            class="text-gray-500 text-center py-8 border border-dashed border-gray-200 rounded">
-                            资源收藏列表（占位）
-                        </div>
-                        <!-- 作品收藏占位 -->
-                        <div v-if="activeCollectBranch === 'work'"
-                            class="text-gray-500 text-center py-8 border border-dashed border-gray-200 rounded">
-                            作品收藏列表（占位）
-                        </div>
-                    </div>
-                </div>
+                <!-- 待考考试（原数据概览对应的内容） -->
+                <MyExam v-if="activeTab === 'exam'" />
+                <!-- 待考作业（新增） -->
+                <MyAssignment v-if="activeTab === 'assignment'" />
+                <!-- 原有标签对应组件 -->
+                <MyCourse v-if="activeTab === 'course'" />
+                <MyPublish v-if="activeTab === 'publish'" />
+                <MyCreate v-if="activeTab === 'create'" @openHistoryModal="showHistoryModal = true" />
+                <MyCollect v-if="activeTab === 'collect'" />
             </div>
 
-            <!-- 历史上传弹窗 -->
+            <!-- 历史上传弹窗（保留原有代码） -->
             <teleport to="body">
                 <div v-if="showHistoryModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
                     <div class="bg-white rounded-lg w-full max-w-2xl max-h-[80vh] overflow-auto">
-                        <!-- 弹窗头部 -->
                         <div class="p-4 border-b flex justify-between items-center">
                             <h3 class="font-medium text-gray-800">历史上传文件</h3>
                             <button @click="showHistoryModal = false"
                                 class="text-gray-500 hover:text-gray-700">✕</button>
                         </div>
-                        <!-- 弹窗内容 -->
                         <div class="p-4">
                             <div v-if="historyFiles.length === 0" class="text-gray-500 text-center py-8">
                                 暂无历史上传文件
                             </div>
                             <div v-else class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
-                                <!-- 单个文件项 -->
                                 <div v-for="file in historyFiles" :key="file.id" class="relative group">
-                                    <!-- 图片预览 -->
                                     <div class="aspect-square bg-gray-100 rounded overflow-hidden">
                                         <img :src="file.url" alt="上传文件" class="w-full h-full object-cover">
                                     </div>
-                                    <!-- 操作按钮（悬浮显示） -->
                                     <div
                                         class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                         <button @click="previewFile(file)" class="text-white p-1 mr-2">👁️</button>
@@ -303,15 +120,32 @@
 
 <script setup>
 import MainLayout from '@/components/layout/MainLayout.vue'
+import { ref, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+// 导入待考考试、待考作业组件（替换原DataOverview）
+import MyExam from '@/components/students/MyExam.vue'
+import MyAssignment from '@/components/students/MyAssignment.vue'
+// 保留原有组件
+import MyCourse from '@/components/students/MyCourse.vue'
 import MyPublish from '@/components/students/MyPublish.vue'
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import MyCreate from '@/components/students/MyCreate.vue'
+import MyCollect from '@/components/students/MyCollect.vue'
 
 // 初始化路由
 const router = useRouter()
-
-// 活跃标签（默认数据概览）
-const activeTab = ref('data')
+const route = useRoute()
+// 调整activeTab默认值为“待考考试”
+const activeTab = ref('exam')
+const showHistoryModal = ref(false)
+const showPreviewModal = ref(false)
+const previewFileUrl = ref('')
+// 组件挂载时检查URL参数
+onMounted(() => {
+    const tabParam = route.query.tab
+    if (tabParam) {
+        activeTab.value = tabParam
+    }
+})
 
 // 我的创作-活跃分支（默认作品）
 const activeCreateBranch = ref('create-work')
@@ -375,15 +209,11 @@ const goToPage = (type) => {
 }
 
 // 历史上传 弹窗逻辑
-const showHistoryModal = ref(false)
-const showPreviewModal = ref(false)
-const previewFileUrl = ref('')
 const historyFiles = ref([
     { id: 1, url: 'https://picsum.photos/200/200?random=1', name: '创作素材1.jpg' },
     { id: 2, url: 'https://picsum.photos/200/200?random=2', name: '创作素材2.jpg' },
     { id: 3, url: 'https://picsum.photos/200/200?random=3', name: '创作素材3.jpg' }
 ])
-
 // 预览文件
 const previewFile = (file) => {
     previewFileUrl.value = file.url
@@ -394,6 +224,8 @@ const previewFile = (file) => {
 const deleteFile = (id) => {
     historyFiles.value = historyFiles.value.filter(file => file.id !== id)
 }
+
+
 </script>
 
 <style scoped>
@@ -416,8 +248,11 @@ const deleteFile = (id) => {
     }
 }
 
-/* 修复aspect-square样式 */
 :deep(.aspect-square) {
     aspect-ratio: 1/1;
+}
+
+.rounded-full {
+    border-radius: 50%;
 }
 </style>
