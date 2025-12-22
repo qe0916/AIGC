@@ -10,7 +10,10 @@
       </div>
 
       <!-- WebUI -->
-      <div class="flex flex-col items-center p-6 rounded-lg border bg-gray-50 hover:shadow-lg transition-all duration-200 cursor-pointer hover:-translate-y-1">
+      <div 
+        class="flex flex-col items-center p-6 rounded-lg border bg-gray-50 hover:shadow-lg transition-all duration-200 cursor-pointer hover:-translate-y-1"
+        @click="goToWebUI"
+      >
         <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center text-green-500 text-2xl mb-3">
           🌐
         </div>
@@ -37,8 +40,23 @@
 </template>
 
 <script setup>
-// 后续可添加点击跳转逻辑
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
+const goToWebUI = () => {
+  try {
+    router.push('/webui').catch(err => {
+      console.error('路由跳转失败：', err) // 捕获跳转错误
+    })
+  } catch (e) {
+    console.error('WebUI跳转异常：', e)
+  }
+}
 </script>
 
 <style scoped>
+  router-link {
+  text-decoration: none;
+  }
 </style>
