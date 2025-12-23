@@ -362,18 +362,48 @@ export const categories = [
   }
 ];
 
-// 最近使用工具 - 更新示例
+// 最近使用工具 - 添加route属性
 export const recentTools = [
-  { id: 'text-generate', name: '文案生成', category: '基础工具' },
-  { id: 'image-generate', name: '图片生成', category: '基础工具' },
-  { id: 'logo-design', name: 'logo设计', category: '电商运营' }
+  { 
+    id: 'text-generate', 
+    name: '文案生成', 
+    description: '智能对话与文案创作助手', // 可选添加
+    route: 'text-generate'  // 必须添加
+  },
+  { 
+    id: 'image-generate', 
+    name: '图片生成', 
+    description: '文生图、图生图等多种图像创作',
+    route: 'image-generate' 
+  },
+  { 
+    id: 'logo-design', 
+    name: 'logo设计', 
+    description: '品牌logo智能设计与生成',
+    route: 'logo-design' 
+  }
 ];
 
-// 热门工具 - 更新示例
+// 热门工具 - 添加route属性
 export const popularTools = [
-  { id: 'image-generate', name: '图片生成', category: '基础工具' },
-  { id: 'text-generate', name: '文案生成', category: '基础工具' },
-  { id: 'xiaohongshu-copy', name: '小红书文案', category: '媒体文案' }
+  { 
+    id: 'image-generate', 
+    name: '图片生成', 
+    description: '文生图、图生图等多种图像创作',
+    route: 'image-generate' 
+  },
+  { 
+    id: 'text-generate', 
+    name: '文案生成', 
+    description: '智能对话与文案创作助手',
+    route: 'text-generate' 
+  },
+  { 
+    id: 'xiaohongshu-copy', 
+    name: '小红书文案', 
+    description: '小红书平台风格文案创作',
+    route: 'xiaohongshu-copy' 
+  }
 ];
 
 // 图片生成参数选项

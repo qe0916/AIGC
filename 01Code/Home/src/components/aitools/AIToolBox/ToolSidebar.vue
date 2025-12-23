@@ -8,7 +8,7 @@
           :key="category.id"
           class="ai-toolbox-sidebar-item"
           :class="{ 'ai-toolbox-active': activeCategory === category.id }"
-          @click="$emit('category-change', category.id)"
+          @click="handleCategoryClick(category.id)"
         >
           <svg class="ai-toolbox-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
@@ -26,7 +26,7 @@
           v-for="tool in recentTools"
           :key="tool.id"
           class="ai-toolbox-sidebar-item"
-          @click="$emit('tool-click', tool)"
+          @click="handleToolClick(tool)"
         >
           <svg class="ai-toolbox-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
@@ -44,7 +44,7 @@
           v-for="tool in popularTools"
           :key="tool.id"
           class="ai-toolbox-sidebar-item"
-          @click="$emit('tool-click', tool)"
+          @click="handleToolClick(tool)"
         >
           <svg class="ai-toolbox-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
@@ -58,6 +58,9 @@
 </template>
 
 <script>
+// 导入分类数据来查找完整的工具信息
+import { categories } from '@/utils/constants.js'
+
 export default {
   name: 'AiToolboxSidebar',
   props: {
@@ -77,12 +80,44 @@ export default {
       type: String,
       default: ''
     }
+  },
+  methods: {
+    handleCategoryClick(categoryId) {
+      this.$emit('category-change', categoryId)
+    },
+    
+    handleToolClick(tool) {
+      // 查找完整的工具信息
+      const fullTool = this.findFullToolInfo(tool.id)
+      
+      if (fullTool && fullTool.route) {
+        // 发射完整工具信息给父组件
+        this.$emit('tool-click', fullTool)
+      } else {
+        console.warn('未找到工具的路由信息:', tool)
+        // 如果找不到完整信息，使用原始工具对象
+        this.$emit('tool-click', tool)
+      }
+    },
+    
+    // 在所有分类中查找完整的工具信息
+    findFullToolInfo(toolId) {
+      // 遍历所有分类
+      for (const category of categories) {
+        // 在当前分类的工具中查找
+        const tool = category.tools.find(t => t.id === toolId)
+        if (tool) {
+          return tool
+        }
+      }
+      return null
+    }
   }
 }
 </script>
 
 <style scoped>
-/* 样式在components.css中定义，这里可以添加一些特定样式 */
+/* 保持原有样式不变 */
 .ai-toolbox-sidebar {
   width: 280px;
   background: #ffffff;
