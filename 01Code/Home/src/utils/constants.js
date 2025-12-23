@@ -406,6 +406,67 @@ export const popularTools = [
   }
 ];
 
+// 添加工具到基础工具的映射关系
+export const toolToBaseToolMap = {
+  // 文案生成相关工具
+  'text-generate': 'text-generate',
+  'lesson-plan': 'text-generate',
+  'question-generate': 'text-generate',
+  'solution-assistant': 'text-generate',
+  'reading-assistant': 'text-generate',
+  'code-generate': 'text-generate',
+  'ppt-generate': 'text-generate',
+  'xiaohongshu-copy': 'text-generate',
+  'wechat-copy': 'text-generate',
+  'short-video-script': 'text-generate',
+  'short-video-copy': 'text-generate',
+  'monologue-script': 'text-generate',
+  'monologue-copy': 'text-generate',
+  'viral-title': 'text-generate',
+  'product-copy': 'text-generate',
+  
+  // 图片生成相关工具
+  'image-generate': 'image-generate',
+  'inpainting': 'image-generate',
+  'hdr-enhance': 'image-generate',
+  'image-expand': 'image-generate',
+  'image-matting': 'image-generate',
+  'logo-design': 'image-generate',
+  'poster-design': 'image-generate',
+  'one-click-dressing': 'image-generate',
+  'one-click-background': 'image-generate',
+  'product-handshot': 'image-generate',
+  'photo-talking': 'image-generate',
+  
+  // 其他基础工具
+  'music-generate': 'music-generate',
+  '3d-generate': '3d-generate',
+  'video-generate': 'video-generate',
+  'voice-generate': 'voice-generate',
+  
+  // 待定工具
+  'to-be-determined-1': 'text-generate',
+  'to-be-determined-2': 'image-generate'
+}
+
+// 添加分类到基础工具的映射
+export const categoryToBaseToolMap = {
+  'basic': {
+    'text-generate': 'text-generate',
+    'image-generate': 'image-generate',
+    'music-generate': 'music-generate',
+    '3d-generate': '3d-generate',
+    'video-generate': 'video-generate',
+    'voice-generate': 'voice-generate'
+  },
+  'education': 'text-generate',
+  'media-copywriting': 'text-generate',
+  'ai-image-editing': 'image-generate',
+  'ecommerce-operations': 'image-generate',
+  'aesthetic-appreciation': 'text-generate', // 美育鉴赏也属于文案类
+  'to-be-determined': 'text-generate'
+}
+
 // 图片生成参数选项
 export const imageQualityOptions = [
   { value: '1k', label: '1K' },

@@ -24,35 +24,43 @@ const routes = [
     name: 'AIToolBox',
     component: AIToolBox
   },
-  {
-    path: '/ai-toolbox/image-generate',
-    name: 'ImageGenerate',
-    component: ImageGenerateView
-  },
-  {
-    path: '/ai-toolbox/music-generate',
-    name: 'MusicGenerate',
-    component: MusicGenerateView
-  },
-  {
-    path: '/ai-toolbox/text-generate',
+ {
+    // 文案生成相关工具（包括教学辅助、媒体文案）
+    path: '/ai-toolbox/text-generate/:toolId?',
     name: 'TextGenerate',
-    component: TextGenerateView
+    component: TextGenerateView,
+    props: true
   },
   {
-    path: '/ai-toolbox/3d-generate',
+    // 图片生成相关工具（包括AI修图、电商运营）
+    path: '/ai-toolbox/image-generate/:toolId?',
+    name: 'ImageGenerate',
+    component: ImageGenerateView,
+    props: true
+  },
+  {
+    path: '/ai-toolbox/music-generate/:toolId?',
+    name: 'MusicGenerate',
+    component: MusicGenerateView,
+    props: true
+  },
+  {
+    path: '/ai-toolbox/3d-generate/:toolId?',
     name: 'ThreeDGenerate',
-    component: ThreeDGenerateView
+    component: ThreeDGenerateView,
+    props: true
   },
   {
-    path: '/ai-toolbox/video-generate',
+    path: '/ai-toolbox/video-generate/:toolId?',
     name: 'VideoGenerate',
-    component: VideoGenerateView
+    component: VideoGenerateView,
+    props: true
   },
   {
-    path: '/ai-toolbox/voice-generate',
+    path: '/ai-toolbox/voice-generate/:toolId?',
     name: 'VoiceGenerate',
-    component: VoiceGenerateView
+    component: VoiceGenerateView,
+    props: true
   },
   // 添加一个重定向，确保默认路径正确
   {

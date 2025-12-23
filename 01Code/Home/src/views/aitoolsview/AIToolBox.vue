@@ -85,9 +85,54 @@ export default {
       this.activeCategory = categoryId
     },
     handleToolClick(tool) {
-      this.$router.push(`/ai-toolbox/${tool.route}`)
+      // 根据工具ID映射到基础工具页面
+      const baseToolRoutes = {
+        // 文案生成相关工具
+        'text-generate': 'text-generate',
+        'lesson-plan': 'text-generate',
+        'question-generate': 'text-generate',
+        'solution-assistant': 'text-generate',
+        'reading-assistant': 'text-generate',
+        'code-generate': 'text-generate',
+        'ppt-generate': 'text-generate',
+        'xiaohongshu-copy': 'text-generate',
+        'wechat-copy': 'text-generate',
+        'short-video-script': 'text-generate',
+        'short-video-copy': 'text-generate',
+        'monologue-script': 'text-generate',
+        'monologue-copy': 'text-generate',
+        'viral-title': 'text-generate',
+        'product-copy': 'text-generate',
+        
+        // 图片生成相关工具
+        'image-generate': 'image-generate',
+        'inpainting': 'image-generate',
+        'hdr-enhance': 'image-generate',
+        'image-expand': 'image-generate',
+        'image-matting': 'image-generate',
+        'logo-design': 'image-generate',
+        'poster-design': 'image-generate',
+        'one-click-dressing': 'image-generate',
+        'one-click-background': 'image-generate',
+        'product-handshot': 'image-generate',
+        'photo-talking': 'image-generate',
+        
+        // 其他基础工具保持原样
+        'music-generate': 'music-generate',
+        '3d-generate': '3d-generate',
+        'video-generate': 'video-generate',
+        'voice-generate': 'voice-generate',
+        
+        // 待定工具
+        'to-be-determined-1': 'text-generate',
+        'to-be-determined-2': 'image-generate'
+      }
+    
+      const baseRoute = baseToolRoutes[tool.id] || 'text-generate'
+      // 跳转到基础工具页面，并传递toolId参数
+      this.$router.push(`/ai-toolbox/${baseRoute}/${tool.id}`)
     }
-  }
+  } 
 }
 </script>
 
