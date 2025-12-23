@@ -80,7 +80,32 @@
         </div>
         
         <div class="right-panel">
-          <!-- 右侧内容区域，目前为空 -->
+          <!-- 右侧内容区域 -->
+          <div v-if="isGenerating" class="generating-container">
+            <div class="loading-spinner">
+              <el-icon class="is-loading"><Loading /></el-icon>
+              <span>正在生成视频...</span>
+            </div>
+            <el-progress :percentage="generationProgress" :stroke-width="20" :show-text="true" />
+          </div>
+          <div v-else-if="generatedResult" class="result-container">
+            <div class="preview-area">
+              <img :src="generatedResult" alt="视频预览" class="result-image">
+            </div>
+            <div class="result-info">
+              <div class="info-item">
+                <span class="label">生成时间:</span>
+                <span class="value">{{ new Date().toLocaleString() }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">剪辑风格:</span>
+                <span class="value">{{ editingStyle === 'fast' ? '快节奏' : editingStyle === 'slow' ? '慢节奏' : editingStyle === 'creative' ? '创意' : '专业' }}</span>
+              </div>
+            </div>
+          </div>
+          <div v-else class="empty-container">
+            <el-empty description="点击'立即生成'按钮开始生成视频" />
+          </div>
         </div>
       </div>
     </div>
@@ -100,6 +125,10 @@ const editingStyle = ref('professional')
 
 // 是否正在生成
 const isGenerating = ref(false)
+// 生成进度
+const generationProgress = ref(0)
+// 生成结果
+const generatedResult = ref('')
 
 // 文件上传成功处理
 const handleUploadSuccess = (response, file, fileList) => {
@@ -127,6 +156,9 @@ const startGenerate = () => {
   }
   
   isGenerating.value = true
+  generationProgress.value = 0
+  generatedResult.value = ''
+  
   console.log('开始生成:', {
     style: styleSelect.value,
     model: modelSelect.value,
@@ -135,12 +167,17 @@ const startGenerate = () => {
     editingStyle: editingStyle.value
   })
   
-  // 模拟生成过程
-  setTimeout(() => {
-    isGenerating.value = false
-    console.log('生成完成')
-    // 这里可以添加生成完成后的逻辑，比如更新预览内容
-  }, 2000)
+  // 模拟生成过程，使用setInterval来更新进度
+  const interval = setInterval(() => {
+    generationProgress.value += 10
+    if (generationProgress.value >= 100) {
+      clearInterval(interval)
+      isGenerating.value = false
+      generationProgress.value = 100
+      generatedResult.value = `https://picsum.photos/800/600?random=${Math.random()}`
+      console.log('生成完成')
+    }
+  }, 300)
 }
 </script>
 
@@ -223,5 +260,114 @@ const startGenerate = () => {
 }
 .consumption-info {
   text-align: center;
+}
+/* 生成状态相关样式 */
+.generating-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  height: 100%;
+}
+
+.loading-spinner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 16px;
+  color: #fff;
+}
+
+.loading-spinner .el-icon {
+  font-size: 20px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 结果容器样式 */
+.result-container {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  height: 100%;
+}
+
+.preview-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1a1a24;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.result-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.result-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px;
+  background-color: #1a1a24;
+  border-radius: 8px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.info-item .label {
+  color: #999;
+}
+
+.info-item .value {
+  color: #fff;
+  font-weight: 500;
+}
+
+/* 空状态容器样式 */
+.empty-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 40px;
+}
+
+/* 进度条样式 */
+.el-progress {
+  width: 100%;
+  margin: 20px 0;
+}
+
+.el-progress__bar {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.el-progress__bar-inner {
+  background-color: #67c23a;
+  border-radius: 3px;
+}
+
+.el-progress__text {
+  color: #fff;
+  font-size: 14px;
 }
 </style>

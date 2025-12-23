@@ -77,12 +77,36 @@
             <div class="consumption-info">
               <el-tag type="warning">消耗: 5</el-tag>
             </div>
-            <el-button type="success" size="large" style="width: 100%;" @click="startGenerate" :loading="isGenerating">{{ isGenerating ? '生成中...' : '立即生成' }}</el-button>
+            <el-button type="success" size="large" style="width: 100%;" @click="startGenerate" :disabled="isGenerating">{{ isGenerating ? '生成中...' : '立即生成' }}</el-button>
           </div>
         </div>
         
         <div class="right-panel">
-          <!-- 右侧内容区域，目前为空 -->
+          <!-- 空闲状态 -->
+          <div v-if="!isGenerating && !generatedResult" class="preview-area">
+            <el-empty description="点击生成按钮开始创作" />
+          </div>
+          
+          <!-- 生成中状态 -->
+          <div v-else-if="isGenerating" class="preview-area">
+            <div class="generating-container">
+              <el-icon class="is-loading"><Loading /></el-icon>
+              <el-progress :percentage="generationProgress" :stroke-width="6" />
+            </div>
+          </div>
+          
+          <!-- 生成完成状态 -->
+          <div v-else-if="generatedResult" class="preview-area">
+            <div class="result-container">
+              <img :src="generatedResult" class="result-image">
+              <div class="result-info">
+                <div class="info-item"><span class="label">生成时间:</span><span class="value">{{ new Date().toLocaleString() }}</span></div>
+                <div class="info-item"><span class="label">视频风格:</span><span class="value">{{ styleSelect === 'style1' ? '风格1' : '风格2' }}</span></div>
+                <div class="info-item"><span class="label">视频时长:</span><span class="value">{{ videoDuration }}秒</span></div>
+                <div class="info-item"><span class="label">分辨率:</span><span class="value">{{ resolution }}</span></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -92,6 +116,7 @@
 <script setup>
 import Sidebar from '../../../components/aigc/Sidebar.vue'
 import { ref } from 'vue'
+import { Loading } from '@element-plus/icons-vue'
 
 const styleSelect = ref('')
 const modelSelect = ref('')
@@ -103,6 +128,10 @@ const resolution = ref('1080p')
 
 // 是否正在生成
 const isGenerating = ref(false)
+// 生成进度
+const generationProgress = ref(0)
+// 生成结果
+const generatedResult = ref('')
 
 // 文件上传成功处理
 const handleUploadSuccess = (response, file, fileList) => {
@@ -130,6 +159,9 @@ const startGenerate = () => {
   }
   
   isGenerating.value = true
+  generationProgress.value = 0
+  generatedResult.value = ''
+  
   console.log('开始生成:', {
     style: styleSelect.value,
     model: modelSelect.value,
@@ -140,15 +172,97 @@ const startGenerate = () => {
   })
   
   // 模拟生成过程
-  setTimeout(() => {
-    isGenerating.value = false
-    console.log('生成完成')
-    // 这里可以添加生成完成后的逻辑
-  }, 2000)
+  const interval = setInterval(() => {
+    generationProgress.value += 10
+    if (generationProgress.value >= 100) {
+      clearInterval(interval)
+      isGenerating.value = false
+      generationProgress.value = 100
+      generatedResult.value = `https://picsum.photos/800/400?random=${Math.random()}`
+      console.log('生成完成')
+    }
+  }, 300)
 }
 </script>
 
 <style scoped>
+/* 预览区域 */
+.preview-area {
+  padding: 20px;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 生成中状态 */
+.generating-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+  gap: 20px;
+  width: 100%;
+}
+
+.is-loading {
+  font-size: 48px;
+  color: #0099ff;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 生成完成状态 */
+.result-container {
+  width: 100%;
+  padding: 20px;
+  background-color: #1a1a24;
+  border-radius: 8px;
+}
+
+.result-image {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.result-info {
+  background-color: #12121a;
+  border-radius: 6px;
+  padding: 20px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid #333;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.label {
+  color: #999;
+}
+
+.value {
+  color: #cccccc;
+}
+
 .simple-page {
   display: flex;
   height: 100vh;

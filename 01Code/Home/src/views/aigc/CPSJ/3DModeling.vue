@@ -122,7 +122,33 @@
         <div class="right-panel">
           <!-- 预览区域 -->
           <div class="preview-area">
-            <el-empty description="暂无生成内容" />
+            <!-- 生成前状态 -->
+            <el-empty v-if="!isGenerating && !generatedModel" description="暂无生成内容" />
+            
+            <!-- 生成中状态 -->
+            <div v-else-if="isGenerating" class="generating-state">
+              <el-icon class="loading-icon"><Loading /></el-icon>
+              <div class="progress-container">
+                <el-progress :percentage="generationProgress" :stroke-width="15" />
+                <div class="progress-text">正在生成模型... {{ generationProgress }}%</div>
+              </div>
+            </div>
+            
+            <!-- 生成完成状态 -->
+            <div v-else-if="generatedModel" class="generated-state">
+              <div class="model-preview">
+                <img :src="generatedModel" alt="生成的3D模型预览" class="model-image" />
+                <div class="model-info">
+                  <div class="info-item">格式: {{ exportFormat }}</div>
+                  <div class="info-item">精度: {{ precisionLevel }}</div>
+                  <div class="info-item">标签: {{ selectedTags.join(', ') || '无' }}</div>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <el-button type="primary" size="small">下载模型</el-button>
+                <el-button type="default" size="small" @click="startGenerate">重新生成</el-button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -133,6 +159,7 @@
 <script setup>
 import Sidebar from '../../../components/aigc/Sidebar.vue'
 import { ref } from 'vue'
+import { Loading } from '@element-plus/icons-vue'
 
 const selectedModel = ref('')
 const selectedStyle = ref('')
@@ -154,6 +181,12 @@ const exportFormat = ref('obj')
 
 // 是否正在生成
 const isGenerating = ref(false)
+
+// 生成进度
+const generationProgress = ref(0)
+
+// 生成结果
+const generatedModel = ref('')
 
 // 参考图像上传列表
 const referenceImages = ref([])
@@ -213,6 +246,9 @@ const startGenerate = () => {
   }
   
   isGenerating.value = true
+  generationProgress.value = 0
+  generatedModel.value = ''
+  
   console.log('开始生成模型:', {
     mode: activeMode.value,
     text: modelText.value,
@@ -224,11 +260,17 @@ const startGenerate = () => {
   })
   
   // 模拟生成过程
-  setTimeout(() => {
-    isGenerating.value = false
-    console.log('模型生成完成')
-    // 这里可以添加生成完成后的逻辑，比如更新预览内容
-  }, 3000)
+  const interval = setInterval(() => {
+    generationProgress.value += 10
+    if (generationProgress.value >= 100) {
+      clearInterval(interval)
+      isGenerating.value = false
+      generationProgress.value = 100
+      // 生成完成，创建模拟结果
+      generatedModel.value = `https://picsum.photos/800/600?random=${Math.random()}`
+      console.log('模型生成完成')
+    }
+  }, 300)
 }
 </script>
 
@@ -470,5 +512,79 @@ const startGenerate = () => {
   align-items: center;
   justify-content: center;
   background-color: #0a0a0f;
+  padding: 2rem;
+}
+
+/* 生成中状态 */
+.generating-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  color: #ffffff;
+}
+
+.loading-icon {
+  font-size: 4rem;
+  color: #00e599;
+  animation: spin 1s linear infinite;
+}
+
+.progress-container {
+  text-align: center;
+  width: 300px;
+}
+
+.progress-text {
+  margin-top: 1rem;
+  font-size: 1.1rem;
+  color: #8a8a9a;
+}
+
+/* 生成完成状态 */
+.generated-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  width: 100%;
+}
+
+.model-preview {
+  background-color: #12121a;
+  padding: 1.5rem;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.model-image {
+  width: 100%;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+.model-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: #1a1a24;
+  border-radius: 4px;
+}
+
+.info-item {
+  color: #8a8a9a;
+  font-size: 0.9rem;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 </style>

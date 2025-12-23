@@ -8,22 +8,10 @@
         <h3 class="section-title">底图</h3>
         
         <!-- 视图类型选项卡 -->
-        <div class="tabs">
-          <button 
-            class="tab" 
-            :class="{ active: activeTab === 'model' }" 
-            @click="changeTab('model')"
-            @mouseenter="hoveredTab = 'model'"
-            @mouseleave="hoveredTab = ''"
-          >模型视图</button>
-          <button 
-            class="tab" 
-            :class="{ active: activeTab === 'render' }" 
-            @click="changeTab('render')"
-            @mouseenter="hoveredTab = 'render'"
-            @mouseleave="hoveredTab = ''"
-          >效果图</button>
-        </div>
+        <el-tabs v-model="activeTab" class="content-tabs">
+          <el-tab-pane label="模型视图" name="model"></el-tab-pane>
+          <el-tab-pane label="效果图" name="render"></el-tab-pane>
+        </el-tabs>
         
         <!-- 上传区域 -->
         <div 
@@ -81,13 +69,19 @@
       <!-- 文本参考 -->
       <div class="section">
         <h3 class="section-title">文本参考</h3>
-        <input type="range" class="slider" min="0" max="100" v-model="textReference">
+        <div class="slider-container">
+          <input type="range" class="slider" min="0" max="100" v-model="textReference">
+          <div class="slider-value">{{ textReference }}%</div>
+        </div>
       </div>
       
       <!-- 重绘强度 -->
       <div class="section">
         <h3 class="section-title">重绘强度</h3>
-        <input type="range" class="slider" min="0" max="100" v-model="redrawIntensity">
+        <div class="slider-container">
+          <input type="range" class="slider" min="0" max="100" v-model="redrawIntensity">
+          <div class="slider-value">{{ redrawIntensity }}%</div>
+        </div>
       </div>
       
       <!-- 尺寸比例 -->
@@ -137,43 +131,13 @@
           </select>
         </div>
         
-        <div class="content-tabs">
-          <button 
-            class="content-tab" 
-            :class="{ active: contentType === 'all' }" 
-            @click="changeContentType('all')"
-            @mouseenter="hoveredContentType = 'all'"
-            @mouseleave="hoveredContentType = ''"
-          >全部</button>
-          <button 
-            class="content-tab" 
-            :class="{ active: contentType === 'image' }" 
-            @click="changeContentType('image')"
-            @mouseenter="hoveredContentType = 'image'"
-            @mouseleave="hoveredContentType = ''"
-          >图片</button>
-          <button 
-            class="content-tab" 
-            :class="{ active: contentType === 'video' }" 
-            @click="changeContentType('video')"
-            @mouseenter="hoveredContentType = 'video'"
-            @mouseleave="hoveredContentType = ''"
-          >视频</button>
-          <button 
-            class="content-tab" 
-            :class="{ active: contentType === 'music' }" 
-            @click="changeContentType('music')"
-            @mouseenter="hoveredContentType = 'music'"
-            @mouseleave="hoveredContentType = ''"
-          >音乐</button>
-          <button 
-            class="content-tab" 
-            :class="{ active: contentType === '3d' }" 
-            @click="changeContentType('3d')"
-            @mouseenter="hoveredContentType = '3d'"
-            @mouseleave="hoveredContentType = ''"
-          >3D</button>
-        </div>
+        <el-tabs v-model="contentType" class="content-tabs">
+          <el-tab-pane label="全部" name="all"></el-tab-pane>
+          <el-tab-pane label="图片" name="image"></el-tab-pane>
+          <el-tab-pane label="视频" name="video"></el-tab-pane>
+          <el-tab-pane label="音乐" name="music"></el-tab-pane>
+          <el-tab-pane label="3D" name="3d"></el-tab-pane>
+        </el-tabs>
       </div>
       
       <!-- 预览区域 -->
@@ -234,7 +198,7 @@
 
 <script setup>
 import Sidebar from '../../../components/aigc/Sidebar.vue'
-import { ref } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 // 所有Element Plus图标已在main.js中全局注册，无需单独导入
 
@@ -268,6 +232,38 @@ const selectFromHistory = () => {
     isHistoryMenuOpen.value = false
   }, 1500)
 }
+
+// 滑块交互增强
+
+// 监听滑块值变化，更新CSS变量
+watch(textReference, (newVal) => {
+  const sliders = document.querySelectorAll('.slider-container .slider')
+  if (sliders.length > 0) {
+    sliders[0].style.setProperty('--slider-value', `${newVal}%`)
+  }
+})
+
+watch(redrawIntensity, (newVal) => {
+  const sliders = document.querySelectorAll('.slider-container .slider')
+  if (sliders.length > 1) {
+    sliders[1].style.setProperty('--slider-value', `${newVal}%`)
+  }
+})
+
+// 初始化滑块状态
+textReference.value = 50
+redrawIntensity.value = 50
+
+// 组件挂载时初始化滑块样式
+onMounted(() => {
+  const sliders = document.querySelectorAll('.slider-container .slider')
+  if (sliders.length > 0) {
+    sliders[0].style.setProperty('--slider-value', `${textReference.value}%`)
+  }
+  if (sliders.length > 1) {
+    sliders[1].style.setProperty('--slider-value', `${redrawIntensity.value}%`)
+  }
+})
 
 const handleGenerate = () => {
   if (!instruction.value.trim()) {
@@ -573,22 +569,50 @@ const downloadResult = () => {
   color: #9ca3af;
 }
 
+.slider-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .slider {
   width: 100%;
-  height: 4px;
-  background-color: #374151;
-  border-radius: 2px;
+  height: 6px;
+  background: linear-gradient(to right, #10b981 0%, #10b981 var(--slider-value), #374151 var(--slider-value), #374151 100%);
+  border-radius: 3px;
   appearance: none;
   outline: none;
+  transition: all 0.2s ease;
 }
 
 .slider::-webkit-slider-thumb {
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background-color: #10b981;
   cursor: pointer;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  transition: all 0.2s ease;
+}
+
+.slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+.slider::-webkit-slider-thumb:active {
+  transform: scale(1.3);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.5);
+}
+
+.slider-value {
+  text-align: right;
+  color: #10b981;
+  font-weight: 500;
+  font-size: 14px;
+  transition: all 0.2s ease;
 }
 
 .select-input {

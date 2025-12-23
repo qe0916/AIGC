@@ -123,7 +123,37 @@
         <div class="right-panel">
           <!-- 预览区域 -->
           <div class="preview-area">
-            <el-empty description="暂无生成内容" />
+            <div v-if="isGenerating" class="generating-container">
+              <div class="loading-spinner">
+                <el-icon class="is-loading"><Loading /></el-icon>
+                <span>正在生成音乐...</span>
+              </div>
+              <el-progress :percentage="generationProgress" :stroke-width="20" :show-text="true" />
+            </div>
+            <div v-else-if="generatedResult" class="result-container">
+              <div class="music-preview">
+                <img :src="generatedResult" alt="音乐预览" class="result-image">
+                <div class="music-player-placeholder">
+                  <el-icon class="play-icon"><VideoPlay /></el-icon>
+                  <span>点击播放音乐</span>
+                </div>
+              </div>
+              <div class="result-info">
+                <div class="info-item">
+                  <span class="label">生成时间:</span>
+                  <span class="value">{{ new Date().toLocaleString() }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">音乐风格:</span>
+                  <span class="value">{{ selectedStyle === 'pop' ? '流行' : selectedStyle === 'classical' ? '古典' : selectedStyle === 'rock' ? '摇滚' : '电子' }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">音乐时长:</span>
+                  <span class="value">{{ musicDuration }}秒</span>
+                </div>
+              </div>
+            </div>
+            <el-empty v-else description="点击'立即生成'按钮开始创作" />
           </div>
         </div>
       </div>
@@ -134,6 +164,7 @@
 <script setup>
 import Sidebar from '../../../components/aigc/Sidebar.vue'
 import { ref } from 'vue'
+import { Loading, VideoPlay } from '@element-plus/icons-vue'
 
 // 主要标签页
 const activeTab = ref('all')
@@ -178,6 +209,10 @@ const refreshTags = () => {
 
 // 是否正在生成
 const isGenerating = ref(false)
+// 生成进度
+const generationProgress = ref(0)
+// 生成结果
+const generatedResult = ref('')
 
 // 灵感推荐
 const getInspiration = () => {
@@ -212,6 +247,9 @@ const startGenerate = () => {
   }
   
   isGenerating.value = true
+  generationProgress.value = 0
+  generatedResult.value = ''
+  
   console.log('开始生成:', {
     model: selectedModel.value,
     style: selectedStyle.value,
@@ -223,12 +261,17 @@ const startGenerate = () => {
     saveAsProject: saveAsProject.value
   })
   
-  // 模拟生成过程
-  setTimeout(() => {
-    isGenerating.value = false
-    console.log('生成完成')
-    // 这里可以添加生成完成后的逻辑
-  }, 2000)
+  // 模拟生成过程，使用setInterval来更新进度
+  const interval = setInterval(() => {
+    generationProgress.value += 10
+    if (generationProgress.value >= 100) {
+      clearInterval(interval)
+      isGenerating.value = false
+      generationProgress.value = 100
+      generatedResult.value = `https://picsum.photos/800/600?random=${Math.random()}`
+      console.log('生成完成')
+    }
+  }, 300)
 }
 </script>
 
@@ -537,5 +580,131 @@ const startGenerate = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+/* 生成状态相关样式 */
+.generating-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  height: 100%;
+}
+
+.loading-spinner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 16px;
+  color: #fff;
+}
+
+.loading-spinner .el-icon {
+  font-size: 20px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 结果容器样式 */
+.result-container {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  height: 100%;
+  width: 100%;
+}
+
+.music-preview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #1a1a24;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+.result-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  opacity: 0.6;
+}
+
+.music-player-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #00e599;
+}
+
+.play-icon {
+    font-size: 56px;
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+
+.play-icon:hover {
+  transform: scale(1.1);
+}
+
+.result-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px;
+  background-color: #1a1a24;
+  border-radius: 8px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.info-item .label {
+  color: #8a8a9a;
+}
+
+.info-item .value {
+  color: #fff;
+  font-weight: 500;
+}
+
+/* 进度条样式 */
+.el-progress {
+  width: 100%;
+  margin: 20px 0;
+}
+
+.el-progress__bar {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.el-progress__bar-inner {
+  background-color: #00e599;
+  border-radius: 3px;
+}
+
+.el-progress__text {
+  color: #fff;
+  font-size: 14px;
 }
 </style>

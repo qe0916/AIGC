@@ -82,7 +82,28 @@
         </div>
         
         <div class="right-panel">
-          <!-- 右侧内容区域，目前为空 -->
+          <!-- 空闲状态 -->
+          <div v-if="!isGenerating && !generatedResult" class="preview-area">
+            <el-empty description="点击生成按钮开始创作" />
+          </div>
+          <!-- 生成中状态 -->
+          <div v-else-if="isGenerating" class="preview-area">
+            <div class="generating-container">
+              <el-icon class="is-loading"><Loading /></el-icon>
+              <el-progress :percentage="generationProgress" :stroke-width="6" />
+            </div>
+          </div>
+          <!-- 生成完成状态 -->
+          <div v-else-if="generatedResult" class="preview-area">
+            <div class="result-container">
+              <img :src="generatedResult" class="result-image">
+              <div class="result-info">
+                <div class="info-item"><span class="label">生成时间:</span><span class="value">{{ new Date().toLocaleString() }}</span></div>
+                <div class="info-item"><span class="label">分镜数量:</span><span class="value">{{ storyboardCount }}</span></div>
+                <div class="info-item"><span class="label">分镜风格:</span><span class="value">{{ storyboardStyle === 'sketch' ? '素描' : storyboardStyle === 'detailed' ? '详细' : '传统分镜' }}</span></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -92,6 +113,7 @@
 <script setup>
 import Sidebar from '../../../components/aigc/Sidebar.vue'
 import { ref } from 'vue'
+import { Loading } from '@element-plus/icons-vue'
 
 const styleSelect = ref('')
 const modelSelect = ref('')
@@ -103,6 +125,10 @@ const storyboardStyle = ref('sketch')
 
 // 是否正在生成
 const isGenerating = ref(false)
+// 生成进度
+const generationProgress = ref(0)
+// 生成结果
+const generatedResult = ref('')
 
 // 文件上传成功处理
 const handleUploadSuccess = (response, file, fileList) => {
@@ -130,6 +156,9 @@ const startGenerate = () => {
   }
   
   isGenerating.value = true
+  generationProgress.value = 0
+  generatedResult.value = ''
+  
   console.log('开始生成:', {
     style: styleSelect.value,
     model: modelSelect.value,
@@ -140,11 +169,15 @@ const startGenerate = () => {
   })
   
   // 模拟生成过程
-  setTimeout(() => {
-    isGenerating.value = false
-    console.log('生成完成')
-    // 这里可以添加生成完成后的逻辑
-  }, 2000)
+  const interval = setInterval(() => {
+    generationProgress.value += 10
+    if (generationProgress.value >= 100) {
+      clearInterval(interval)
+      isGenerating.value = false
+      generatedResult.value = `https://picsum.photos/800/400?random=${Math.random()}`
+      console.log('生成完成')
+    }
+  }, 300)
 }
 </script>
 
@@ -227,5 +260,51 @@ const startGenerate = () => {
 }
 .consumption-info {
   text-align: center;
+}
+.preview-area {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.generating-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.generating-container .el-icon {
+  font-size: 48px;
+  color: #67c23a;
+}
+.generating-container .el-progress {
+  width: 300px;
+}
+.result-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+.result-image {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.result-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.info-item {
+  display: flex;
+  justify-content: space-between;
+}
+.label {
+  color: #888;
+}
+.value {
+  color: #fff;
 }
 </style>

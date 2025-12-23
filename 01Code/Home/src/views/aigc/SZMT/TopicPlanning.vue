@@ -79,7 +79,37 @@
         </div>
         
         <div class="right-panel">
-          <!-- 右侧内容区域，目前为空 -->
+          <!-- 生成中状态 -->
+          <div v-if="isGenerating" class="generating-container">
+            <el-icon class="loading-icon"><Loading /></el-icon>
+            <h3>正在生成选题策划...</h3>
+            <el-progress :percentage="generationProgress" :stroke-width="6" :show-text="true" />
+          </div>
+          
+          <!-- 生成结果状态 -->
+          <div v-else-if="generatedResult" class="result-container">
+            <div class="result-preview">
+              <img :src="generatedResult" alt="生成的选题策划" />
+            </div>
+            <div class="result-info">
+              <h3>选题策划已生成</h3>
+              <div class="metadata">
+                <p><strong>生成时间：</strong>{{ new Date().toLocaleString() }}</p>
+                <p><strong>风格：</strong>{{ styleSelect === 'style1' ? '风格1' : '风格2' }}</p>
+                <p><strong>模型：</strong>{{ modelSelect === 'model1' ? '模型1' : '模型2' }}</p>
+                <p><strong>主题类型：</strong>{{ topicType === 'type1' ? '类型1' : topicType === 'type2' ? '类型2' : '类型3' }}</p>
+              </div>
+              <div class="action-buttons">
+                <el-button type="primary" @click="startGenerate">重新生成</el-button>
+                <el-button @click="downloadResult">下载</el-button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 空闲状态 -->
+          <div v-else class="empty-container">
+            <el-empty description="点击生成按钮开始创作" />
+          </div>
         </div>
       </div>
     </div>
@@ -89,6 +119,7 @@
 <script setup>
 import Sidebar from '../../../components/aigc/Sidebar.vue'
 import { ref } from 'vue'
+import { Loading } from '@element-plus/icons-vue'
 
 const styleSelect = ref('')
 const modelSelect = ref('')
@@ -99,6 +130,10 @@ const topicType = ref('type1')
 
 // 是否正在生成
 const isGenerating = ref(false)
+// 生成进度
+const generationProgress = ref(0)
+// 生成结果
+const generatedResult = ref('')
 
 // 文件上传成功处理
 const handleUploadSuccess = (response, file, fileList) => {
@@ -126,6 +161,9 @@ const startGenerate = () => {
   }
   
   isGenerating.value = true
+  generationProgress.value = 0
+  generatedResult.value = ''
+  
   console.log('开始生成:', {
     style: styleSelect.value,
     model: modelSelect.value,
@@ -135,11 +173,26 @@ const startGenerate = () => {
   })
   
   // 模拟生成过程
-  setTimeout(() => {
-    isGenerating.value = false
-    console.log('生成完成')
-    // 这里可以添加生成完成后的逻辑，比如更新预览内容
-  }, 2000)
+  const interval = setInterval(() => {
+    generationProgress.value += 10
+    if (generationProgress.value >= 100) {
+      clearInterval(interval)
+      isGenerating.value = false
+      generatedResult.value = `https://picsum.photos/800/600?random=${Math.random()}`
+      console.log('生成完成')
+    }
+  }, 300)
+}
+
+// 下载结果
+const downloadResult = () => {
+  if (generatedResult.value) {
+    // 创建一个临时的下载链接
+    const link = document.createElement('a')
+    link.href = generatedResult.value
+    link.download = `选题策划_${new Date().getTime()}.png`
+    link.click()
+  }
 }
 </script>
 
@@ -222,5 +275,116 @@ const startGenerate = () => {
 }
 .consumption-info {
   text-align: center;
+}
+/* 生成状态样式 */
+.generating-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 40px;
+}
+
+.loading-icon {
+  font-size: 48px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+  color: #67c23a;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.generating-container h3 {
+  margin-bottom: 20px;
+  color: #fff;
+}
+
+/* 结果容器样式 */
+.result-container {
+  padding: 20px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.result-preview {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #1a1a24;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.result-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.result-info {
+  background-color: #1a1a24;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.result-info h3 {
+  margin-bottom: 15px;
+  color: #fff;
+}
+
+.metadata {
+  margin-bottom: 20px;
+}
+
+.metadata p {
+  margin-bottom: 10px;
+  color: #666;
+}
+
+.metadata p strong {
+  color: #999;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+/* 空闲状态样式 */
+.empty-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  padding: 40px;
+}
+
+/* 进度条样式 */
+.el-progress {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.el-progress__bar {
+  height: 6px;
+  border-radius: 3px;
+  background-color: #1a1a24;
+}
+
+.el-progress__bar-inner {
+  background-color: #67c23a;
+  border-radius: 3px;
+}
+
+.el-progress__text {
+  color: #fff;
+  font-size: 14px;
 }
 </style>

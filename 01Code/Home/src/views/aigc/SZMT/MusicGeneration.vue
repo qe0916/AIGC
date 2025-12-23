@@ -123,7 +123,47 @@
         <div class="right-panel">
           <!-- 预览区域 -->
           <div class="preview-area">
-            <el-empty description="暂无生成内容" />
+            <template v-if="!generatedResult && !isGenerating">
+              <el-empty description="暂无生成内容" />
+            </template>
+            
+            <template v-else-if="isGenerating">
+              <div class="generating-container">
+                <el-icon class="loading-icon"><Loading /></el-icon>
+                <p>正在生成中...</p>
+                <el-progress :percentage="generationProgress" :stroke-width="8" :show-text="true" />
+              </div>
+            </template>
+            
+            <template v-else-if="generatedResult">
+              <div class="result-container">
+                <div class="music-visualization">
+                  <img :src="generatedResult" alt="音乐可视化" class="music-image" />
+                </div>
+                <div class="result-info">
+                  <div class="info-item">
+                    <span class="label">格式:</span>
+                    <span class="value">MP3</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="label">时长:</span>
+                    <span class="value">{{ musicDuration }}秒</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="label">风格:</span>
+                    <span class="value">{{ selectedStyle }}</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="label">标签:</span>
+                    <span class="value">{{ selectedTags.join(', ') }}</span>
+                  </div>
+                </div>
+                <div class="result-actions">
+                  <el-button type="primary" @click="startGenerate">重新生成</el-button>
+                  <el-button type="default">下载</el-button>
+                </div>
+              </div>
+            </template>
           </div>
         </div>
       </div>
@@ -134,6 +174,7 @@
 <script setup>
 import Sidebar from '../../../components/aigc/Sidebar.vue'
 import { ref } from 'vue'
+import { Loading } from '@element-plus/icons-vue'
 
 // 主要标签页
 const activeTab = ref('all')
@@ -162,6 +203,10 @@ const saveAsProject = ref(true)
 
 // 是否正在生成
 const isGenerating = ref(false)
+// 生成进度
+const generationProgress = ref(0)
+// 生成结果
+const generatedResult = ref('')
 
 // 标签切换方法
 const toggleTag = (tag) => {
@@ -207,6 +252,7 @@ const startGenerate = () => {
   }
   
   isGenerating.value = true
+  generationProgress.value = 0
   console.log('开始生成:', {
     model: selectedModel.value,
     style: selectedStyle.value,
@@ -218,12 +264,16 @@ const startGenerate = () => {
     saveAsProject: saveAsProject.value
   })
   
-  // 模拟生成过程
-  setTimeout(() => {
-    isGenerating.value = false
-    console.log('生成完成')
-    // 这里可以添加生成完成后的逻辑，比如更新预览内容
-  }, 2000)
+  // 模拟生成过程，带有进度跟踪
+  const interval = setInterval(() => {
+    generationProgress.value += 10
+    if (generationProgress.value >= 100) {
+      clearInterval(interval)
+      isGenerating.value = false
+      generatedResult.value = `https://picsum.photos/800/400?random=${Math.random()}`
+      console.log('生成完成')
+    }
+  }, 300)
 }
 </script>
 
@@ -532,5 +582,77 @@ const startGenerate = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
+}
+
+/* 生成中容器样式 */
+.generating-container {
+  text-align: center;
+  color: #ffffff;
+}
+
+/* 加载图标样式 */
+.loading-icon {
+  font-size: 48px;
+  color: #00e599;
+  animation: spin 1.5s infinite linear;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 结果容器样式 */
+.result-container {
+  width: 100%;
+  max-width: 800px;
+}
+
+/* 音乐可视化样式 */
+.music-visualization {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.music-image {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* 结果信息样式 */
+.result-info {
+  background-color: #1a1a1f;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.info-item {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+}
+
+.info-item .label {
+  width: 80px;
+  color: #8a8a9a;
+}
+
+.info-item .value {
+  color: #ffffff;
+  flex: 1;
+}
+
+/* 结果操作按钮样式 */
+.result-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
 }
 </style>

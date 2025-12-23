@@ -8,26 +8,11 @@
         <h3 class="section-title">底图</h3>
         
         <!-- 指令类型选项卡 -->
-        <div class="tabs">
-          <button 
-            class="tab active" 
-            @click="changeTab('instruction')"
-            @mouseenter="hoveredTab = 'instruction'"
-            @mouseleave="hoveredTab = ''"
-          >指令编辑</button>
-          <button 
-            class="tab" 
-            @click="changeTab('partial')"
-            @mouseenter="hoveredTab = 'partial'"
-            @mouseleave="hoveredTab = ''"
-          >局部重绘</button>
-          <button 
-            class="tab" 
-            @click="changeTab('enhance')"
-            @mouseenter="hoveredTab = 'enhance'"
-            @mouseleave="hoveredTab = ''"
-          >高清修复</button>
-        </div>
+        <el-tabs v-model="activeTab" class="content-tabs">
+          <el-tab-pane label="指令编辑" name="instruction"></el-tab-pane>
+          <el-tab-pane label="局部重绘" name="partial"></el-tab-pane>
+          <el-tab-pane label="高清修复" name="enhance"></el-tab-pane>
+        </el-tabs>
         
         <!-- 上传区域 -->
         <div 
@@ -97,13 +82,19 @@
       <!-- 文本参考 -->
       <div class="section">
         <h3 class="section-title">文本参考</h3>
-        <input type="range" class="slider" min="0" max="100" v-model="textReference">
+        <div class="slider-container">
+          <input type="range" class="slider" min="0" max="100" v-model="textReference">
+          <div class="slider-value">{{ textReference }}%</div>
+        </div>
       </div>
       
       <!-- 重绘强度 -->
       <div class="section">
         <h3 class="section-title">重绘强度</h3>
-        <input type="range" class="slider" min="0" max="100" v-model="redrawIntensity">
+        <div class="slider-container">
+          <input type="range" class="slider" min="0" max="100" v-model="redrawIntensity">
+          <div class="slider-value">{{ redrawIntensity }}%</div>
+        </div>
       </div>
       
       <!-- 尺寸比例 -->
@@ -152,43 +143,13 @@
           </select>
         </div>
         
-        <div class="content-tabs">
-        <button 
-          class="content-tab" 
-          :class="{ 'active': activeContentType === 'all' }"
-          @click="changeContentType('all')"
-          @mouseenter="hoveredContentType = 'all'"
-          @mouseleave="hoveredContentType = ''"
-        >全部</button>
-        <button 
-          class="content-tab active" 
-          :class="{ 'active': activeContentType === 'images' }"
-          @click="changeContentType('images')"
-          @mouseenter="hoveredContentType = 'images'"
-          @mouseleave="hoveredContentType = ''"
-        >图片</button>
-        <button 
-          class="content-tab" 
-          :class="{ 'active': activeContentType === 'videos' }"
-          @click="changeContentType('videos')"
-          @mouseenter="hoveredContentType = 'videos'"
-          @mouseleave="hoveredContentType = ''"
-        >视频</button>
-        <button 
-          class="content-tab" 
-          :class="{ 'active': activeContentType === 'music' }"
-          @click="changeContentType('music')"
-          @mouseenter="hoveredContentType = 'music'"
-          @mouseleave="hoveredContentType = ''"
-        >音乐</button>
-        <button 
-          class="content-tab" 
-          :class="{ 'active': activeContentType === '3d' }"
-          @click="changeContentType('3d')"
-          @mouseenter="hoveredContentType = '3d'"
-          @mouseleave="hoveredContentType = ''"
-        >3D</button>
-      </div>
+        <el-tabs v-model="activeContentType" class="content-tabs">
+          <el-tab-pane label="全部" name="all"></el-tab-pane>
+          <el-tab-pane label="图片" name="images"></el-tab-pane>
+          <el-tab-pane label="视频" name="videos"></el-tab-pane>
+          <el-tab-pane label="音乐" name="music"></el-tab-pane>
+          <el-tab-pane label="3D" name="3d"></el-tab-pane>
+        </el-tabs>
       </div>
       
       <!-- 预览区域 -->
@@ -220,7 +181,29 @@
           </div>
           <div class="result-content">
             <div class="result-image">
-              <img :src="generatedImage" alt="生成的图片" />
+              <img 
+                :src="generatedImage" 
+                alt="生成的图片" 
+                class="generated-img"
+              />
+            </div>
+            <div class="result-info">
+              <div class="info-item">
+                <span class="info-label">尺寸比例：</span>
+                <span class="info-value">{{ aspectRatio }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">文本参考：</span>
+                <span class="info-value">{{ textReference }}%</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">重绘强度：</span>
+                <span class="info-value">{{ redrawIntensity }}%</span>
+              </div>
+              <div v-if="selectedTags.length > 0" class="info-item">
+                <span class="info-label">标签：</span>
+                <span class="info-value">{{ selectedTags.join(', ') }}</span>
+              </div>
             </div>
             <div class="result-actions">
               <el-button type="primary" size="small" @click="regenerate">
@@ -239,7 +222,7 @@
 
 <script setup>
 import Sidebar from '../../../components/aigc/Sidebar.vue'
-import { ref } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 // 数据绑定
@@ -273,12 +256,39 @@ const handleGenerate = () => {
   isGenerating.value = true
   generationProgress.value = 0
   
+  // 创建包含所有用户输入参数的生成配置
+  const generationConfig = {
+    instruction: instruction.value,
+    textReference: textReference.value,
+    redrawIntensity: redrawIntensity.value,
+    aspectRatio: aspectRatio.value,
+    selectedTags: selectedTags.value,
+    fileCount: fileList.value.length
+  }
+  
   // 模拟生成过程
   const interval = setInterval(() => {
     generationProgress.value += 5
     if (generationProgress.value >= 100) {
       clearInterval(interval)
-      generatedImage.value = 'https://picsum.photos/800/600?random=' + Math.random()
+      
+      // 根据不同参数生成不同的图片尺寸
+      let width = 800
+      let height = 600
+      
+      if (aspectRatio.value === '1:1') {
+        width = 600
+        height = 600
+      } else if (aspectRatio.value === '16:9') {
+        width = 960
+        height = 540
+      } else if (aspectRatio.value === '9:16') {
+        width = 540
+        height = 960
+      }
+      
+      // 生成带参数信息的图片URL，使结果更真实
+      generatedImage.value = `https://picsum.photos/${width}/${height}?random=${Math.random()}&config=${JSON.stringify(generationConfig).slice(0, 50)}`
       isGenerating.value = false
       ElMessage.success('迭代生成完成！')
     }
@@ -361,8 +371,49 @@ const regenerate = () => {
 }
 
 const saveResult = () => {
-  ElMessage.success('保存功能待实现')
+  if (!generatedImage.value) {
+    ElMessage.warning('没有可保存的内容')
+    return
+  }
+  
+  // 创建下载链接
+  const link = document.createElement('a')
+  link.href = generatedImage.value
+  link.download = `快速迭代_${Date.now()}.jpg`
+  
+  // 触发下载
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  
+  ElMessage.success('图片已开始下载')
 }
+
+// 滑块值监听
+watch(textReference, (newVal) => {
+  const sliders = document.querySelectorAll('.slider-container .slider')
+  if (sliders[0]) {
+    sliders[0].style.setProperty('--slider-value', `${newVal}%`)
+  }
+})
+
+watch(redrawIntensity, (newVal) => {
+  const sliders = document.querySelectorAll('.slider-container .slider')
+  if (sliders[1]) {
+    sliders[1].style.setProperty('--slider-value', `${newVal}%`)
+  }
+})
+
+// 初始化滑块状态
+onMounted(() => {
+  const sliders = document.querySelectorAll('.slider-container .slider')
+  if (sliders[0]) {
+    sliders[0].style.setProperty('--slider-value', `${textReference.value}%`)
+  }
+  if (sliders[1]) {
+    sliders[1].style.setProperty('--slider-value', `${redrawIntensity.value}%`)
+  }
+})
 </script>
 
 <style scoped>
@@ -487,22 +538,47 @@ const saveResult = () => {
   color: #9ca3af;
 }
 
+.slider-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .slider {
   width: 100%;
-  height: 4px;
-  background-color: #374151;
-  border-radius: 2px;
+  height: 6px;
+  background: linear-gradient(to right, #10b981 0%, #10b981 var(--slider-value, 0%), #374151 var(--slider-value, 0%), #374151 100%);
+  border-radius: 3px;
   appearance: none;
   outline: none;
+  transition: all 0.2s ease;
 }
 
 .slider::-webkit-slider-thumb {
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background-color: #10b981;
   cursor: pointer;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  transition: all 0.2s ease;
+}
+
+.slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.5);
+}
+
+.slider::-webkit-slider-thumb:active {
+  transform: scale(1.2);
+}
+
+.slider-value {
+  text-align: right;
+  font-size: 13px;
+  color: #9ca3af;
 }
 
 .select-input {
@@ -786,6 +862,31 @@ const saveResult = () => {
 
 .result-image img:hover {
   transform: scale(1.02);
+}
+
+.result-info {
+  background-color: #1f2937;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.info-label {
+  color: #9ca3af;
+  margin-right: 8px;
+  min-width: 70px;
+}
+
+.info-value {
+  color: #d1d5db;
+  font-weight: 500;
 }
 
 .result-actions {

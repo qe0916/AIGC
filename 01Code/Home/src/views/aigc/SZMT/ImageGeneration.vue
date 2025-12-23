@@ -81,7 +81,44 @@
         </div>
         
         <div class="right-panel">
-          <!-- 右侧内容区域，目前为空 -->
+          <!-- 右侧内容区域 -->
+          <div class="preview-area">
+            <template v-if="!generatedResult && !isGenerating">
+              <el-empty description="暂无生成内容" />
+            </template>
+            
+            <template v-else-if="isGenerating">
+              <div class="generating-container">
+                <el-icon class="loading-icon"><Loading /></el-icon>
+                <p>正在生成中...</p>
+                <el-progress :percentage="generationProgress" :stroke-width="8" :show-text="true" />
+              </div>
+            </template>
+            
+            <template v-else-if="generatedResult">
+              <div class="result-container">
+                <img :src="generatedResult" alt="生成结果" class="result-image" />
+                <div class="result-info">
+                  <div class="info-item">
+                    <span class="label">格式:</span>
+                    <span class="value">JPG</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="label">分辨率:</span>
+                    <span class="value">800×600</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="label">标签:</span>
+                    <span class="value">图片, 配图, AI生成</span>
+                  </div>
+                </div>
+                <div class="result-actions">
+                  <el-button type="primary" @click="startGenerate">重新生成</el-button>
+                  <el-button type="default">下载</el-button>
+                </div>
+              </div>
+            </template>
+          </div>
         </div>
       </div>
     </div>
@@ -91,6 +128,7 @@
 <script setup>
 import Sidebar from '../../../components/aigc/Sidebar.vue'
 import { ref } from 'vue'
+import { Loading } from '@element-plus/icons-vue'
 
 const styleSelect = ref('')
 const modelSelect = ref('')
@@ -101,6 +139,10 @@ const aspectRatio = ref('1:1')
 
 // 是否正在生成
 const isGenerating = ref(false)
+// 生成进度
+const generationProgress = ref(0)
+// 生成结果
+const generatedResult = ref('')
 
 // 文件上传成功处理
 const handleUploadSuccess = (response, file, fileList) => {
@@ -128,6 +170,7 @@ const startGenerate = () => {
   }
   
   isGenerating.value = true
+  generationProgress.value = 0
   console.log('开始生成:', {
     style: styleSelect.value,
     model: modelSelect.value,
@@ -136,12 +179,16 @@ const startGenerate = () => {
     ratio: aspectRatio.value
   })
   
-  // 模拟生成过程
-  setTimeout(() => {
-    isGenerating.value = false
-    console.log('生成完成')
-    // 这里可以添加生成完成后的逻辑，比如更新预览内容
-  }, 2000)
+  // 模拟生成过程，带有进度跟踪
+  const interval = setInterval(() => {
+    generationProgress.value += 10
+    if (generationProgress.value >= 100) {
+      clearInterval(interval)
+      isGenerating.value = false
+      generatedResult.value = `https://picsum.photos/800/600?random=${Math.random()}`
+      console.log('生成完成')
+    }
+  }, 300)
 }
 </script>
 
@@ -224,5 +271,81 @@ const startGenerate = () => {
 }
 .consumption-info {
   text-align: center;
+}
+
+/* 预览区域样式 */
+.preview-area {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* 生成中容器样式 */
+.generating-container {
+  text-align: center;
+  color: #fff;
+}
+
+/* 加载图标样式 */
+.loading-icon {
+  font-size: 48px;
+  color: #67c23a;
+  animation: spin 1.5s infinite linear;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 结果容器样式 */
+.result-container {
+  width: 100%;
+  max-width: 800px;
+}
+
+/* 结果图片样式 */
+.result-image {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+/* 结果信息样式 */
+.result-info {
+  background-color: #1a1a24;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.info-item {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+}
+
+.info-item .label {
+  width: 80px;
+  color: #888;
+}
+
+.info-item .value {
+  color: #fff;
+  flex: 1;
+}
+
+/* 结果操作按钮样式 */
+.result-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
 }
 </style>

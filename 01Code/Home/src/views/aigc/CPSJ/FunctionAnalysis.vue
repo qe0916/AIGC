@@ -66,7 +66,36 @@
         </div>
         
         <div class="right-panel">
-          <!-- 右侧内容区域 -->
+          <!-- 预览区域 -->
+          <div class="preview-area">
+            <!-- 梳理前状态 -->
+            <el-empty v-if="!isGenerating && !analysisResult" description="暂无梳理内容" />
+            
+            <!-- 梳理中状态 -->
+            <div v-else-if="isGenerating" class="generating-state">
+              <el-icon class="loading-icon"><Loading /></el-icon>
+              <div class="progress-container">
+                <el-progress :percentage="generationProgress" :stroke-width="15" />
+                <div class="progress-text">正在梳理功能... {{ generationProgress }}%</div>
+              </div>
+            </div>
+            
+            <!-- 梳理完成状态 -->
+            <div v-else-if="analysisResult" class="generated-state">
+              <div class="result-preview">
+                <img :src="analysisResult" alt="梳理后的结果预览" class="result-image" />
+                <div class="result-info">
+                  <div class="info-item">优先级: {{ priorityLevel }}</div>
+                  <div class="info-item">功能类型: {{ functionType === 'core' ? '核心功能' : functionType === 'secondary' ? '次要功能' : '增强功能' }}</div>
+                  <div class="info-item">分类: {{ categorySelect || '未选择' }}</div>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <el-button type="primary" size="small">导出报告</el-button>
+                <el-button type="default" size="small" @click="startAnalysis">重新梳理</el-button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -76,6 +105,7 @@
 <script setup>
 import Sidebar from '../../../components/aigc/Sidebar.vue'
 import { ref } from 'vue'
+import { Loading } from '@element-plus/icons-vue'
 
 const categorySelect = ref('')
 const modelSelect = ref('')
@@ -86,6 +116,12 @@ const functionType = ref('core')
 
 // 是否正在生成
 const isGenerating = ref(false)
+
+// 生成进度
+const generationProgress = ref(0)
+
+// 梳理结果
+const analysisResult = ref('')
 
 // 文件上传成功处理
 const handleUploadSuccess = (response, file, fileList) => {
@@ -113,6 +149,9 @@ const startAnalysis = () => {
   }
   
   isGenerating.value = true
+  generationProgress.value = 0
+  analysisResult.value = ''
+  
   console.log('开始梳理:', {
     category: categorySelect.value,
     model: modelSelect.value,
@@ -123,11 +162,17 @@ const startAnalysis = () => {
   })
   
   // 模拟生成过程
-  setTimeout(() => {
-    isGenerating.value = false
-    console.log('梳理完成')
-    // 这里可以添加生成完成后的逻辑，比如更新预览内容
-  }, 2000)
+  const interval = setInterval(() => {
+    generationProgress.value += 10
+    if (generationProgress.value >= 100) {
+      clearInterval(interval)
+      isGenerating.value = false
+      generationProgress.value = 100
+      // 生成完成，创建模拟结果
+      analysisResult.value = `https://picsum.photos/800/600?random=${Math.random()}`
+      console.log('梳理完成')
+    }
+  }, 200)
 }
 </script>
 
@@ -167,6 +212,91 @@ const startAnalysis = () => {
   flex: 1;
   background-color: #12121a;
   border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 预览区域 */
+.preview-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #0a0a0f;
+  padding: 2rem;
+}
+
+/* 生成中状态 */
+.generating-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  color: #ffffff;
+}
+
+.loading-icon {
+  font-size: 4rem;
+  color: #00e599;
+  animation: spin 1s linear infinite;
+}
+
+.progress-container {
+  text-align: center;
+  width: 300px;
+}
+
+.progress-text {
+  margin-top: 1rem;
+  font-size: 1.1rem;
+  color: #8a8a9a;
+}
+
+/* 梳理完成状态 */
+.generated-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  width: 100%;
+}
+
+.result-preview {
+  background-color: #12121a;
+  padding: 1.5rem;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.result-image {
+  width: 100%;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+.result-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: #1a1a24;
+  border-radius: 4px;
+}
+
+.info-item {
+  color: #8a8a9a;
+  font-size: 0.9rem;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 .input-section, .upload-section, .parameters-section {
   background-color: #12121a;

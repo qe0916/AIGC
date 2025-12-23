@@ -105,26 +105,318 @@
                 </el-button>
               </div>
               <div class="camera-movement-buttons">
-                <el-button type="default" size="small" @click="selectCameraMovement('push-pull')">推拉运镜</el-button>
-                <el-button type="default" size="small" @click="selectCameraMovement('horizontal')">水平运镜</el-button>
-                <el-button type="default" size="small" @click="selectCameraMovement('vertical')">垂直运镜</el-button>
-                <el-button type="default" size="small" @click="selectCameraMovement('tracking')">跟拍运镜</el-button>
-                <el-button type="default" size="small" @click="selectCameraMovement('panorama')">全景运镜</el-button>
-                <el-button type="default" size="small" @click="selectCameraMovement('zoom')">缩放运镜</el-button>
+                <el-button type="default" size="small" :class="{ 'active': currentMovement === 'push-pull' }" @click="selectCameraMovement('push-pull')">推拉运镜</el-button>
+                <el-button type="default" size="small" :class="{ 'active': currentMovement === 'horizontal' }" @click="selectCameraMovement('horizontal')">水平运镜</el-button>
+                <el-button type="default" size="small" :class="{ 'active': currentMovement === 'vertical' }" @click="selectCameraMovement('vertical')">垂直运镜</el-button>
+                <el-button type="default" size="small" :class="{ 'active': currentMovement === 'tracking' }" @click="selectCameraMovement('tracking')">跟拍运镜</el-button>
+                <el-button type="default" size="small" :class="{ 'active': currentMovement === 'panorama' }" @click="selectCameraMovement('panorama')">全景运镜</el-button>
+                <el-button type="default" size="small" :class="{ 'active': currentMovement === 'zoom' }" @click="selectCameraMovement('zoom')">缩放运镜</el-button>
               </div>
             </div>
           </div>
         </aside>
         
-        <!-- 右侧视频预览区域 -->
+        <!-- 右侧内容预览区域 -->
         <section class="right-panel">
           <div class="video-preview-section">
-            <div class="video-preview">
-              <el-empty description="视频预览区域"></el-empty>
+            <!-- 全部内容预览 -->
+            <div class="content-preview" v-if="activeTab === 'all'">
+              <div v-if="!isGenerating && !generatedVideo" class="preview-placeholder">
+                <el-icon class="preview-icon"><VideoCamera /></el-icon>
+                <p class="preview-text">内容预览将显示在这里</p>
+                <p class="preview-subtext">完成设置后点击"生成内容"按钮</p>
+              </div>
+              <div v-else-if="isGenerating" class="generating-container">
+                <div class="generating-spinner">
+                  <el-icon :size="48" class="spinning-icon"><Loading /></el-icon>
+                </div>
+                <div class="generating-text">正在生成视频...</div>
+                <div class="generating-progress">
+                  <el-progress 
+                    :percentage="generationProgress" 
+                    :stroke-width="3"
+                    :color="['#10b981', '#34d399']"
+                  ></el-progress>
+                </div>
+              </div>
+              <div v-else class="result-container">
+                <div class="result-header">
+                  <h3>生成结果</h3>
+                  <div class="result-actions">
+                    <el-button type="text" @click="clearResult">
+                      <el-icon><Delete /></el-icon> 清空
+                    </el-button>
+                    <el-button type="text" @click="downloadVideo">
+                      <el-icon><Download /></el-icon> 下载
+                    </el-button>
+                  </div>
+                </div>
+                <div class="result-content">
+                  <div class="result-video">
+                    <img :src="generatedVideo" alt="生成的视频封面" />
+                    <div class="video-overlay">
+                      <el-icon :size="48" class="play-icon"><VideoPlay /></el-icon>
+                    </div>
+                  </div>
+                  <div class="result-info">
+                    <div class="info-item">
+                      <span class="info-label">运镜方式:</span>
+                      <span class="info-value">{{ 
+                        currentMovement === 'push-pull' ? '推拉运镜' : 
+                        currentMovement === 'horizontal' ? '水平运镜' : 
+                        currentMovement === 'vertical' ? '垂直运镜' : 
+                        currentMovement === 'tracking' ? '跟拍运镜' : 
+                        currentMovement === 'panorama' ? '全景运镜' : 
+                        currentMovement === 'zoom' ? '缩放运镜' : '无'
+                      }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="info-label">视频时长:</span>
+                      <span class="info-value">10秒</span>
+                    </div>
+                    <el-button type="primary" size="small" @click="regenerateContent">
+                      <el-icon><Refresh /></el-icon> 重新生成
+                    </el-button>
+                  </div>
+                </div>
+              </div>
             </div>
+            
+            <!-- 图片内容预览 -->
+            <div class="content-preview" v-if="activeTab === 'images'">
+              <div v-if="!isGenerating && !generatedImage" class="preview-placeholder">
+                <el-icon class="preview-icon"><Picture /></el-icon>
+                <p class="preview-text">图片预览将显示在这里</p>
+                <p class="preview-subtext">完成设置后点击"生成内容"按钮</p>
+              </div>
+              <div v-else-if="isGenerating" class="generating-container">
+                <div class="generating-spinner">
+                  <el-icon :size="48" class="spinning-icon"><Loading /></el-icon>
+                </div>
+                <div class="generating-text">正在生成图片...</div>
+                <div class="generating-progress">
+                  <el-progress 
+                    :percentage="generationProgress" 
+                    :stroke-width="3"
+                    :color="['#10b981', '#34d399']"
+                  ></el-progress>
+                </div>
+              </div>
+              <div v-else class="result-container">
+                <div class="result-header">
+                  <h3>生成结果</h3>
+                  <div class="result-actions">
+                    <el-button type="text" @click="clearImageResult">
+                      <el-icon><Delete /></el-icon> 清空
+                    </el-button>
+                    <el-button type="text" @click="downloadImage">
+                      <el-icon><Download /></el-icon> 下载
+                    </el-button>
+                  </div>
+                </div>
+                <div class="result-content">
+                  <div class="result-image">
+                    <img :src="generatedImage" alt="生成的图片" />
+                  </div>
+                  <div class="result-info">
+                    <div class="info-item">
+                      <span class="info-label">图片类型:</span>
+                      <span class="info-value">室内场景</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="info-label">分辨率:</span>
+                      <span class="info-value">800x600</span>
+                    </div>
+                    <el-button type="primary" size="small" @click="regenerateImage">
+                      <el-icon><Refresh /></el-icon> 重新生成
+                    </el-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 视频内容预览 -->
+            <div class="content-preview" v-if="activeTab === 'videos'">
+              <div v-if="!isGenerating && !generatedVideo" class="preview-placeholder">
+                <el-icon class="preview-icon"><VideoCamera /></el-icon>
+                <p class="preview-text">视频预览将显示在这里</p>
+                <p class="preview-subtext">完成设置后点击"生成内容"按钮</p>
+              </div>
+              <div v-else-if="isGenerating" class="generating-container">
+                <div class="generating-spinner">
+                  <el-icon :size="48" class="spinning-icon"><Loading /></el-icon>
+                </div>
+                <div class="generating-text">正在生成视频...</div>
+                <div class="generating-progress">
+                  <el-progress 
+                    :percentage="generationProgress" 
+                    :stroke-width="3"
+                    :color="['#10b981', '#34d399']"
+                  ></el-progress>
+                </div>
+              </div>
+              <div v-else class="result-container">
+                <div class="result-header">
+                  <h3>生成结果</h3>
+                  <div class="result-actions">
+                    <el-button type="text" @click="clearResult">
+                      <el-icon><Delete /></el-icon> 清空
+                    </el-button>
+                    <el-button type="text" @click="downloadVideo">
+                      <el-icon><Download /></el-icon> 下载
+                    </el-button>
+                  </div>
+                </div>
+                <div class="result-content">
+                  <div class="result-video">
+                    <img :src="generatedVideo" alt="生成的视频封面" />
+                    <div class="video-overlay">
+                      <el-icon :size="48" class="play-icon"><VideoPlay /></el-icon>
+                    </div>
+                  </div>
+                  <div class="result-info">
+                    <div class="info-item">
+                      <span class="info-label">运镜方式:</span>
+                      <span class="info-value">{{ 
+                        currentMovement === 'push-pull' ? '推拉运镜' : 
+                        currentMovement === 'horizontal' ? '水平运镜' : 
+                        currentMovement === 'vertical' ? '垂直运镜' : 
+                        currentMovement === 'tracking' ? '跟拍运镜' : 
+                        currentMovement === 'panorama' ? '全景运镜' : 
+                        currentMovement === 'zoom' ? '缩放运镜' : '无'
+                      }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="info-label">视频时长:</span>
+                      <span class="info-value">10秒</span>
+                    </div>
+                    <el-button type="primary" size="small" @click="regenerateContent">
+                      <el-icon><Refresh /></el-icon> 重新生成
+                    </el-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 音乐内容预览 -->
+            <div class="content-preview" v-if="activeTab === 'music'">
+              <div v-if="!isGenerating && !generatedMusic" class="preview-placeholder">
+                <el-icon class="preview-icon"><Music /></el-icon>
+                <p class="preview-text">音乐预览将显示在这里</p>
+                <p class="preview-subtext">完成设置后点击"生成内容"按钮</p>
+              </div>
+              <div v-else-if="isGenerating" class="generating-container">
+                <div class="generating-spinner">
+                  <el-icon :size="48" class="spinning-icon"><Loading /></el-icon>
+                </div>
+                <div class="generating-text">正在生成音乐...</div>
+                <div class="generating-progress">
+                  <el-progress 
+                    :percentage="generationProgress" 
+                    :stroke-width="3"
+                    :color="['#10b981', '#34d399']"
+                  ></el-progress>
+                </div>
+              </div>
+              <div v-else class="result-container">
+                <div class="result-header">
+                  <h3>生成结果</h3>
+                  <div class="result-actions">
+                    <el-button type="text" @click="clearResult">
+                      <el-icon><Delete /></el-icon> 清空
+                    </el-button>
+                    <el-button type="text" @click="downloadMusic">
+                      <el-icon><Download /></el-icon> 下载
+                    </el-button>
+                  </div>
+                </div>
+                <div class="result-content">
+                  <div class="result-music">
+                    <img :src="generatedMusic" alt="生成的音乐封面" />
+                    <div class="music-overlay">
+                      <el-icon :size="48" class="music-icon"><Music /></el-icon>
+                    </div>
+                  </div>
+                  <div class="result-info">
+                    <div class="info-item">
+                      <span class="info-label">音乐类型:</span>
+                      <span class="info-value">环境音乐</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="info-label">时长:</span>
+                      <span class="info-value">2分钟</span>
+                    </div>
+                    <el-button type="primary" size="small" @click="regenerateContent">
+                      <el-icon><Refresh /></el-icon> 重新生成
+                    </el-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 3D内容预览 -->
+            <div class="content-preview" v-if="activeTab === '3d'">
+              <div v-if="!isGenerating && !generated3DModel" class="preview-placeholder">
+                <el-icon class="preview-icon"><Rank /></el-icon>
+                <p class="preview-text">3D模型预览将显示在这里</p>
+                <p class="preview-subtext">完成设置后点击"生成内容"按钮</p>
+              </div>
+              <div v-else-if="isGenerating" class="generating-container">
+                <div class="generating-spinner">
+                  <el-icon :size="48" class="spinning-icon"><Loading /></el-icon>
+                </div>
+                <div class="generating-text">正在生成3D模型...</div>
+                <div class="generating-progress">
+                  <el-progress 
+                    :percentage="generationProgress" 
+                    :stroke-width="3"
+                    :color="['#10b981', '#34d399']"
+                  ></el-progress>
+                </div>
+              </div>
+              <div v-else class="result-container">
+                <div class="result-header">
+                  <h3>生成结果</h3>
+                  <div class="result-actions">
+                    <el-button type="text" @click="clearResult">
+                      <el-icon><Delete /></el-icon> 清空
+                    </el-button>
+                    <el-button type="text" @click="download3DModel">
+                      <el-icon><Download /></el-icon> 下载
+                    </el-button>
+                  </div>
+                </div>
+                <div class="result-content">
+                  <div class="result-3d">
+                    <img :src="generated3DModel" alt="生成的3D模型预览" />
+                    <div class="model-overlay">
+                      <el-icon :size="48" class="model-icon"><Rank /></el-icon>
+                    </div>
+                  </div>
+                  <div class="result-info">
+                    <div class="info-item">
+                      <span class="info-label">模型格式:</span>
+                      <span class="info-value">GLB</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="info-label">多边形数量:</span>
+                      <span class="info-value">10,000</span>
+                    </div>
+                    <el-button type="primary" size="small" @click="regenerateContent">
+                      <el-icon><Refresh /></el-icon> 重新生成
+                    </el-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
             <div class="video-controls">
-              <el-button type="primary" size="large" @click="generateVideo">生成视频</el-button>
-              <el-button type="default" size="large" @click="resetSettings">重置</el-button>
+              <el-button type="primary" size="large" @click="generateContent" :disabled="isGenerating">
+                <el-icon v-if="!isGenerating"><VideoCamera /></el-icon>
+                <el-icon v-else><Loading /></el-icon>
+                {{ isGenerating ? '生成中...' : '生成内容' }}
+              </el-button>
+              <el-button type="default" size="large" @click="resetSettings" :disabled="isGenerating">重置</el-button>
             </div>
           </div>
         </section>
@@ -134,7 +426,7 @@
 </template>
 
 <script setup>
-import Sidebar from '../../../components/aigc/Sidebar.vue'
+import Sidebar from '@/components/aigc/Sidebar.vue'
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 // 所有Element Plus图标已在main.js中全局注册，无需单独导入
@@ -183,7 +475,9 @@ const voiceInput = () => {
 }
 
 // 运镜方式选择
+const currentMovement = ref('')
 const selectCameraMovement = (type) => {
+  currentMovement.value = type
   ElMessage.success(`已选择${type === 'push-pull' ? '推拉' : type === 'horizontal' ? '水平' : type === 'vertical' ? '垂直' : type === 'tracking' ? '跟拍' : type === 'panorama' ? '全景' : '缩放'}运镜`)
 }
 
@@ -192,13 +486,59 @@ const refreshRecommendations = () => {
   ElMessage.info('已刷新推荐运镜方式')
 }
 
+// 生成状态变量
+const isGenerating = ref(false)
+const generationProgress = ref(0)
+
 // 视频生成
-const generateVideo = () => {
+const generatedVideo = ref('')
+
+// 图片生成
+const generatedImage = ref('')
+
+// 3D模型生成
+const generated3DModel = ref('')
+
+// 音乐生成
+const generatedMusic = ref('')
+
+const generateContent = () => {
   if (!creativeDescription.value.trim()) {
     ElMessage.warning('请输入创意描述')
     return
   }
-  ElMessage.success('开始生成视频...')
+  
+  isGenerating.value = true
+  generationProgress.value = 0
+  
+  // 模拟生成过程
+  const interval = setInterval(() => {
+    generationProgress.value += 5
+    if (generationProgress.value >= 100) {
+      clearInterval(interval)
+      
+      // 根据当前标签生成不同类型的内容
+      const randomId = Math.random()
+      let successMessage = ''
+      
+      if (activeTab.value === 'all' || activeTab.value === 'videos') {
+        generatedVideo.value = 'https://picsum.photos/800/600?random=' + randomId
+        successMessage = '视频生成完成！'
+      } else if (activeTab.value === 'images') {
+        generatedImage.value = 'https://picsum.photos/800/600?random=' + randomId
+        successMessage = '图片生成完成！'
+      } else if (activeTab.value === '3d') {
+        generated3DModel.value = 'https://picsum.photos/800/600?random=' + randomId
+        successMessage = '3D模型生成完成！'
+      } else if (activeTab.value === 'music') {
+        generatedMusic.value = 'https://picsum.photos/800/600?random=' + randomId
+        successMessage = '音乐生成完成！'
+      }
+      
+      isGenerating.value = false
+      ElMessage.success(successMessage)
+    }
+  }, 100)
 }
 
 // 重置设置
@@ -207,12 +547,96 @@ const resetSettings = () => {
   creativeDescription.value = ''
   sceneSelect.value = ''
   paramSelect.value = ''
+  generatedVideo.value = ''
+  generatedImage.value = ''
+  generated3DModel.value = ''
+  generatedMusic.value = ''
+  isGenerating.value = false
+  generationProgress.value = 0
   ElMessage.success('已重置所有设置')
 }
 
 // 从历史创作选择
 const selectFromHistory = () => {
   ElMessage.info('从历史创作选择功能待实现')
+}
+
+// 清除生成结果
+const clearResult = () => {
+  generatedVideo.value = ''
+  generatedImage.value = ''
+  generated3DModel.value = ''
+  generatedMusic.value = ''
+  ElMessage.success('已清空生成结果')
+}
+
+// 下载视频
+const downloadVideo = () => {
+  if (!generatedVideo.value) {
+    ElMessage.warning('没有可下载的视频')
+    return
+  }
+  
+  // 模拟下载功能
+  const link = document.createElement('a')
+  link.href = generatedVideo.value
+  link.download = `室内漫游视频_${Date.now()}.jpg` // 实际项目中应该是.mp4格式
+  link.click()
+  
+  ElMessage.success('视频下载已开始')
+}
+
+// 下载图片
+const downloadImage = () => {
+  if (!generatedImage.value) {
+    ElMessage.warning('没有可下载的图片')
+    return
+  }
+  
+  // 模拟下载功能
+  const link = document.createElement('a')
+  link.href = generatedImage.value
+  link.download = `室内漫游图片_${Date.now()}.jpg`
+  link.click()
+  
+  ElMessage.success('图片下载已开始')
+}
+
+// 下载3D模型
+const download3DModel = () => {
+  if (!generated3DModel.value) {
+    ElMessage.warning('没有可下载的3D模型')
+    return
+  }
+  
+  // 模拟下载功能
+  const link = document.createElement('a')
+  link.href = generated3DModel.value
+  link.download = `室内漫游3D模型_${Date.now()}.glb`
+  link.click()
+  
+  ElMessage.success('3D模型下载已开始')
+}
+
+// 下载音乐
+const downloadMusic = () => {
+  if (!generatedMusic.value) {
+    ElMessage.warning('没有可下载的音乐')
+    return
+  }
+  
+  // 模拟下载功能
+  const link = document.createElement('a')
+  link.href = generatedMusic.value
+  link.download = `室内漫游音乐_${Date.now()}.mp3`
+  link.click()
+  
+  ElMessage.success('音乐下载已开始')
+}
+
+// 重新生成内容
+const regenerateContent = () => {
+  generateContent()
 }
 </script>
 
@@ -388,6 +812,17 @@ main {
   margin-top: 8px;
 }
 
+.camera-movement-buttons .el-button.active {
+  background-color: #10b981;
+  border-color: #10b981;
+  color: white;
+}
+
+.camera-movement-buttons .el-button:hover {
+  color: #10b981;
+  border-color: #10b981;
+}
+
 /* 右侧视频预览区域 */
 .right-panel {
   flex: 1;
@@ -404,7 +839,7 @@ main {
   height: 100%;
 }
 
-.video-preview {
+.content-preview {
   flex: 1;
   background-color: #111827;
   border-radius: 8px;

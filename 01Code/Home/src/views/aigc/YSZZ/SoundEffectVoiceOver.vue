@@ -54,6 +54,36 @@
               <div class="btn-group">
                 <el-button type="primary" size="large" @click="startSynthesis" :loading="isSynthesizing">{{ isSynthesizing ? '合成中...' : '开始合成' }}</el-button>
               </div>
+              
+              <!-- 生成状态和结果展示 -->
+              <div class="generation-status">
+                <!-- 生成中状态 -->
+                <div v-if="isSynthesizing" class="generating-container">
+                  <el-icon class="is-loading"><Loading /></el-icon>
+                  <el-progress :percentage="generationProgress" :stroke-width="10" :show-text="true" />
+                </div>
+                
+                <!-- 生成完成状态 -->
+                <div v-else-if="generatedResult" class="result-container">
+                  <div class="voice-preview">
+                    <img :src="generatedResult" class="result-image">
+                    <div class="voice-player-placeholder">
+                      <el-icon class="play-icon"><VideoPlay /></el-icon>
+                      <span>点击播放语音</span>
+                    </div>
+                  </div>
+                  <div class="result-info">
+                    <div class="info-item"><span class="label">生成时间:</span><span class="value">{{ new Date().toLocaleString() }}</span></div>
+                    <div class="info-item"><span class="label">生成模式:</span><span class="value">{{ selectedModel === 'minimax' ? 'MiniMax模型' : '默认模型' }}</span></div>
+                    <div class="info-item"><span class="label">语音类型:</span><span class="value">{{ selectedVoice }}</span></div>
+                  </div>
+                </div>
+                
+                <!-- 空闲状态 -->
+                <div v-else class="idle-state">
+                  <el-empty description="点击'开始合成'按钮开始创作" />
+                </div>
+              </div>
             </div>
           </el-tab-pane>
         </el-tabs>
@@ -78,6 +108,7 @@
 <script setup>
 import Sidebar from '../../../components/aigc/Sidebar.vue'
 import { ref } from 'vue'
+import { VideoPlay, Loading } from '@element-plus/icons-vue'
 
 const activeTab = ref('voice-copy')
 const voiceText = ref('')
@@ -90,6 +121,10 @@ const isUploading = ref(false)
 const isRecording = ref(false)
 // 合成状态
 const isSynthesizing = ref(false)
+// 生成进度
+const generationProgress = ref(0)
+// 生成结果
+const generatedResult = ref('')
 
 // 文件上传成功处理
 const handleUploadSuccess = (response, file) => {
@@ -132,6 +167,9 @@ const startSynthesis = () => {
   }
   
   isSynthesizing.value = true
+  generationProgress.value = 0
+  generatedResult.value = ''
+  
   console.log('开始合成语音:', {
     model: selectedModel.value,
     voice: selectedVoice.value,
@@ -139,13 +177,20 @@ const startSynthesis = () => {
   })
   
   // 模拟合成过程
-  setTimeout(() => {
-    isSynthesizing.value = false
-    console.log('语音合成完成')
-    // 这里可以添加合成完成后的逻辑
-  }, 2000)
+  const interval = setInterval(() => {
+    generationProgress.value += 10
+    if (generationProgress.value >= 100) {
+      clearInterval(interval)
+      isSynthesizing.value = false
+      generationProgress.value = 100
+      generatedResult.value = `https://picsum.photos/800/400?random=${Math.random()}`
+      console.log('语音合成完成')
+    }
+  }, 300)
 }
 </script>
+
+
 
 <style scoped>
 .simple-page {
@@ -272,6 +317,108 @@ const startSynthesis = () => {
 }
 .empty-history {
   text-align: center;
+  padding: 40px 0;
+}
+
+/* 生成状态区域 */
+.generation-status {
+  margin-top: 40px;
+  padding: 20px;
+  background-color: #1a1a1a;
+  border-radius: 6px;
+}
+
+/* 生成中状态 */
+.generating-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+  gap: 20px;
+}
+
+.is-loading {
+  font-size: 48px;
+  color: #0099ff;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 生成完成状态 */
+.result-container {
+  padding: 20px;
+}
+
+.voice-preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.result-image {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+
+.voice-player-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  background-color: #1a1a24;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.voice-player-placeholder:hover {
+  background-color: #2a2a34;
+}
+
+.play-icon {
+  font-size: 56px;
+  color: #0099ff;
+}
+
+.result-info {
+  background-color: #1a1a24;
+  border-radius: 6px;
+  padding: 20px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid #333;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.label {
+  color: #999;
+}
+
+.value {
+  color: #cccccc;
+}
+
+/* 空闲状态 */
+.idle-state {
   padding: 40px 0;
 }
 </style>
