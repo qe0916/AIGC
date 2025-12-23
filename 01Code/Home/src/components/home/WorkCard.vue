@@ -42,8 +42,13 @@
         </div>
       </div>
       
+<<<<<<< HEAD
       <!-- 3D模型预览 -->
       <div v-else-if="work.type === 'model'" class="absolute inset-0 flex items-center justify-center">
+=======
+      <!-- 3D预览 -->
+      <div v-else-if="work.type === '3d'" class="absolute inset-0 flex items-center justify-center">
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
         <div class="w-full h-full bg-gradient-to-br from-purple-50 to-pink-100 flex items-center justify-center">
           <div class="text-center">
             <div class="w-6 h-6 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full flex items-center justify-center mx-auto mb-1">
@@ -51,7 +56,11 @@
                 <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM14 11a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1z"/>
               </svg>
             </div>
+<<<<<<< HEAD
             <span class="text-xs text-gray-500">3D模型</span>
+=======
+            <span class="text-xs text-gray-500">3D</span>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
           </div>
         </div>
       </div>
@@ -143,6 +152,7 @@ const props = defineProps({
 const emit = defineEmits(['like', 'collect', 'quick-copy'])
 const router = useRouter()
 
+<<<<<<< HEAD
 // WorkCard.vue 的 handleCardClick 函数
 const handleCardClick = () => {
   const workType = props.work.type
@@ -174,13 +184,40 @@ const handleCardClick = () => {
   }
 }
 
+=======
+// 处理卡片点击
+const handleCardClick = () => {
+  // 根据作品类型跳转到不同的详情页
+  if (props.work.type === 'music') {
+    // 音乐作品跳转到音乐详情页
+    router.push({
+      name: 'music-detail',
+      params: { id: props.work.id }
+    })
+  } else if (props.work.type === 'video') {
+    // 视频作品跳转到视频详情页
+    router.push({
+      name: 'video-detail',
+      params: { id: props.work.id }
+    })
+  } else {
+    // 其他类型的作品可以跳转到对应的详情页
+    console.log('点击了作品:', props.work.id, '类型:', props.work.type)
+    // 这里可以添加其他类型作品的跳转逻辑
+  }
+}
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 // 工具方法
 const getTypeLabel = (type) => {
   const types = {
     image: '图片',
     video: '视频',
     music: '音乐',
+<<<<<<< HEAD
     model: '3D模型'
+=======
+    '3d': '3D'
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   }
   return types[type] || '作品'
 }

@@ -1,4 +1,5 @@
 <template>
+<<<<<<< HEAD
   <div class="music-detail light-theme">
     <!-- 返回按钮 - 保持在左上角 -->
     <button class="back-btn" @click="goBack">
@@ -6,13 +7,23 @@
         <path d="M19 12H5M12 19l-7-7 7-7"/>
       </svg>
       <span class="back-text">返回</span>
+=======
+  <div class="music-detail">
+    <!-- 返回按钮 -->
+    <button class="back-btn" @click="goBack">
+      <i class="back-icon">&lt;</i>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
     </button>
 
     <!-- 主要内容区域 -->
     <div class="music-content">
       <!-- 中间音频主舞台 -->
       <main class="center">
+<<<<<<< HEAD
         <!-- 右上角互动按钮区（下载、喜欢等） -->
+=======
+        <!-- 视频右上角互动按钮区（移到上方） -->
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
         <div class="music-interact">
           <button class="interact-btn like-btn" :class="{active: isLiked}" @click="toggleLike">
             <i class="icon">❤</i>
@@ -23,6 +34,7 @@
             <span class="count">{{ collectCount }}</span>
           </button>
           <button class="interact-btn download-btn" @click="handleDownload">
+<<<<<<< HEAD
             <svg class="icon-linear download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 2v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
             </svg>
@@ -32,6 +44,13 @@
             <svg class="icon-linear share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
             </svg>
+=======
+            <i class="icon">⬇️</i>
+            <span class="count">{{ downloadCount }}</span>
+          </button>
+          <button class="interact-btn share-btn" @click="handleShare">
+            <i class="icon">↗️</i>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
             <span class="count">{{ shareCount }}</span>
           </button>
         </div>
@@ -208,36 +227,52 @@
           </div>
         </div>
         
+<<<<<<< HEAD
         <!-- 一键同款按钮 -->
         <div class="generate-container">
           <button class="generate-btn">
             <svg class="btn-icon-linear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
             </svg>
+=======
+        <!-- 一键同款按钮 - 固定在右侧底部 -->
+        <div class="right-bottom-fixed">
+          <button class="generate-btn">
+            <span class="btn-icon">✨</span>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
             <span class="btn-text">一键同款</span>
           </button>
         </div>
       </aside>
     </div>
     
+<<<<<<< HEAD
     <!-- 评论区 -->
+=======
+    <!-- 评论区 - 在整个页面最底部 -->
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
     <div class="comment-section">
       <!-- 评论输入栏 -->
       <div class="comment-input-bar">
         <img class="user-avatar" src="https://picsum.photos/200/200?random=1" alt="用户头像" />
         <input type="text" class="comment-input" placeholder="请输入评论" v-model="commentText" />
+<<<<<<< HEAD
         <button class="send-btn" @click="handleSend">
           <svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
           </svg>
           <span class="send-text">发送</span>
         </button>
+=======
+        <button class="send-btn" @click="handleSend">发送</button>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
       </div>
 
       <!-- 评论列表 -->
       <div class="comment-list" v-if="comments.length > 0">
         <h3 class="comment-title">评论区</h3>
         <div class="comment-item" v-for="(item, idx) in comments" :key="idx">
+<<<<<<< HEAD
           <img class="comment-avatar" :src="getCommentAvatar(idx)" alt="评论者头像" />
           <div class="comment-content">
             <span class="comment-author">{{ item.author || '用户' + (idx + 1) }}</span>
@@ -251,6 +286,13 @@
                 <span>{{ item.likes }}</span>
               </button>
             </div>
+=======
+          <img class="comment-avatar" src="https://picsum.photos/200/200?random=1" alt="评论者头像" />
+          <div class="comment-content">
+            <span class="comment-author">{{ item.author }}</span>
+            <p class="comment-text">{{ item.content }}</p>
+            <span class="comment-time">{{ item.time }}</span>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
           </div>
         </div>
       </div>
@@ -258,9 +300,13 @@
       <!-- 评论为空时的提示 -->
       <div class="empty-comment" v-else>
         <div class="empty-content">
+<<<<<<< HEAD
           <svg class="empty-icon-linear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z"/>
           </svg>
+=======
+          <span class="empty-icon">💬</span>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
           <p class="empty-text">还没有评论，快来抢沙发吧~</p>
         </div>
       </div>
@@ -282,6 +328,7 @@ const musicId = computed(() => {
 // 评论相关数据
 const commentText = ref('')
 const comments = ref([
+<<<<<<< HEAD
   {
     id: 1,
     author: '音乐爱好者',
@@ -316,10 +363,30 @@ const getCommentAvatar = (index) => {
   return `https://picsum.photos/200/200?random=${index + 3}`
 }
 
+=======
+  { 
+    author: '用户A', 
+    content: '音乐氛围很好，很有未来感。AI生成的音乐质量越来越高了！',
+    time: '2 小时前'
+  },
+  { 
+    author: '用户B', 
+    content: '很适合剪辑科技类视频使用，已经下载收藏了！',
+    time: '昨天'
+  },
+  { 
+    author: '音乐爱好者', 
+    content: '这种未来风格的电子音乐很有创意，期待更多类似作品。',
+    time: '3天前'
+  }
+])
+
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 // 音频播放相关
 const audioPlayer = ref(null)
 const isPlaying = ref(false)
 
+<<<<<<< HEAD
 // MusicDetail.vue 中的 goBack 函数
 const goBack = () => {
   // 获取来源信息，如果没有则默认返回到视野首页
@@ -341,13 +408,20 @@ const goBack = () => {
     // 默认返回首页
     router.push('/')
   }
+=======
+const goBack = () => {
+  router.back()
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 // 在组件加载时可以根据ID加载对应的音乐数据
 onMounted(() => {
   console.log('当前音乐ID:', musicId.value)
+<<<<<<< HEAD
   console.log('路由参数:', route.params)
   console.log('查询参数:', route.query)
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 })
 
 // 状态管理
@@ -426,6 +500,7 @@ const handleSend = () => {
   }
   const now = new Date()
   const timeStr = `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
+<<<<<<< HEAD
   
   comments.value.unshift({ 
     id: comments.value.length + 1,
@@ -435,10 +510,17 @@ const handleSend = () => {
     time: timeStr,
     likes: 0,
     liked: false
+=======
+  comments.value.unshift({ 
+    author: '我', 
+    content: commentText.value, 
+    time: timeStr 
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   })
   commentText.value = ''
 }
 
+<<<<<<< HEAD
 // 评论点赞功能
 const toggleCommentLike = (commentIndex) => {
   const comment = comments.value[commentIndex]
@@ -448,6 +530,8 @@ const toggleCommentLike = (commentIndex) => {
   }
 }
 
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 onMounted(() => {
   const liked = localStorage.getItem('music_liked_' + musicId.value)
   const collected = localStorage.getItem('music_collected_' + musicId.value)
@@ -457,17 +541,26 @@ onMounted(() => {
 </script>
 
 <style scoped>
+<<<<<<< HEAD
 /* ===== 全局白色主题 ===== */
 .music-detail.light-theme {
   background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
   min-height: 100vh;
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+=======
+/* ===== 全局 ===== */
+.music-detail {
+  background: radial-gradient(circle at top, #0f172a, #020617);
+  min-height: 100vh;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   overflow: hidden; 
   position: relative;
   display: flex;
   flex-direction: column;
 }
 
+<<<<<<< HEAD
 /* ===== 返回按钮样式 - 更新为左上角 ===== */
 .back-btn {
   position: absolute;
@@ -480,10 +573,25 @@ onMounted(() => {
   background-color: rgba(255, 255, 255, 0.95);
   color: #475569;
   font-weight: 600; 
+=======
+/* 返回按钮样式 */
+.back-btn {
+  position: fixed;
+  top: 24px; 
+  left: 35px;
+  width: 40px; 
+  height: 40px;
+  border-radius: 50%; 
+  border: none;
+  background-color: #8f96a3; 
+  color: #ffffff;
+  font-weight: 900; 
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   cursor: pointer;
   display: flex; 
   align-items: center; 
   justify-content: center;
+<<<<<<< HEAD
   gap: 8px;
   padding: 8px 16px;
   font-size: 14px;
@@ -517,6 +625,31 @@ onMounted(() => {
 .back-text {
   font-size: 14px;
   font-weight: 500;
+=======
+  font-size: 20px; 
+  z-index: 10;
+  transition: all 0.2s ease;
+  font-style: normal !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.back-btn:hover { 
+  background-color: #707c8f;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.back-btn:active { 
+  transform: scale(0.95);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.back-icon {
+  font-style: normal;
+  display: block;
+  line-height: 1;
+  font-weight: bold;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 /* ===== 主要内容布局 ===== */
@@ -526,8 +659,13 @@ onMounted(() => {
   grid-template-rows: 720px;
   gap: 20px;
   padding: 20px 5%; 
+<<<<<<< HEAD
   background-color: transparent;
   color: #1e293b;
+=======
+  background-color: #020617;
+  color: #fff;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
@@ -546,7 +684,11 @@ onMounted(() => {
   position: relative;
 }
 
+<<<<<<< HEAD
 /* 音乐互动按钮区（右上角位置） */
+=======
+/* 音乐互动按钮区（上方位置） */
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 .music-interact {
   position: absolute;
   top: 15px;
@@ -559,17 +701,26 @@ onMounted(() => {
 
 .interact-btn {
   border: none; 
+<<<<<<< HEAD
   background: rgba(255, 255, 255, 0.95);
+=======
+  background: rgba(255,255,255,0.5);
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   border-radius: 20px; 
   padding: 8px 14px;
   display: flex; 
   align-items: center; 
   gap: 6px;
+<<<<<<< HEAD
   color: #475569; 
+=======
+  color: #333; 
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   cursor: pointer; 
   font-size: 14px;
   transition: all 0.2s ease;
   backdrop-filter: blur(5px);
+<<<<<<< HEAD
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
   font-style: normal !important;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -581,6 +732,18 @@ onMounted(() => {
   background: rgba(255, 255, 255, 1);
   transform: translateY(-1px);
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+=======
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+  font-style: normal !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-width: 65px;
+}
+
+.interact-btn:hover {
+  background: rgba(255,255,255,1);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .interact-btn .icon {
@@ -594,6 +757,7 @@ onMounted(() => {
   font-size: 18px;
 }
 
+<<<<<<< HEAD
 /* 线性图标样式 */
 .icon-linear {
   width: 16px;
@@ -620,6 +784,10 @@ onMounted(() => {
 .collect-btn.active .icon, .collect-btn.active .count { 
   color: #f59e0b; 
 }
+=======
+.like-btn.active .icon, .like-btn.active .count { color: #ff4d4f; }
+.collect-btn.active .icon, .collect-btn.active .count { color: #faad14; }
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 
 .audio-stage {
   flex: 1;
@@ -638,11 +806,18 @@ onMounted(() => {
   width: 100%;
   height: 100%;
   border-radius: 20px;
+<<<<<<< HEAD
   background: linear-gradient(135deg, #ffffff, #f8fafc);
   position: relative;
   box-shadow: 0 8px 30px rgba(99, 102, 241, 0.1);
   overflow: hidden;
   border: 1px solid #e5e7eb;
+=======
+  background: linear-gradient(135deg, #1e293b, #020617);
+  position: relative;
+  box-shadow: 0 0 40px rgba(99,102,241,0.15);
+  overflow: hidden;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .cover-image {
@@ -667,16 +842,25 @@ onMounted(() => {
 .cover-title {
   font-size: 32px;
   letter-spacing: 4px;
+<<<<<<< HEAD
   color: #4f46e5;
   margin-bottom: 8px;
   font-weight: 700;
+=======
+  color: #c7d2fe;
+  margin-bottom: 8px;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .cover-sub {
   font-size: 12px;
+<<<<<<< HEAD
   color: #6b7280;
   letter-spacing: 2px;
   font-weight: 500;
+=======
+  color: #94a3b8;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 /* 播放控制按钮 */
@@ -731,29 +915,44 @@ onMounted(() => {
 .player { 
   height: 88px;
   width: 100%; 
+<<<<<<< HEAD
   border-top: 1px solid #e5e7eb; 
   background: #ffffff; 
+=======
+  border-top: 1px solid #1e293b; 
+  background: #020617; 
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   padding: 12px 24px;
   box-sizing: border-box; 
   display: flex; 
   align-items: center; 
   flex-shrink: 0; 
+<<<<<<< HEAD
   border-radius: 0 0 12px 12px;
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 /* ===== 右侧详情 ===== */
 .right {
   grid-column: 2;
   grid-row: 1;
+<<<<<<< HEAD
   background: #ffffff;
+=======
+  background: #020617;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   height: 100%;
   position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+<<<<<<< HEAD
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
   border: 1px solid #e5e7eb;
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 /* 滚动容器 */
@@ -761,7 +960,11 @@ onMounted(() => {
   flex: 1;
   overflow-y: auto;
   position: relative;
+<<<<<<< HEAD
   padding-bottom: 20px;
+=======
+  padding-bottom: 120px; /* 为底部固定按钮预留空间 */
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .right-scroll-container::-webkit-scrollbar {
@@ -769,8 +972,12 @@ onMounted(() => {
 }
 
 .right-scroll-container::-webkit-scrollbar-track {
+<<<<<<< HEAD
   background: #f8fafc;
   border-radius: 3px;
+=======
+  background: transparent;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .right-scroll-container::-webkit-scrollbar-thumb {
@@ -786,6 +993,7 @@ onMounted(() => {
   padding: 28px 32px 20px;
 }
 
+<<<<<<< HEAD
 /* ===== 一键同款按钮 ===== */
 .generate-container {
   flex-shrink: 0;
@@ -797,6 +1005,23 @@ onMounted(() => {
   display: flex;
   align-items: center;
   border-radius: 0 0 16px 16px;
+=======
+/* ===== 一键同款按钮 - 固定在右侧底部 ===== */
+.right-bottom-fixed {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px 32px;
+  background: #020617;
+  border-top: 1px solid #1e293b;
+  z-index: 100;
+  height: 120px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .generate-btn {
@@ -822,46 +1047,72 @@ onMounted(() => {
   box-shadow: 0 12px 30px rgba(139, 92, 246, 0.4);
 }
 
+<<<<<<< HEAD
 .btn-icon-linear {
   width: 20px;
   height: 20px;
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
+=======
+.btn-icon {
+  font-size: 20px;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .btn-text {
   font-size: 16px;
 }
 
+<<<<<<< HEAD
 /* 以下是白色主题的样式修改 */
+=======
+/* 以下是原有的样式，保持不变 */
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 .author {
   display: flex;
   align-items: center;
   margin-bottom: 16px;
   padding: 12px;
   border-radius: 14px;
+<<<<<<< HEAD
   background: #f8fafc;
   border: 1px solid #e5e7eb;
+=======
+  background: rgba(15,23,42,0.6);
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .avatar {
   width: 44px;
   height: 44px;
   border-radius: 50%;
+<<<<<<< HEAD
   background: #e5e7eb;
+=======
+  background: #334155;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   margin-right: 12px;
 }
 
 .name {
+<<<<<<< HEAD
   color: #1e293b;
   font-size: 14px;
   font-weight: 600;
+=======
+  color: #f8fafc;
+  font-size: 14px;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .id {
   font-size: 12px;
+<<<<<<< HEAD
   color: #64748b;
+=======
+  color: #94a3b8;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .follow {
@@ -870,6 +1121,7 @@ onMounted(() => {
   border-radius: 999px;
   border: 1px solid #6366f1;
   background: transparent;
+<<<<<<< HEAD
   color: #6366f1;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -879,20 +1131,38 @@ onMounted(() => {
 
 .follow:hover {
   background: rgba(99, 102, 241, 0.1);
+=======
+  color: #a5b4fc;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.follow:hover {
+  background: rgba(99,102,241,0.12);
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .title {
   font-size: 24px;
+<<<<<<< HEAD
   color: #1e293b;
   margin-bottom: 6px;
   font-weight: 700;
+=======
+  color: #f8fafc;
+  margin-bottom: 6px;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .meta {
   display: flex;
   gap: 16px;
   font-size: 12px;
+<<<<<<< HEAD
   color: #64748b;
+=======
+  color: #94a3b8;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   margin-bottom: 12px;
 }
 
@@ -901,12 +1171,19 @@ onMounted(() => {
   font-size: 12px;
   padding: 4px 10px;
   border-radius: 999px;
+<<<<<<< HEAD
   border: 1px solid #e5e7eb;
   color: #6366f1;
   margin-right: 8px;
   margin-bottom: 8px;
   background: rgba(99, 102, 241, 0.05);
   font-weight: 500;
+=======
+  border: 1px solid #1e293b;
+  color: #a5b4fc;
+  margin-right: 8px;
+  margin-bottom: 8px;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 section {
@@ -921,7 +1198,11 @@ section::before {
   left: 0;
   width: 32px;
   height: 1px;
+<<<<<<< HEAD
   background: #e5e7eb;
+=======
+  background: #1e293b;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .section-header {
@@ -934,14 +1215,23 @@ section::before {
 
 .section-header h2 {
   font-size: 15px;
+<<<<<<< HEAD
   color: #1e293b;
   margin: 0;
   font-weight: 600;
+=======
+  color: #e5e7eb;
+  margin: 0;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .section-header h3 {
   font-size: 14px;
+<<<<<<< HEAD
   color: #1e293b;
+=======
+  color: #e5e7eb;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   margin: 0;
   font-weight: 600;
 }
@@ -976,7 +1266,11 @@ section::before {
 
 .desc {
   font-size: 14px;
+<<<<<<< HEAD
   color: #475569;
+=======
+  color: #cbd5f5;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   line-height: 1.6;
   margin: 0;
 }
@@ -994,51 +1288,87 @@ section::before {
 }
 
 .param-item {
+<<<<<<< HEAD
   background: #f8fafc;
   border-radius: 10px;
   padding: 12px;
   border: 1px solid #e5e7eb;
+=======
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 10px;
+  padding: 12px;
+  border: 1px solid #1e293b;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .param-label {
   font-size: 12px;
+<<<<<<< HEAD
   color: #64748b;
+=======
+  color: #94a3b8;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   margin-bottom: 4px;
 }
 
 .param-value {
   font-size: 14px;
+<<<<<<< HEAD
   color: #1e293b;
+=======
+  color: #f8fafc;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   font-weight: 500;
 }
 
 .param-block {
+<<<<<<< HEAD
   background: #f8fafc;
   border-radius: 10px;
   padding: 12px;
   border: 1px solid #e5e7eb;
+=======
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 10px;
+  padding: 12px;
+  border: 1px solid #1e293b;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   margin-bottom: 12px;
 }
 
 .param-block-label {
   font-size: 12px;
+<<<<<<< HEAD
   color: #64748b;
+=======
+  color: #94a3b8;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   margin-bottom: 8px;
   font-weight: 500;
 }
 
 .param-block-content {
   font-size: 14px;
+<<<<<<< HEAD
   color: #475569;
+=======
+  color: #cbd5f5;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   line-height: 1.5;
   word-break: break-word;
 }
 
 /* ===== 歌词区域 ===== */
 .lyrics-section {
+<<<<<<< HEAD
   background: #f8fafc;
   border-radius: 10px;
   border: 1px solid #e5e7eb;
+=======
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   overflow: hidden;
   margin-top: 16px;
 }
@@ -1046,8 +1376,13 @@ section::before {
 .lyrics-section .section-header {
   padding: 14px 16px;
   margin-bottom: 0;
+<<<<<<< HEAD
   border-bottom: 1px solid #e5e7eb;
   background: #f1f5f9;
+=======
+  border-bottom: 1px solid #1e293b;
+  background: rgba(15, 23, 42, 0.6);
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .lyrics-content {
@@ -1066,7 +1401,11 @@ section::before {
   padding: 20px 16px;
   font-size: 14px;
   line-height: 1.8;
+<<<<<<< HEAD
   color: #475569;
+=======
+  color: #cbd5f5;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 .verse {
@@ -1079,19 +1418,32 @@ section::before {
 
 .verse p:first-child {
   color: #6366f1;
+<<<<<<< HEAD
   font-weight: 600;
+=======
+  font-weight: 500;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   margin-bottom: 10px;
   font-size: 13px;
 }
 
+<<<<<<< HEAD
 /* ===== 评论区 ===== */
+=======
+/* ===== 评论区 - 在整个页面最底部 ===== */
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 .comment-section {
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
   padding: 20px 5%;
+<<<<<<< HEAD
   background-color: #ffffff;
   border-top: 1px solid #e5e7eb;
+=======
+  background-color: #020617;
+  border-top: 1px solid #1e293b;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 
 /* 评论输入栏 */
@@ -1111,29 +1463,48 @@ section::before {
   border-radius: 50%; 
   object-fit: cover; 
   flex-shrink: 0;
+<<<<<<< HEAD
   border: 2px solid #f1f5f9;
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 .comment-input {
   flex: 1; 
   padding: 8px 14px; 
+<<<<<<< HEAD
   border: 1px solid #e5e7eb;
+=======
+  border: 1px solid #1e293b;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   border-radius: 20px; 
   outline: none; 
   font-size: 14px;
   height: 40px; 
   transition: border-color 0.2s ease;
+<<<<<<< HEAD
   background: #ffffff;
   color: #1e293b;
+=======
+  background: rgba(30, 41, 59, 0.4);
+  color: #f8fafc;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   font-style: normal;
 }
 .comment-input:focus {
   border-color: #6366f1; 
   border-width: 1px;
   outline: none; 
+<<<<<<< HEAD
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
 }
 .comment-input::placeholder {
   color: #94a3b8;
+=======
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1);
+}
+.comment-input::placeholder {
+  color: #64748b;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 .send-btn {
   padding: 8px 20px; 
@@ -1146,6 +1517,7 @@ section::before {
   height: 40px; 
   transition: all 0.2s ease; 
   font-style: normal;
+<<<<<<< HEAD
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -1167,6 +1539,9 @@ section::before {
   font-weight: 500;
 }
 
+=======
+}
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 .send-btn:hover { 
   background: linear-gradient(135deg, #4f46e5, #4338ca); 
 }
@@ -1178,9 +1553,15 @@ section::before {
 .comment-list {
   width: 100%; 
   margin: 0 auto;
+<<<<<<< HEAD
   background: #f8fafc; 
   border-radius: 12px; 
   border: 1px solid #e5e7eb;
+=======
+  background: rgba(15, 23, 42, 0.6); 
+  border-radius: 8px; 
+  border: 1px solid #1e293b;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   padding: 16px; 
   min-height: 120px;
 }
@@ -1188,9 +1569,15 @@ section::before {
 .empty-comment {
   width: 100%; 
   margin: 0 auto;
+<<<<<<< HEAD
   background: #f8fafc; 
   border-radius: 12px; 
   border: 1px solid #e5e7eb;
+=======
+  background: rgba(15, 23, 42, 0.6); 
+  border-radius: 8px; 
+  border: 1px solid #1e293b;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   padding: 40px 20px; 
   min-height: 120px;
   display: flex; 
@@ -1205,6 +1592,7 @@ section::before {
   align-items: center; 
   gap: 12px; 
 }
+<<<<<<< HEAD
 .empty-icon-linear { 
   width: 48px;
   height: 48px;
@@ -1213,6 +1601,11 @@ section::before {
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.5;
+=======
+.empty-icon { 
+  font-size: 48px; 
+  opacity: 0.5; 
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 .empty-text { 
   font-size: 14px; 
@@ -1224,7 +1617,11 @@ section::before {
 .comment-title { 
   font-size: 18px; 
   margin-bottom: 20px; 
+<<<<<<< HEAD
   color: #4f46e5; 
+=======
+  color: #a5b4fc; 
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   font-weight: 600; 
   font-style: normal; 
   border-left: 3px solid #6366f1;
@@ -1234,8 +1631,13 @@ section::before {
   display: flex; 
   gap: 12px; 
   padding: 16px; 
+<<<<<<< HEAD
   border-bottom: 1px solid #e5e7eb; 
   background: #ffffff;
+=======
+  border-bottom: 1px solid #1e293b; 
+  background: rgba(15, 23, 42, 0.4);
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   border-radius: 8px;
   margin-bottom: 12px;
 }
@@ -1247,7 +1649,11 @@ section::before {
   width: 36px; 
   height: 36px; 
   border-radius: 50%; 
+<<<<<<< HEAD
   object-fit: cover;
+=======
+  background: #334155;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   flex-shrink: 0; 
 }
 .comment-author { 
@@ -1255,11 +1661,16 @@ section::before {
   font-size: 14px; 
   margin-bottom: 4px; 
   display: block; 
+<<<<<<< HEAD
   color: #1e293b;
+=======
+  color: #f8fafc;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   font-style: normal; 
 }
 .comment-text { 
   font-size: 14px; 
+<<<<<<< HEAD
   color: #475569; 
   margin-bottom: 4px; 
   word-break: break-word; 
@@ -1273,12 +1684,19 @@ section::before {
   align-items: center;
   gap: 16px;
   margin-top: 8px;
+=======
+  color: #cbd5f5; 
+  margin-bottom: 4px; 
+  word-break: break-word; 
+  font-style: normal; 
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 }
 .comment-time { 
   font-size: 12px; 
   color: #94a3b8; 
   font-style: normal; 
 }
+<<<<<<< HEAD
 .comment-like-btn {
   display: flex;
   align-items: center;
@@ -1297,6 +1715,8 @@ section::before {
 .comment-like-btn.active {
   color: #ff4d4f;
 }
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 
 /* 响应式调整 */
 @media (max-width: 1200px) {
@@ -1320,12 +1740,16 @@ section::before {
     min-height: 40vh;
   }
   
+<<<<<<< HEAD
   .back-btn {
     top: 80px;
     left: 20px;
   }
   
   .generate-container {
+=======
+  .right-bottom-fixed {
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
     position: sticky;
     bottom: 0;
     height: auto;
@@ -1344,6 +1768,7 @@ section::before {
 
 @media (max-width: 768px) {
   .back-btn {
+<<<<<<< HEAD
     top: 70px;
     left: 16px;
     height: 36px;
@@ -1365,6 +1790,33 @@ section::before {
     gap: 12px;
   }
   
+=======
+    top: 16px;
+    left: 16px;
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+  
+  .music-content {
+    padding: 16px;
+    gap: 12px;
+  }
+  
+  .right-content {
+    padding: 20px 16px;
+  }
+  
+  .right-bottom-fixed {
+    padding: 12px 16px;
+  }
+  
+  .generate-btn {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+  
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   .music-interact {
     top: 10px;
     right: 10px;
@@ -1374,12 +1826,16 @@ section::before {
   .interact-btn {
     padding: 6px 10px;
     font-size: 12px;
+<<<<<<< HEAD
     min-width: auto;
   }
   
   .icon-linear {
     width: 14px;
     height: 14px;
+=======
+    min-width: 55px;
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   }
   
   .play-btn {
@@ -1392,6 +1848,7 @@ section::before {
     height: 24px;
   }
   
+<<<<<<< HEAD
   .right-content {
     padding: 20px 16px;
   }
@@ -1405,11 +1862,14 @@ section::before {
     font-size: 14px;
   }
   
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
   .comment-input-bar {
     padding: 0;
     height: 56px;
   }
   
+<<<<<<< HEAD
   .send-btn {
     padding: 8px 16px;
     min-width: 70px;
@@ -1450,4 +1910,10 @@ section::before {
     font-size: 11px;
   }
 }
+=======
+  .comment-list {
+    padding: 12px;
+  }
+} 
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 </style>

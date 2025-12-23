@@ -1,7 +1,11 @@
 <template>
+<<<<<<< HEAD
   <div class="model-card bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-all duration-300"
   @click="handleCardClick"
   >
+=======
+  <div class="model-card bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-all duration-300">
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
     <!-- 模型图片 -->
     <div class="relative aspect-video overflow-hidden">
       <img 
@@ -116,9 +120,12 @@
 
 <script setup>
 import { computed } from 'vue'
+<<<<<<< HEAD
 import router from '@/router'
 
 const router = useRouter()
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 
 const props = defineProps({
   model: {
@@ -160,6 +167,7 @@ const formatNumber = (num) => {
   }
   return num.toString()
 }
+<<<<<<< HEAD
 
 const handleCardClick = () => {
   router.push({
@@ -167,6 +175,8 @@ const handleCardClick = () => {
     params: { id: props.model.id }
   })
 }
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 </script>
 
 <style scoped>

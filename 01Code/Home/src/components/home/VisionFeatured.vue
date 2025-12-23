@@ -351,8 +351,12 @@
           v-for="model in displayedModels"
           :key="model.id"
           class="model-item bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-all duration-300 group relative"
+<<<<<<< HEAD
           @click="goToModelDetail(model.id)" 
           >
+=======
+        >
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
           <!-- 模型图片 -->
           <div class="relative aspect-video overflow-hidden">
             <img 
@@ -517,6 +521,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import WorkCard from './WorkCard.vue'
+<<<<<<< HEAD
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -528,6 +533,8 @@ const goToModelDetail = (modelId) => {
     params: { id: modelId }
   })
 }
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 
 // 导航标签数据
 const navigationTabs = ref([

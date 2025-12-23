@@ -13,10 +13,30 @@
     <version>0.0.1-SNAPSHOT</version>
     <name>Service</name>
     <description>Service</description>
+<<<<<<< HEAD
+=======
+    <url/>
+    <licenses>
+        <license/>
+    </licenses>
+    <developers>
+        <developer/>
+    </developers>
+    <scm>
+        <connection/>
+        <developerConnection/>
+        <tag/>
+        <url/>
+    </scm>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
     <properties>
         <java.version>21</java.version>
     </properties>
     <dependencies>
+<<<<<<< HEAD
+=======
+
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
         <!-- Spring Boot Starters -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -24,12 +44,17 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+<<<<<<< HEAD
             <artifactId>spring-boot-starter-web</artifactId>
+=======
+            <artifactId>spring-boot-starter-jersey</artifactId>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+<<<<<<< HEAD
 
         <!-- 移除Jersey依赖（冲突） -->
         <!-- <dependency>
@@ -42,6 +67,18 @@
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-boot-starter</artifactId>
             <version>3.5.7</version>
+=======
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- MyBatis -->
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter</artifactId>
+            <version>3.0.5</version>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
         </dependency>
 
         <dependency>
@@ -58,6 +95,7 @@
             <scope>runtime</scope>
         </dependency>
 
+<<<<<<< HEAD
         <!-- 移除旧的MyBatis依赖（与MyBatis-Plus冲突） -->
         <!-- <dependency>
             <groupId>org.mybatis.spring.boot</groupId>
@@ -65,11 +103,22 @@
             <version>3.0.5</version>
         </dependency> -->
 
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+<<<<<<< HEAD
+=======
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter-test</artifactId>
+            <version>3.0.5</version>
+            <scope>test</scope>
+        </dependency>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 
         <!-- Lombok -->
         <dependency>
@@ -97,6 +146,7 @@
             <scope>runtime</scope>
         </dependency>
 
+<<<<<<< HEAD
         <!-- Swagger/OpenAPI 3.0 -->
         <dependency>
             <groupId>org.springdoc</groupId>
@@ -109,6 +159,8 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 
         <dependency>
             <groupId>org.springframework.security</groupId>
@@ -122,6 +174,7 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+<<<<<<< HEAD
                 <configuration>
                     <excludes>
                         <exclude>
@@ -134,3 +187,11 @@
         </plugins>
     </build>
 </project>
+=======
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
+
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63

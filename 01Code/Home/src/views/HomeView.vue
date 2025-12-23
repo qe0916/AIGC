@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 <!-- HomeView.vue -->
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
 <template>
   <div class="flex flex-col min-h-screen">
     <Navbar />
@@ -6,7 +9,10 @@
     <div class="pt-16">
       <Banner />
       <QuickEntry />
+<<<<<<< HEAD
       <!-- 注意：这里不需要传递 initial-tab 了，因为 AcademyAndVisionTabs 会自己处理 -->
+=======
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
       <AcademyAndVisionTabs />
       <AiAssistant />     
     </div>
@@ -21,4 +27,11 @@ import QuickEntry from '@/components/home/QuickEntry.vue'
 import AcademyAndVisionTabs from '@/components/home/AcademyAndVisionTabs.vue'
 import AiAssistant from '@/components/layout/AiAssistant.vue'
 import Footer from '@/components/layout/Footer.vue'
+<<<<<<< HEAD
 </script>
+=======
+</script>
+
+<style scoped>
+</style>
+>>>>>>> 549e5c3c3074cbdabc0163af91d35ab1ff311a63
