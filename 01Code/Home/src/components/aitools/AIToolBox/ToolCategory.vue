@@ -1,9 +1,9 @@
 <template>
-  <div class="ai-toolbox-tool-category-section">
-    <h2 class="ai-toolbox-tool-category-title">
+  <div class="ai-toolbox-category-section">
+    <h2 class="ai-toolbox-category-title">
       {{ category.name || category.title }}
     </h2>
-    <div class="ai-toolbox-tools-grid">
+    <div class="ai-toolbox-category-grid">
       <AiToolboxToolCard
         v-for="tool in category.tools"
         :key="tool.id"
@@ -32,21 +32,49 @@ export default {
 </script>
 
 <style scoped>
-/* 样式在ai-tools.css中定义，这里可以添加一些特定样式 */
-.ai-toolbox-tool-category-section {
-  margin-bottom: 2.5rem;
+/* 分类区域样式 */
+.ai-toolbox-category-section {
+  margin-bottom: 40px;
 }
 
-.ai-toolbox-tool-category-title {
-  font-size: 1.5rem;
+/* 分类标题 */
+.ai-toolbox-category-title {
+  font-size: 20px;
   font-weight: 600;
-  margin-bottom: 1.5rem;
   color: #111827;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f3f4f6;
+  position: relative;
 }
 
-.ai-toolbox-tools-grid {
+.ai-toolbox-category-title::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 80px;
+  height: 2px;
+  background-color: #6366f1;
+}
+
+/* 网格布局 - 一行3个卡片 */
+.ai-toolbox-category-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* 响应式调整 */
+@media (max-width: 1024px) {
+  .ai-toolbox-category-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .ai-toolbox-category-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

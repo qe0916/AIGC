@@ -92,41 +92,73 @@ export default {
 </script>
 
 <style scoped>
-/* 确保AI工具箱的样式生效 */
+/* 确保AI工具箱整体样式不被Tailwind覆盖 */
 .ai-toolbox {
   min-height: 100vh;
-  background-color: var(--bg-secondary);
+  background-color: #f9fafb;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .ai-toolbox-header {
-  padding: 1.5rem 0;
-  background-color: var(--bg-primary);
-  border-bottom: 1px solid var(--border-color);
+  padding: 32px 0;
+  background-color: white;
+  border-bottom: 1px solid #e5e7eb;
 }
 
 .ai-toolbox-title {
-  font-size: 1.875rem;
+  font-size: 32px;
   font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 0.5rem;
+  color: #111827;
+  margin-bottom: 8px;
 }
 
 .ai-toolbox-subtitle {
-  font-size: 1rem;
-  color: var(--text-secondary);
+  font-size: 16px;
+  color: #6b7280;
 }
 
 .ai-toolbox-container {
   display: flex;
-  padding: 2rem 0;
-  gap: 2rem;
+  padding: 32px 0;
+  gap: 32px;
+  max-width: 1280px;
+  margin: 0 auto;
 }
 
 .ai-toolbox-sidebar {
-  flex: 0 0 16rem;
+  flex: 0 0 280px;
+  min-width: 280px;
 }
 
 .ai-toolbox-content {
   flex: 1;
+  min-width: 0; /* 防止内容溢出 */
+}
+
+/* 强制重置工具卡片布局 */
+.ai-toolbox-content :deep(.ai-toolbox-category-grid) {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 24px !important;
+}
+
+@media (max-width: 1024px) {
+  .ai-toolbox-container {
+    flex-direction: column;
+  }
+  
+  .ai-toolbox-sidebar {
+    width: 100%;
+  }
+  
+  .ai-toolbox-content :deep(.ai-toolbox-category-grid) {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .ai-toolbox-content :deep(.ai-toolbox-category-grid) {
+    grid-template-columns: 1fr !important;
+  }
 }
 </style>
