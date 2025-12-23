@@ -27,6 +27,26 @@ import YSZZSoundEffectVoiceOver from '../../views/aigc/YSZZ/SoundEffectVoiceOver
 import YSZZStoryboardGeneration from '../../views/aigc/YSZZ/StoryboardGeneration.vue'
 import YSZZVideoEditing from '../../views/aigc/YSZZ/VideoEditing.vue'
 import YSZZVideoProduction from '../../views/aigc/YSZZ/VideoProduction.vue'
+import ProductDesign from '../../views/aigc/DZSW/ImageGeneration.vue'
+import Videocreate from '../../views/aigc/DZSW/videocreate.vue'
+import CopyWriting from '../../views/aigc/DZSW/CopywritingDesign.vue'
+import TextCreate from '../../views/aigc/SJCD/TextCreate.vue'
+import FontDesign from '../../views/aigc/SJCD/FontDesign.vue'
+import IllustrationGeneration from '../../views/aigc/SJCD/IllustrationGeneration.vue'
+import SJCDvideocreate from '../../views/aigc/SJCD/viedocreate.vue'
+import LogoDesign from '../../views/aigc/SJCD/LogoDesign.vue'
+import ScriptWriting from '../../views/aigc/DMZZ/ScriptWriting.vue'
+import DMImageGeneration from '../../views/aigc/DMZZ/ImageGeneration.vue'
+import DMvideoCreate from '../../views/aigc/DMZZ/DMvideoCreate.vue'
+import DMmusicGeneration from '@/views/aigc/DMZZ/DMmusicGeneration.vue'
+import DMsoundEffects from '@/views/aigc/DMZZ/DMsoundEffects.vue'
+import AnimationClip from '@/views/aigc/DMZZ/AnimationClip.vue'
+import PlotSetting from '@/views/aigc/YXYS/PlotSetting.vue'
+import YXImageDesign from '@/views/aigc/YXYS/YXImageDesign.vue'
+import SceneGeneration from '@/views/aigc/YXYS/SceneGeneration.vue'
+import IconDesign from '@/views/aigc/YXYS/IconDesign.vue'
+import PromotionalMaterials from '@/views/aigc/YXYS/PromotionalMaterials.vue'
+
 
 const routes = [
   // 服装设计-灵感生成
@@ -177,6 +197,120 @@ const routes = [
     path: '/short-video/video-production',
     name: 'YSZZVideoProduction',
     component: YSZZVideoProduction
+  },
+  // 电子商务-商品图生成
+  {
+    path: '/e-commerce/product-design',
+    name: 'ProductDesign',
+    component: ProductDesign
+  },
+  // 电子商务-视频制作
+  {
+    path: '/e-commerce/video-creation',
+    name: 'Videocreate',
+    component: Videocreate
+  },
+  // 电子商务-文案设计
+  {
+    path: '/e-commerce/copy-writing',
+    name: 'CopyWriting',
+    component: CopyWriting
+  },
+  // 视觉传达-文本生成
+  {
+    path: '/visual-communication/text-creation',
+    name: 'TextCreate',
+    component: TextCreate
+  },
+  // 视觉传达-字体设计
+  {
+    path: '/visual-communication/font-design',
+    name: 'FontDesign',
+    component: FontDesign
+  },
+  // 视觉传达-插画生成
+  {
+    path: '/visual-communication/illustration-creation',
+    name: 'IllustrationGeneration',
+    component: IllustrationGeneration
+  },
+  // 视觉传达-视频制作
+  {
+    path: '/visual-communication/video-creation',
+    name: 'SJCDvideocreate',
+    component: SJCDvideocreate
+  },
+  // 视觉传达-logo设计
+  {
+    path: '/visual-communication/logo-design',
+    name: 'LogoDesign',
+    component: LogoDesign
+  },
+  // 动漫制作-剧本创作
+  {
+    path: '/cartoon-creation/script-writing',
+    name: 'ScriptWriting',
+    component: ScriptWriting
+  },
+  // 动漫制作-配图生成
+  {
+    path: '/cartoon-creation/picture-creation',
+    name: 'DMImageGeneration',
+    component: DMImageGeneration
+  },
+  // 动漫制作-视频创作
+  {
+    path: '/cartoon-creation/video-creation',
+    name: 'DMvideoCreate',
+    component: DMvideoCreate
+  },
+  // 动漫制作-音乐生成
+  {
+    path: '/cartoon-creation/music-creation',
+    name: 'DMmusicGeneration',
+    component: DMmusicGeneration
+  },
+  // 动漫制作-音效配音
+  {
+    path: '/cartoon-creation/sound-effect-creation',
+    name: 'DMsoundEffects',
+    component: DMsoundEffects
+  },
+  // 动漫制作-动画剪辑
+  {
+    path: '/cartoon-creation/animation-editing',
+    name: 'AnimationClip',
+    component: AnimationClip
+  },
+  // 游戏艺术-剧情设定
+  {
+    path: '/game-art/story-setting',
+    name: 'PlotSetting',
+    component: PlotSetting
+  },
+  // 游戏艺术-形象设计
+  {
+    path: '/game-art/character-design',
+    name: 'YXImageDesign',
+    component: YXImageDesign
+  },
+  // 游戏艺术-场景生成
+  {
+    path: '/game-art/scene-creation',
+    name: 'SceneGeneration',
+    component: SceneGeneration
+  },
+  // 游戏艺术-图标设计
+  {
+    path: '/game-art/icon-design',
+    name: 'IconDesign',
+    component: IconDesign
+  },
+  // 游戏艺术-宣传物料
+  {
+    path: '/game-art/promotional-materials',
+    name: 'PromotionalMaterials',
+    component: PromotionalMaterials
   },
   {
     path: '/aigc-home',

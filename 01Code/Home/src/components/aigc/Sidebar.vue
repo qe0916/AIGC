@@ -150,6 +150,29 @@ const routeToMenuMap = {
   '/short-video/music-generation': '5-4',
   '/short-video/sound-effect': '5-5',
   '/short-video/video-editing': '5-6',
+  //电子商务
+  '/e-commerce/product-design': '6-1',
+  '/e-commerce/video-creation': '6-2',
+  '/e-commerce/copy-writing':'6-3',
+  //视觉传达
+  'visual-communication/text-creation': '7-1',
+  'visual-communication/font-design': '7-2',
+  'visual-communication/illustration-creation': '7-3',
+  'visual-communication/video-creation': '7-4',
+  'visual-communication/logo-design': '7-5',
+  //动漫制作
+  'cartoon-creation/script-writing': '8-1',
+  'cartoon-creation/picture-creation': '8-2',
+  'cartoon-creation/video-creation': '8-3',
+  'cartoon-creation/music-creation': '8-4',
+  'cartoon-creation/sound-effect-creation': '8-5',
+  'cartoon-creation/animation-editing': '8-6',
+  //游戏艺术
+  'game-art/story-setting': '9-1',
+  'game-art/character-design': '9-2',
+  'game-art/scene-creation': '9-3',
+  'game-art/icon-design': '9-4',
+  'game-art/promotional-materials': '9-5',
   // AIGC首页
   '/aigc-home': ''
 }
@@ -191,33 +214,30 @@ const handleSubjectClick = (index) => {
   if (index === '5-5') router.push('/short-video/sound-effect') 
   if (index === '5-6') router.push('/short-video/video-editing') 
   
-  // 电子商务（6-*）
-  if (index === '6-1') router.push('/digital-media/image-generation') 
-  if (index === '6-2') router.push('/digital-media/video-production') 
-  if (index === '6-3') router.push('/fashion/marketing') 
-  
-  // 视觉传达（7-*）
-  if (index === '7-1') router.push('/fashion/marketing') 
-  if (index === '7-2') router.push('/digital-media/image-generation') 
-  if (index === '7-3') router.push('/digital-media/image-generation') 
-  if (index === '7-4') router.push('/digital-media/video-production') 
-  if (index === '7-5') router.push('/digital-media/image-generation') 
-  
-  // 动漫制作（8-*）
-  if (index === '8-1') router.push('/short-video/script-creation') 
-  if (index === '8-2') router.push('/digital-media/image-generation') 
-  if (index === '8-3') router.push('/digital-media/video-production') 
-  if (index === '8-4') router.push('/digital-media/music-generation') 
-  if (index === '8-5') router.push('/digital-media/sound-effect') 
-  if (index === '8-6') router.push('/digital-media/video-editing') 
-  
-  // 游戏艺术（9-*）
-  if (index === '9-1') router.push('/short-video/script-creation') 
-  if (index === '9-2') router.push('/digital-media/image-generation') 
-  if (index === '9-3') router.push('/digital-media/image-generation') 
-  if (index === '9-4') router.push('/digital-media/image-generation') 
-  if (index === '9-5') router.push('/digital-media/image-generation') 
-  
+  //电子商务 （6-*）
+  if (index === '6-1') router.push('/e-commerce/product-design')
+  if (index === '6-2') router.push('/e-commerce/video-creation')
+  if (index === '6-3') router.push('/e-commerce/copy-writing')
+  //视觉传达 （7-*）
+  if (index === '7-1') router.push('/visual-communication/text-creation')
+  if (index === '7-2') router.push('/visual-communication/font-design')
+  if (index === '7-3') router.push('/visual-communication/illustration-creation')
+  if (index === '7-4') router.push('/visual-communication/video-creation')
+  if (index === '7-5') router.push('/visual-communication/logo-design')
+  //动漫制作 （8-*）
+  if (index === '8-1') router.push('/cartoon-creation/script-writing' )
+  if (index === '8-2') router.push('/cartoon-creation/picture-creation')
+  if (index === '8-3') router.push('/cartoon-creation/video-creation')
+  if (index === '8-4') router.push('/cartoon-creation/music-creation')  
+  if (index === '8-5') router.push('/cartoon-creation/sound-effect-creation')
+  if (index === '8-6') router.push('/cartoon-creation/animation-editing')
+  //游戏艺术 （9-*）
+  if (index === '9-1') router.push('/game-art/story-setting')
+  if (index === '9-2') router.push('/game-art/character-design')
+  if (index === '9-3') router.push('/game-art/scene-creation')
+  if (index === '9-4') router.push('/game-art/icon-design')
+  if (index === '9-5') router.push('/game-art/promotional-materials')
+ 
   // 陶瓷艺术（10-*）
   if (index === '10-1') router.push('/fashion/inspiration') 
   if (index === '10-2') router.push('/fashion/detail') 
