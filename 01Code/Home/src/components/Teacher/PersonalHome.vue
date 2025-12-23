@@ -4,7 +4,7 @@
     <!-- 1. 个人信息模块 -->
     <el-card class="info-card">
       <div class="info-header">
-        <el-avatar class="info-avatar" :size="100" :src="userInfo.avatar" />
+        <el-avatar class="info-avatar" :size="100" src="https://picsum.photos/id/1005/200/200" />
         <div class="info-main">
           <div class="info-name-section">
             <h2 class="info-name">{{ userInfo.username }}</h2>

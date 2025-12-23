@@ -21,24 +21,14 @@
           >
             <!-- 用户信息区（折叠时隐藏） -->
             <div class="user-info" v-show="!isCollapse">
-              <el-avatar class="user-avatar" />
+              <el-avatar class="user-avatar" src="https://picsum.photos/id/1005/200/200" />
               <div class="user-name">
-                <span>小谭</span>
-                <el-icon class="edit-icon"><Edit /></el-icon>
+                <span>{{ userInfo.username || '默认教师' }}</span>
+                <el-icon class="edit-icon" @click="editDialogVisible = true"><Edit /></el-icon>
               </div>
               <div class="user-auth">
                 <el-tag size="small">职业认证</el-tag>
                 <el-tag size="small">实名认证</el-tag>
-              </div>
-              <div class="user-data">
-                <div>
-                  <p>2315</p>
-                  <p>我的经验值</p>
-                </div>
-                <div>
-                  <p>1826</p>
-                  <p>我的金币</p>
-                </div>
               </div>
               <el-card class="sign-card">
                 <div class="sign-content">
@@ -119,7 +109,7 @@
           <el-main class="main-content">
             <!-- 视角切换按钮：仅个人主页（默认子路由）显示 -->
             <div class="view-switch" v-if="route.path === '/personal-center'">
-              <el-radio-group v-model="viewMode" size="small">
+              <el-radio-group v-model="viewMode" size="small" @change="fetchTeacherData">
                 <el-radio-button label="my">我的视角</el-radio-button>
                 <el-radio-button label="visitor">访客视角</el-radio-button>
               </el-radio-group>
@@ -138,7 +128,12 @@
               title="编辑资料"
               width="600px"
             >
-              <el-form :model="userForm" label-width="100px">
+              <el-form 
+                ref="editFormRef"
+                :model="userForm" 
+                label-width="100px"
+                :rules="editFormRules"
+              >
                 <el-form-item label="头像">
                   <el-upload
                     class="avatar-uploader"
@@ -146,23 +141,23 @@
                     :show-file-list="false"
                     :auto-upload="false"
                   >
-                    <el-avatar class="upload-avatar" :size="100" />
+                    <el-avatar class="upload-avatar" :size="100" src="https://picsum.photos/id/1005/200/200" />
                   </el-upload>
                 </el-form-item>
-                <el-form-item label="用户名">
-                  <el-input v-model="userForm.username" />
+                <el-form-item label="用户名" prop="username">
+                  <el-input v-model="userForm.username" placeholder="请输入用户名" />
                 </el-form-item>
-                <el-form-item label="个性签名">
-                  <el-input v-model="userForm.signature" type="textarea" :rows="2" />
+                <el-form-item label="个性签名" prop="signature">
+                  <el-input v-model="userForm.signature" type="textarea" :rows="2" placeholder="请输入个性签名" />
                 </el-form-item>
-                <el-form-item label="手机号">
-                  <el-input v-model="userForm.phone" />
+                <el-form-item label="手机号" prop="phone">
+                  <el-input v-model="userForm.phone" placeholder="请输入手机号" />
                 </el-form-item>
-                <el-form-item label="微信">
-                  <el-input v-model="userForm.wechat" />
+                <el-form-item label="微信" prop="wechat">
+                  <el-input v-model="userForm.wechat" placeholder="请输入微信号" />
                 </el-form-item>
-                <el-form-item label="所属组织">
-                  <el-input v-model="userForm.organization" />
+                <el-form-item label="所属组织" prop="organization">
+                  <el-input v-model="userForm.organization" placeholder="请输入所属组织" />
                 </el-form-item>
                 <el-form-item label="隐私设置">
                   <el-checkbox v-model="userForm.publicFollow">公开关注列表</el-checkbox>
@@ -190,7 +185,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted, reactive } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { ElMessage } from 'element-plus';
 
@@ -205,6 +200,9 @@ import {
   ChatDotRound, ArrowRight, ArrowLeft
 } from '@element-plus/icons-vue';
 
+// 导入教师接口
+import { getTeacherHomeInfo, updateTeacherInfo } from '@/api/teacher';
+
 // 路由实例
 const route = useRoute();
 
@@ -213,17 +211,101 @@ const isCollapse = ref(false);          // 菜单折叠状态
 const viewMode = ref('my');             // 视角模式：my/visitor
 const editDialogVisible = ref(false);   // 编辑弹窗状态
 const activeMenu = ref('1');            // 激活菜单索引
+const editFormRef = ref(null);          // 编辑表单ref
 
-// 用户表单数据
-const userForm = ref({
-  username: '小谭',
-  signature: '专注于AIGC教育领域，致力于培养未来创新人才',
-  phone: '138****8888',
-  wechat: 'tanlilan_edu',
-  organization: '北京大学教育学院',
-  publicFollow: true,
-  publicFans: false
+// 固定教师ID（和个人主页一致）
+const FIXED_TEACHER_ID = 1002;
+
+// 教师信息（从后端获取）
+const userInfo = ref({
+  id: '',
+  teacherId: FIXED_TEACHER_ID,
+  username: '',
+  avatar: '',
+  signature: '',
+  role: 'teacher',
+  organization: '',
+  phone: '',
+  wechat: '',
+  isFansPublic: 0,
+  isFollowPublic: 1,
+  createTime: '',
+  updateTime: ''
 });
+
+// 编辑表单校验规则
+const editFormRules = reactive({
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { min: 2, max: 20, message: '用户名长度在 2 到 20 个字符', trigger: 'blur' }
+  ],
+  signature: [
+    { max: 100, message: '个性签名长度不超过 100 个字符', trigger: 'blur' }
+  ],
+  organization: [
+    { required: true, message: '请输入所属组织', trigger: 'blur' }
+  ],
+  phone: [
+    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+  ]
+});
+
+// 用户表单数据（绑定编辑弹窗）
+const userForm = ref({
+  username: '',
+  signature: '',
+  phone: '',
+  wechat: '',
+  organization: '',
+  publicFollow: true,  // 对应 isFollowPublic
+  publicFans: false,   // 对应 isFansPublic
+  teacherId: FIXED_TEACHER_ID
+});
+
+// 从后端拉取教师数据
+const fetchTeacherData = async () => {
+  try {
+    const res = await getTeacherHomeInfo({
+      teacherId: FIXED_TEACHER_ID,
+      viewMode: viewMode.value
+    });
+
+    console.log('个人中心获取的教师数据：', res);
+    
+    // 赋值原始教师信息
+    userInfo.value = {
+      ...res.teacherInfo,
+      teacherId: FIXED_TEACHER_ID
+    };
+
+    // 同步到编辑表单
+    userForm.value = {
+      username: res.teacherInfo.username || '',
+      signature: res.teacherInfo.signature || '',
+      phone: res.teacherInfo.phone || '',
+      wechat: res.teacherInfo.wechat || '',
+      organization: res.teacherInfo.organization || '',
+      publicFollow: res.teacherInfo.isFollowPublic === 1,
+      publicFans: res.teacherInfo.isFansPublic === 1,
+      teacherId: FIXED_TEACHER_ID
+    };
+  } catch (error) {
+    console.error('个人中心获取教师数据失败：', error);
+    ElMessage.warning('加载个人信息失败，使用默认数据');
+    // 兜底默认值
+    userInfo.value.username = '默认教师';
+    userForm.value = {
+      username: '默认教师',
+      signature: '专注于AIGC教育领域，致力于培养未来创新人才',
+      phone: '',
+      wechat: '',
+      organization: '未填写',
+      publicFollow: true,
+      publicFans: false,
+      teacherId: FIXED_TEACHER_ID
+    };
+  }
+};
 
 // 监听路由变化，更新激活菜单 + 切换到非个人主页时强制切回我的视角
 watch(() => route.path, (newPath) => {
@@ -255,10 +337,41 @@ const handleMenuSelect = (index) => {
 };
 
 // 保存编辑资料
-const saveUserForm = () => {
-  editDialogVisible.value = false;
-  ElMessage.success('资料保存成功');
+const saveUserForm = async () => {
+  try {
+    // 表单校验
+    await editFormRef.value.validate();
+    
+    // 构造提交数据（适配后端字段）
+    const submitData = {
+      username: userForm.value.username,
+      signature: userForm.value.signature,
+      phone: userForm.value.phone,
+      wechat: userForm.value.wechat,
+      organization: userForm.value.organization,
+      isFollowPublic: userForm.value.publicFollow ? 1 : 0,
+      isFansPublic: userForm.value.publicFans ? 1 : 0,
+      teacherId: FIXED_TEACHER_ID
+    };
+
+    // 调用更新接口
+    await updateTeacherInfo(submitData);
+    
+    editDialogVisible.value = false;
+    ElMessage.success('资料保存成功');
+    
+    // 重新拉取最新数据
+    await fetchTeacherData();
+  } catch (error) {
+    console.error('保存个人信息失败：', error);
+    ElMessage.error('保存失败，请重试');
+  }
 };
+
+// 组件挂载时拉取数据
+onMounted(() => {
+  fetchTeacherData();
+});
 </script>
 
 <style scoped>
@@ -288,24 +401,20 @@ const saveUserForm = () => {
 /* 用户信息区 */
 .user-info { padding: 20px; transition: all 0.3s ease; }
 .user-avatar { width: 60px; height: 60px; margin-bottom: 10px; }
-.user-name { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
-.edit-icon { cursor: pointer; color: #999; }
+.user-name { 
+  display: flex; 
+  align-items: center; 
+  gap: 5px; 
+  margin-bottom: 5px; 
+  cursor: pointer;
+}
+.edit-icon { 
+  cursor: pointer; 
+  color: #999; 
+  transition: color 0.3s;
+}
+.edit-icon:hover { color: #409eff; }
 .user-auth { display: flex; gap: 5px; margin-bottom: 10px; }
-.user-data {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 15px;
-}
-.user-data p:first-child {
-  font-size: 18px;
-  font-weight: bold;
-  margin: 0;
-}
-.user-data p:last-child {
-  font-size: 12px;
-  color: #999;
-  margin: 0;
-}
 .sign-card { border: 1px solid #ffeeba; background-color: #fffbeb; }
 .sign-content { display: flex; align-items: center; gap: 10px; }
 .sign-btn { background-color: #ffc107; border-color: #ffc107; }
@@ -344,4 +453,5 @@ const saveUserForm = () => {
 /* 编辑弹窗样式 */
 .avatar-uploader { display: flex; justify-content: center; }
 .upload-avatar { cursor: pointer; }
+.dialog-footer { display: flex; justify-content: flex-end; gap: 10px; }
 </style>

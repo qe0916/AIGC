@@ -43,7 +43,7 @@ public class TeacherHomeController {
                     homeInfo.getDataOverview().setFollowCount(null);
                 }
             }
-            log.info("获取教师信息：" + Result.success(homeInfo));
+//            log.info("获取教师信息：" + Result.success(homeInfo));
             return Result.success(homeInfo);
         } catch (Exception e) {
             e.printStackTrace();
