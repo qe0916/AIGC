@@ -3,123 +3,268 @@
     <Sidebar />
     <div class="main-content">
       <StepHeader subject="服装设计" step="服装上身" />
-      <div class="tryon-panel">
-        <!-- 给el-row加宽度，避免栅格布局失效 -->
-        <el-row :gutter="20" class="tryon-row">
-          <el-col :span="12">
-            <h4 class="panel-title">选择模特</h4>
-            <div class="model-list">
-              <!-- v-for循环加key唯一性，避免Vue警告 -->
-              <el-card v-for="(item, idx) in 3" :key="`model-${idx}`" class="model-card">
-                <img :src="`https://picsum.photos/200/300?random=${idx+1}`" alt="模特" />
-              </el-card>
+      <el-row :gutter="20" class="page-layout">
+        <!-- 左侧：控制面板 -->
+        <el-col :span="8">
+          <!-- 🟢 改造点 1: 增加了一个外层容器，用于实现 "flex" 布局 -->
+          <div class="control-panel-wrapper">
+            <!-- 🟢 改造点 2: 这是可以上下滑动的内容区域 -->
+            <div class="control-panel-scrollable">
+              <!-- 上传服装 -->
+              <div class="control-section">
+                <h4 class="panel-title">上传服装</h4>
+                <!-- 🟢 改造点 3: 使用 el-upload 组件实现真实上传 -->
+                <el-upload
+                  class="uploader"
+                  drag
+                  action="#"
+                  :show-file-list="false"
+                  :on-success="handleClothingSuccess"
+                  :before-upload="beforeImageUpload"
+                >
+                  <img v-if="clothingImageUrl" :src="clothingImageUrl" class="upload-preview-img" />
+                  <div v-else>
+                    <el-icon class="upload-icon"><UploadFilled /></el-icon>
+                    <div class="upload-text">点击或拖拽上传服装</div>
+                    <div class="upload-subtext">支持 JPG/PNG 格式</div>
+                  </div>
+                </el-upload>
+              </div>
+
+              <!-- 上传参考图 -->
+              <div class="control-section">
+                <h4 class="panel-title">上传参考图</h4>
+                <el-upload
+                  class="uploader"
+                  drag
+                  action="#"
+                  :show-file-list="false"
+                  :on-success="handleReferenceSuccess"
+                  :before-upload="beforeImageUpload"
+                >
+                  <img v-if="referenceImageUrl" :src="referenceImageUrl" class="upload-preview-img" />
+                  <div v-else>
+                    <el-icon class="upload-icon"><UploadFilled /></el-icon>
+                    <div class="upload-text">点击或拖拽上传参考图</div>
+                  </div>
+                </el-upload>
+              </div>
+
+              <!-- 参数设置 -->
+              <div class="control-section">
+                <h4 class="panel-title">参数设置</h4>
+                <div class="slider-item">
+                  <span class="slider-label">提示词参考</span>
+                  <el-slider v-model="promptStrength" :show-tooltip="false" />
+                  <span class="slider-value">{{ promptStrength }}</span>
+                </div>
+                <div class="slider-item">
+                  <span class="slider-label">图片参考</span>
+                  <el-slider v-model="imageStrength" :show-tooltip="false" />
+                  <span class="slider-value">{{ imageStrength }}</span>
+                </div>
+              </div>
+
+              <!-- 生成数量 -->
+              <div class="control-section">
+                <h4 class="panel-title">生成数量</h4>
+                <el-input-number v-model="generationCount" :min="1" :max="10" />
+              </div>
             </div>
-          </el-col>
-          <el-col :span="12">
-            <h4 class="panel-title">上身效果预览</h4>
+
+            <!-- 🟢 改造点 4: 这是固定在底部的按钮区域 -->
+            <div class="generate-section">
+              <el-button class="generate-button">立即生成</el-button>
+            </div>
+          </div>
+        </el-col>
+
+        <!-- 右侧：展示区域 -->
+        <el-col :span="16">
+          <div class="display-area">
+            <div class="display-tabs">
+              <span class="tab-item active">图片</span>
+              <span class="tab-item">视频</span>
+            </div>
             <div class="tryon-preview">
-              <img src="https://picsum.photos/400/600?random=2" alt="上身效果" />
+              <div class="preview-placeholder">生成结果将在此处显示</div>
             </div>
-          </el-col>
-        </el-row>
-        <el-button type="success" style="width:100%;margin-top:20px;">生成上身效果图</el-button>
-      </div>
+          </div>
+        </el-col>
+      </el-row>
     </div>
   </div>
 </template>
 
 <script setup>
-// 确保组件引入路径正确（FZSJ/ → views/ → components/，是2层../）
-import Sidebar from '../../../components/aigc/Sidebar.vue'
-import StepHeader from '../../../components/aigc/StepHeader.vue'
+import { ref } from 'vue';
+import { UploadFilled } from '@element-plus/icons-vue';
+import { ElMessage } from 'element-plus';
+import Sidebar from '../../../components/aigc/Sidebar.vue';
+import StepHeader from '../../../components/aigc/StepHeader.vue';
+
+const promptStrength = ref(50);
+const imageStrength = ref(50);
+const generationCount = ref(1);
+
+// 🟢 改造点 5: 新增用于图片预览的 ref
+const clothingImageUrl = ref('');
+const referenceImageUrl = ref('');
+
+// 上传成功的回调
+const handleClothingSuccess = (response, uploadFile) => {
+  // 使用本地 blob URL 进行预览
+  clothingImageUrl.value = URL.createObjectURL(uploadFile.raw);
+};
+const handleReferenceSuccess = (response, uploadFile) => {
+  referenceImageUrl.value = URL.createObjectURL(uploadFile.raw);
+};
+
+// 上传前的校验
+const beforeImageUpload = (rawFile) => {
+  if (rawFile.type !== 'image/jpeg' && rawFile.type !== 'image/png') {
+    ElMessage.error('图片必须是 JPG 或 PNG 格式!');
+    return false;
+  } else if (rawFile.size / 1024 / 1024 > 5) { // 限制大小为 5MB
+    ElMessage.error('图片大小不能超过 5MB!');
+    return false;
+  }
+  return true;
+};
 </script>
 
 <style scoped>
-/* 1. 根布局：必须加！否则页面空白 */
+/* 1. 整体布局 */
 .fashion-page {
-  display: flex;          /* 侧边栏+内容区横向排列 */
-  height: 100vh;          /* 占满屏幕高度 */
-  background-color: #1e1e2d; /* 深色背景，和其他页面统一 */
-  color: #fff;            /* 文字白色，避免看不见 */
+  display: flex;
+  height: 100vh;
+  background-color: #0c0c0e;
+  color: #fff;
 }
-
-/* 2. 中间内容区：适配flex布局，加内边距 */
 .main-content {
-  flex: 1;                /* 占满剩余宽度 */
-  padding: 20px;          /* 内边距，避免内容贴边 */
-  overflow-y: auto;       /* 内容超出时滚动 */
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* 防止外层也出现滚动条 */
+}
+.page-layout {
+  flex: 1;
+  min-height: 0; /* flex 布局下的子元素高度塌陷问题 */
+}
+.el-col {
+  height: 100%;
 }
 
-/* 3. 栅格行：确保宽度100% */
-.tryon-row {
-  width: 100%;
+/* 🟢 2. 左侧控制面板 (核心改造) */
+.control-panel-wrapper {
+  background-color: #1e1e2d;
+  border-radius: 8px;
+  height: 100%;
+  display: flex;
+  flex-direction: column; /* 垂直布局 */
+  overflow: hidden; /* 隐藏内部滚动条 */
 }
-
-/* 4. 标题样式：确保文字可见 */
+.control-panel-scrollable {
+  flex: 1; /* 占满除按钮外的所有空间 */
+  overflow-y: auto; /* 内容超出时，出现垂直滚动条 */
+  padding: 20px;
+}
+/* 隐藏滚动条但保留滚动功能 (适用于 Webkit 内核浏览器) */
+.control-panel-scrollable::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+.control-section {
+  margin-bottom: 25px;
+}
 .panel-title {
   color: #fff;
-  margin: 0 0 10px 0;
-  font-size: 16px;
+  margin: 0 0 15px 0;
+  font-size: 14px;
 }
 
-/* 5. 模特列表：适配flex布局 */
-.model-list {
-  display: flex;
-  gap: 10px;
-  margin-top: 10px;
-  flex-wrap: wrap; /* 防止溢出 */
-}
-
-/* 6. 模特卡片：加背景色，确保可见 */
-.model-card {
-  width: 150px;
-  cursor: pointer;
-  border: 2px solid transparent;
-  background-color: #333344; /* 卡片背景色 */
-  --el-card-header-padding: 0; /* 去掉卡片默认内边距 */
-  --el-card-padding: 5px;     /* 减小卡片内边距 */
-}
-
-.model-card:hover {
-  border-color: #42b983; /*  hover时绿色边框 */
-}
-
-.model-card img {
+/* 🟢 3. 上传框样式 (核心改造) */
+.uploader {
   width: 100%;
-  height: auto;
-  display: block; /* 去掉图片下方空白 */
 }
-
-/* 7. 预览区：深色背景，确保和页面统一 */
-.tryon-preview {
-  margin-top: 10px;
-  background-color: #1e1e2d;
-  padding: 20px;
-  border-radius: 8px;
+/* 深度选择器，修改 Element Plus 内部样式 */
+:deep(.el-upload) {
+  width: 100%;
+}
+:deep(.el-upload-dragger) {
+  width: 100%;
+  background-color: #161622;
+  border: 2px dashed #3a3a4a;
+  /* 🟢 核心修改：将上下的 padding 从 20px 增加到 40px 或你喜欢的值 */
+  padding: 40px 10px; 
+  transition: border-color 0.3s;
+  /* 确保内部元素垂直排列 */
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
-  min-height: 400px; /* 最小高度，避免空白 */
+  align-items: center;
 }
 
-.tryon-preview img {
+:deep(.el-upload-dragger:hover) {
+  border-color: #29d997;
+}
+.upload-icon {
+  font-size: 32px;
+  color: #6a6a7a;
+  margin-bottom: 10px;
+}
+.upload-text {
+  font-size: 14px;
+}
+.upload-subtext {
+  font-size: 12px;
+  color: #888;
+}
+/* 新增：上传后预览图样式 */
+.upload-preview-img {
   width: 100%;
-  max-height: 400px;
-  object-fit: contain;
+  height: 100%;
+  object-fit: cover; /* 覆盖整个区域，不变形 */
 }
 
-/* 8. 面板样式：深色背景，加内边距 */
-.tryon-panel {
-  background-color: #282838;
+/* 4. 滑块样式 */
+.slider-item { display: flex; align-items: center; gap: 15px; }
+.slider-label { flex-shrink: 0; width: 70px; font-size: 14px; }
+.slider-value { width: 30px; text-align: right; }
+
+/* 🟢 5. 生成按钮区域 (核心改造) */
+.generate-section {
   padding: 20px;
-  border-radius: 8px;
-  margin-top: 20px;
-  color: #fff; /* 面板内文字白色 */
+  background-color: #1e1e2d; /* 和面板背景色一致 */
+  box-shadow: 0 -5px 10px -5px rgba(0, 0, 0, 0.2); /* 顶部加一点阴影，更有层次感 */
+}
+.generate-button {
+  width: 100%;
+  height: 45px;
+  background-color: #29d997;
+  color: #161622;
+  border: none;
+  font-size: 16px;
+  font-weight: bold;
+}
+.generate-button:hover {
+  background-color: #22c58b;
+  color: #161622;
 }
 
-/* 9. 适配Element组件文字颜色（深度选择器） */
-:deep(.el-card) {
-  color: #fff;
-  border: none; /* 去掉默认边框 */
-}
+/* 6. 右侧展示区域 */
+.display-area { height: 100%; display: flex; flex-direction: column; }
+.display-tabs { margin-bottom: 15px; }
+.tab-item { padding: 8px 16px; margin-right: 10px; border-radius: 6px; cursor: pointer; background-color: #282838; font-size: 14px; }
+.tab-item.active, .tab-item:hover { background-color: #383848; }
+.tryon-preview { flex: 1; background-color: #1e1e2d; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.preview-placeholder { color: #6a6a7a; font-size: 16px; }
+
+/* 7. Element Plus 深度样式覆盖 */
+:deep(.el-slider__bar) { background-color: #29d997; }
+:deep(.el-slider__runway) { background-color: #4a4a5a; }
+:deep(.el-slider__button) { border-color: #29d997; }
+:deep(.el-input-number) { width: 100%; }
+:deep(.el-input__inner) { background-color: #161622; border-color: #3a3a4a; color: #fff; text-align: center; }
 </style>
