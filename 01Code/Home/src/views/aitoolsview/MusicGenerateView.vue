@@ -69,15 +69,16 @@
                     v-for="creation in filteredCreations"
                     :key="creation.id"
                     class="border border-gray-200 rounded-lg p-4 hover:border-gray-300 transition-colors"
+                    :class="{ 'bg-blue-50': playingMusic && playingMusic.id === creation.id }"
                   >
                     <!-- 工具信息和封面图 -->
                     <div class="flex items-start justify-between mb-3">
                       <div>
-                        <div class="flex items-center space-x-2">
+                        <div class="flex items-center space-x-2 mb-1">
                           <span class="text-sm font-medium text-gray-700">{{ creation.toolName }}</span>
                           <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded">{{ creation.model }} v{{ creation.version }}</span>
                         </div>
-                        <div class="mt-1 flex items-center space-x-2 text-xs text-gray-500">
+                        <div class="flex items-center space-x-2 text-xs text-gray-500">
                           <span>{{ creation.mode === 'simple' ? '简单模式' : '高级模式' }}</span>
                           <span>•</span>
                           <span>{{ creation.hasLyrics ? '有歌词' : '纯音乐' }}</span>
@@ -88,52 +89,8 @@
                       <div class="text-xs text-gray-500">{{ formatDate(creation.createdAt) }}</div>
                     </div>
                     
-                    <!-- 音乐封面图 -->
-                    <div class="mb-3">
-                      <div class="relative group cursor-pointer" @click="playMusic(creation)">
-                        <img
-                          :src="creation.coverImage"
-                          :alt="creation.prompt || '音乐封面'"
-                          class="w-full h-32 object-cover rounded-lg"
-                        />
-                        
-                        <!-- 播放按钮 -->
-                        <div class="absolute inset-0 bg-black bg-opacity-30 group-hover:bg-opacity-40 transition-all duration-200 rounded-lg flex items-center justify-center">
-                          <div class="bg-white bg-opacity-90 rounded-full p-3">
-                            <svg class="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
-                              <path d="M8 5v14l11-7z"/>
-                            </svg>
-                          </div>
-                        </div>
-                        
-                        <!-- 悬停操作按钮 -->
-                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all duration-200 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100">
-                          <div class="flex space-x-2">
-                            <button
-                              @click.stop="downloadMusic(creation)"
-                              class="p-2 bg-white text-gray-700 rounded-full hover:bg-gray-100"
-                              title="下载"
-                            >
-                              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                              </svg>
-                            </button>
-                            <button
-                              @click.stop="deleteCreation(creation.id)"
-                              class="p-2 bg-white text-red-600 rounded-full hover:bg-red-50"
-                              title="删除"
-                            >
-                              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                              </svg>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    
                     <!-- 提示词/描述 -->
-                    <div class="mb-3">
+                    <div class="mb-2">
                       <p class="text-sm text-gray-600 line-clamp-2">
                         <span v-if="creation.mode === 'simple' && creation.prompt">{{ creation.prompt }}</span>
                         <span v-else-if="creation.mode === 'advanced'">
@@ -142,8 +99,98 @@
                       </p>
                     </div>
                     
+                    <!-- 音乐封面图和播放控制 -->
+                    <div class="mb-3">
+                      <div class="flex items-center">
+                        <!-- 封面图 -->
+                        <div class="relative group cursor-pointer mr-3 flex-shrink-0" @click="playMusic(creation)">
+                          <img
+                            :src="creation.coverImage"
+                            :alt="creation.prompt || '音乐封面'"
+                            class="w-16 h-16 object-cover rounded-lg"
+                          />
+                          
+                          <!-- 播放按钮 -->
+                          <div class="absolute inset-0 bg-black bg-opacity-30 group-hover:bg-opacity-40 transition-all duration-200 rounded-lg flex items-center justify-center">
+                            <div class="bg-white bg-opacity-90 rounded-full p-1">
+                              <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                              </svg>
+                            </div>
+                          </div>
+                          
+                          <!-- 当前播放指示 -->
+                          <div v-if="playingMusic && playingMusic.id === creation.id" class="absolute -top-1 -right-1">
+                            <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                          </div>
+                        </div>
+                        
+                        <!-- 播放控制和小信息 -->
+                        <div class="flex-1 min-w-0">
+                          <!-- 播放状态 -->
+                          <div v-if="playingMusic && playingMusic.id === creation.id" class="mb-1">
+                            <div class="flex items-center text-xs text-gray-600">
+                              <span v-if="isPlaying" class="flex items-center text-green-600">
+                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 24 24">
+                                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                                </svg>
+                                播放中
+                              </span>
+                              <span v-else class="flex items-center text-gray-500">
+                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 24 24">
+                                  <path d="M8 5v14l11-7z"/>
+                                </svg>
+                                已暂停
+                              </span>
+                              <span class="mx-2">•</span>
+                              <span>{{ formatTime(currentPlayTime) }} / {{ formatTime(creation.duration) }}</span>
+                            </div>
+                            
+                            <!-- 迷你进度条 -->
+                            <div class="w-full h-1 bg-gray-200 rounded-full mt-1">
+                              <div 
+                                class="h-full bg-blue-600 rounded-full"
+                                :style="{ width: `${(currentPlayTime / creation.duration) * 100}%` }"
+                              ></div>
+                            </div>
+                          </div>
+                          
+                          <!-- 控制按钮 -->
+                          <div class="flex items-center space-x-2 mt-1">
+                            <button
+                              @click="playMusic(creation)"
+                              class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200 flex items-center"
+                            >
+                              <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                              </svg>
+                              播放
+                            </button>
+                            <button
+                              @click.stop="downloadMusic(creation)"
+                              class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200 flex items-center"
+                            >
+                              <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                              </svg>
+                              下载
+                            </button>
+                            <button
+                              @click.stop="deleteCreation(creation.id)"
+                              class="px-2 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200 flex items-center"
+                            >
+                              <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                              </svg>
+                              删除
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
                     <!-- 歌词预览 -->
-                    <div v-if="creation.hasLyrics && creation.lyrics" class="mb-3">
+                    <div v-if="creation.hasLyrics && creation.lyrics" class="mb-2">
                       <div class="flex items-center justify-between mb-1">
                         <span class="text-xs text-gray-500">歌词预览</span>
                         <button
@@ -155,35 +202,13 @@
                       </div>
                       <div 
                         v-if="expandedLyricsId === creation.id"
-                        class="text-xs text-gray-600 bg-gray-50 p-2 rounded max-h-32 overflow-y-auto"
+                        class="text-xs text-gray-600 bg-gray-50 p-2 rounded max-h-24 overflow-y-auto"
                       >
                         <pre class="whitespace-pre-line">{{ creation.lyrics }}</pre>
                       </div>
-                      <div v-else class="text-xs text-gray-500 italic">
-                        点击展开查看歌词...
+                      <div v-else class="text-xs text-gray-500 italic truncate">
+                        {{ getLyricsPreview(creation.lyrics) }}
                       </div>
-                    </div>
-                    
-                    <!-- 底部操作按钮 -->
-                    <div class="flex justify-between pt-3 border-t border-gray-100">
-                      <button
-                        @click="reEditCreation(creation)"
-                        class="px-3 py-1.5 text-sm text-blue-600 hover:text-blue-800 flex items-center"
-                      >
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                        </svg>
-                        重新编辑
-                      </button>
-                      <button
-                        @click="generateAgain(creation)"
-                        class="px-3 py-1.5 text-sm text-green-600 hover:text-green-800 flex items-center"
-                      >
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        再次生成
-                      </button>
                     </div>
                   </div>
                 </div>
@@ -194,50 +219,59 @@
       </div>
     </div>
     
-    <!-- 音乐播放对话框 -->
+    <!-- 音乐播放对话框（缩小版） -->
     <div v-if="playingMusic" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
-      <div class="relative w-full max-w-lg mx-4 bg-white rounded-lg overflow-hidden">
+      <div class="relative w-full max-w-md mx-4 bg-white rounded-lg overflow-hidden">
         <!-- 音乐播放器 -->
-        <div class="p-6">
-          <!-- 封面图 -->
-          <div class="mb-6">
-            <img
-              :src="playingMusic.coverImage"
-              :alt="playingMusic.prompt || '音乐封面'"
-              class="w-full h-48 object-cover rounded-lg"
-            />
-          </div>
-          
-          <!-- 音乐信息 -->
-          <div class="mb-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-2">
-              {{ playingMusic.prompt || getMusicStyleLabel(playingMusic.musicStyle) }}
-            </h3>
-            <div class="grid grid-cols-2 gap-4 text-sm text-gray-600">
-              <div>
-                <span class="font-medium">模式:</span> {{ playingMusic.mode === 'simple' ? '简单模式' : '高级模式' }}
+        <div class="p-4">
+          <!-- 封面图和基本信息 -->
+          <div class="flex items-start mb-4">
+            <!-- 封面图 -->
+            <div class="relative flex-shrink-0 mr-4">
+              <img
+                :src="playingMusic.coverImage"
+                :alt="playingMusic.prompt || '音乐封面'"
+                class="w-24 h-24 object-cover rounded-lg"
+              />
+              
+              <!-- 播放状态 -->
+              <div v-if="playingMusic" class="absolute -top-1 -right-1">
+                <div v-if="isPlaying" class="w-4 h-4 bg-green-500 rounded-full animate-pulse"></div>
               </div>
-              <div>
-                <span class="font-medium">时长:</span> {{ Math.floor(playingMusic.duration / 60) }}:{{ (playingMusic.duration % 60).toString().padStart(2, '0') }}
-              </div>
-              <div>
-                <span class="font-medium">模型:</span> {{ playingMusic.model }} v{{ playingMusic.version }}
-              </div>
-              <div>
-                <span class="font-medium">类型:</span> {{ playingMusic.hasLyrics ? '歌曲' : '纯音乐' }}
+            </div>
+            
+            <!-- 基本信息 -->
+            <div class="flex-1 min-w-0">
+              <h3 class="text-lg font-medium text-gray-900 mb-1 truncate">
+                {{ playingMusic.prompt || getMusicStyleLabel(playingMusic.musicStyle) }}
+              </h3>
+              <div class="text-sm text-gray-600 space-y-1">
+                <div class="flex items-center">
+                  <span class="font-medium mr-2">模式:</span>
+                  <span>{{ playingMusic.mode === 'simple' ? '简单模式' : '高级模式' }}</span>
+                </div>
+                <div class="flex items-center">
+                  <span class="font-medium mr-2">时长:</span>
+                  <span>{{ Math.floor(playingMusic.duration / 60) }}:{{ (playingMusic.duration % 60).toString().padStart(2, '0') }}</span>
+                </div>
+                <div class="flex items-center">
+                  <span class="font-medium mr-2">类型:</span>
+                  <span>{{ playingMusic.hasLyrics ? '歌曲' : '纯音乐' }}</span>
+                </div>
               </div>
             </div>
           </div>
           
-          <!-- 模拟播放器控件 -->
-          <div class="mb-6">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm text-gray-600">播放进度</span>
-              <span class="text-sm text-gray-600">{{ formatTime(currentPlayTime) }} / {{ formatTime(playingMusic.duration) }}</span>
+          <!-- 播放器控件 -->
+          <div class="mb-4">
+            <!-- 进度显示 -->
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs text-gray-600">{{ formatTime(currentPlayTime) }}</span>
+              <span class="text-xs text-gray-600">{{ formatTime(playingMusic.duration) }}</span>
             </div>
             
             <!-- 进度条 -->
-            <div class="relative h-2 bg-gray-200 rounded-full mb-6">
+            <div class="relative h-2 bg-gray-200 rounded-full mb-3">
               <div 
                 class="absolute h-full bg-blue-600 rounded-full"
                 :style="{ width: `${(currentPlayTime / playingMusic.duration) * 100}%` }"
@@ -245,24 +279,25 @@
             </div>
             
             <!-- 控制按钮 -->
-            <div class="flex items-center justify-center space-x-8">
+            <div class="flex items-center justify-center space-x-6">
               <button
                 @click="skipBackward"
                 class="p-2 text-gray-700 hover:text-blue-600"
+                title="后退10秒"
               >
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
               </button>
               
               <button
                 @click="togglePlayPause"
-                class="p-3 bg-blue-600 text-white rounded-full hover:bg-blue-700"
+                class="p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700"
               >
-                <svg v-if="!isPlaying" class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                <svg v-if="!isPlaying" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M8 5v14l11-7z"/>
                 </svg>
-                <svg v-else class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                <svg v-else class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
                 </svg>
               </button>
@@ -270,8 +305,9 @@
               <button
                 @click="skipForward"
                 class="p-2 text-gray-700 hover:text-blue-600"
+                title="前进10秒"
               >
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
               </button>
@@ -279,37 +315,52 @@
           </div>
           
           <!-- 歌词显示区域 -->
-          <div v-if="playingMusic.hasLyrics && playingMusic.lyrics" class="mb-6">
-            <div class="text-sm font-medium text-gray-700 mb-2">歌词</div>
-            <div class="text-sm text-gray-600 bg-gray-50 p-3 rounded max-h-40 overflow-y-auto">
+          <div v-if="playingMusic.hasLyrics && playingMusic.lyrics" class="mb-4">
+            <div class="text-sm font-medium text-gray-700 mb-2 flex items-center justify-between">
+              <span>歌词</span>
+              <button
+                @click="toggleLyricsInDialog = !toggleLyricsInDialog"
+                class="text-xs text-blue-500 hover:text-blue-700"
+              >
+                {{ toggleLyricsInDialog ? '收起歌词' : '展开歌词' }}
+              </button>
+            </div>
+            <div 
+              v-if="toggleLyricsInDialog"
+              class="text-sm text-gray-600 bg-gray-50 p-2 rounded max-h-32 overflow-y-auto"
+            >
               <pre class="whitespace-pre-line">{{ playingMusic.lyrics }}</pre>
+            </div>
+            <div v-else class="text-xs text-gray-500 italic">
+              点击"展开歌词"查看完整歌词
             </div>
           </div>
         </div>
         
+        <!-- 关闭按钮 -->
         <button
-          @click="playingMusic = null; isPlaying = false; currentPlayTime = 0"
-          class="absolute top-4 right-4 p-2 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-70"
+          @click="playingMusic = null; isPlaying = false; currentPlayTime = 0; toggleLyricsInDialog = false"
+          class="absolute top-2 right-2 p-1 bg-black bg-opacity-30 text-white rounded-full hover:bg-opacity-50"
         >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>
         
         <!-- 底部操作按钮 -->
-        <div class="p-4 border-t border-gray-200 flex justify-between">
+        <div class="p-3 border-t border-gray-200 bg-gray-50 flex justify-between">
           <button
             @click="downloadMusic(playingMusic)"
-            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center"
+            class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 flex items-center"
           >
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
             </svg>
-            下载音乐
+            下载
           </button>
           <button
-            @click="playingMusic = null; isPlaying = false; currentPlayTime = 0"
-            class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+            @click="playingMusic = null; isPlaying = false; currentPlayTime = 0; toggleLyricsInDialog = false"
+            class="px-3 py-1.5 text-sm border border-gray-300 text-gray-700 rounded hover:bg-gray-50"
           >
             关闭
           </button>
@@ -322,7 +373,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'  // 添加 onUnmounted 导入
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import Navbar from '@/components/layout/Navbar.vue'
 import Footer from '@/components/layout/Footer.vue'
@@ -337,6 +388,7 @@ const isPlaying = ref(false)
 const currentPlayTime = ref(0)
 const playInterval = ref(null)
 const expandedLyricsId = ref(null)
+const toggleLyricsInDialog = ref(false) // 对话框内的歌词展开状态
 const creations = ref([])
 
 // 从路由参数获取当前选中的工具
@@ -395,6 +447,14 @@ const getEmotionLabel = (value) => {
   return emotionMap[value] || value
 }
 
+// 歌词预览
+const getLyricsPreview = (lyrics) => {
+  if (!lyrics) return ''
+  const lines = lyrics.split('\n')
+  const firstLine = lines.find(line => line.trim() && !line.startsWith('[') && !line.startsWith('('))
+  return firstLine ? `${firstLine.substring(0, 30)}...` : '点击展开查看歌词...'
+}
+
 // 格式化日期
 const formatDate = (date) => {
   const d = new Date(date)
@@ -418,6 +478,7 @@ const playMusic = (creation) => {
   playingMusic.value = creation
   isPlaying.value = true
   currentPlayTime.value = 0
+  toggleLyricsInDialog.value = false
   
   // 模拟播放进度
   if (playInterval.value) {
@@ -472,23 +533,12 @@ const deleteCreation = (id) => {
       playingMusic.value = null
       isPlaying.value = false
       currentPlayTime.value = 0
+      toggleLyricsInDialog.value = false
       if (playInterval.value) {
         clearInterval(playInterval.value)
       }
     }
   }
-}
-
-// 重新编辑
-const reEditCreation = (creation) => {
-  console.log('重新编辑:', creation)
-  alert('重新编辑功能开发中')
-}
-
-// 再次生成
-const generateAgain = (creation) => {
-  console.log('再次生成:', creation)
-  alert('再次生成功能开发中')
 }
 
 // 处理生成事件
@@ -596,9 +646,14 @@ onUnmounted(() => {
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
-   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 自定义滚动条 */
@@ -618,5 +673,29 @@ onUnmounted(() => {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
+}
+
+/* 创作项目的高度控制 */
+.border-gray-200 {
+  max-height: none;
+}
+
+/* 确保内容紧凑 */
+.p-4 {
+  padding: 1rem;
+}
+
+/* 调整音乐项目内部间距 */
+.mb-2 {
+  margin-bottom: 0.5rem;
+}
+
+.mb-3 {
+  margin-bottom: 0.75rem;
+}
+
+/* 对话框缩小样式 */
+.max-w-md {
+  max-width: 28rem; /* 448px */
 }
 </style>
